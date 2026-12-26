@@ -5,7 +5,11 @@ import type {
   TapuxExcalidrawFile,
   UserContext,
 } from "../../packages/core/src/types.ts";
-import type { ClientSetupSnippet } from "../../packages/mcp/src/setup.ts";
+import type {
+  AgentClient,
+  AgentInstallResult,
+  ClientSetupSnippet,
+} from "../../packages/mcp/src/setup.ts";
 
 export interface LoadedFlowPayload {
   filePath: string;
@@ -55,6 +59,10 @@ export type TapuxRPCSchema = {
       copyText: {
         params: { text: string };
         response: { ok: boolean };
+      };
+      installAgentMcp: {
+        params: { client: AgentClient };
+        response: { result: AgentInstallResult; snippets: ClientSetupSnippet[] };
       };
     };
     messages: {

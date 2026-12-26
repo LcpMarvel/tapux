@@ -16,7 +16,13 @@ import {
   saveFallbackContext,
   writeJsonAtomic,
 } from "../../packages/mcp/src/bridge.ts";
-import { getAgentSetupSnippets } from "../../packages/mcp/src/setup.ts";
+import {
+  getAgentSetupSnippets,
+  installAgentMcpConfig,
+  type AgentClient,
+  type AgentInstallResult,
+  type ClientSetupSnippet,
+} from "../../packages/mcp/src/setup.ts";
 import type { AppBootstrapState, LoadedFlowPayload, RecentFileItem } from "../shared/rpc.ts";
 
 export interface BridgeCallbacks {
@@ -66,6 +72,14 @@ export class TapuxDesktopHost {
       bridgePort: this.port,
       mcpSnippets: getAgentSetupSnippets(this.repoRoot),
       mcpLastEventAt: this.mcpLastEventAt,
+    };
+  }
+
+  installAgentMcp(client: AgentClient): { result: AgentInstallResult; snippets: ClientSetupSnippet[] } {
+    const result = installAgentMcpConfig(client, this.repoRoot);
+    return {
+      result,
+      snippets: getAgentSetupSnippets(this.repoRoot),
     };
   }
 
@@ -282,6 +296,19 @@ export class TapuxDesktopHost {
           const ctx = (await req.json()) as UserContext;
           host.updateContext(ctx);
           return Response.json({ ok: true }, { headers: corsHeaders });
+        }
+
+        if (url.pathname === "/ui/install-mcp" && req.method === "POST") {
+          const body = (await req.json()) as { client?: AgentClient };
+          const valid: AgentClient[] = ["claude", "codex", "cursor", "antigravity"];
+          if (!body.client || !valid.includes(body.client)) {
+            return Response.json(
+              { ok: false, error: "invalid client" },
+              { status: 400, headers: corsHeaders },
+            );
+          }
+          const out = host.installAgentMcp(body.client);
+          return Response.json(out, { headers: corsHeaders });
         }
 
         if (url.pathname === "/ui/events" && req.method === "GET") {

@@ -315,6 +315,11 @@ use bottom_tabs
     const audit = auditLayout(layout);
     expect(audit.ok).toBe(true);
 
+    // Verify table rows:["a | b", ...] parsed all 3 data rows cleanly
+    const ordersTable = graph.screens.get("dashboard")!.controls.find((c) => c.id === "orders")!;
+    expect(ordersTable.rows?.length).toBe(3);
+    expect(ordersTable.rows?.[0]).toEqual(["#1042", "星火工坊", "年付 Pro", "¥299", "已支付"]);
+
     // Verify split left & right panes are laid out side by side on desktop
     const navOrdersBox = layout.controls.get("dashboard::nav_orders")!;
     const kpiMrrBox = layout.controls.get("dashboard::kpi_mrr")!;

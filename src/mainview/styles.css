@@ -1464,8 +1464,7 @@ select {
   border-radius: var(--radius-sm);
   overflow-x: auto;
   margin: 0;
-  white-space: pre-wrap;
-  word-break: break-all;
+  white-space: pre;
 }
 
 @keyframes fadeIn {

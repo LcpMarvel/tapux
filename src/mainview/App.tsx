@@ -19,7 +19,7 @@ import {
   type UserContext,
 } from "../../packages/core/src/index.ts";
 import type { LoadedFlowPayload, RecentFileItem } from "../shared/rpc.ts";
-import type { ClientSetupSnippet } from "../../packages/mcp/src/setup.ts";
+import type { AgentClient, ClientSetupSnippet } from "../../packages/mcp/src/setup.ts";
 import { createDesktopBridge, type McpActivityEvent } from "./lib/bridge.ts";
 import { TopBar } from "./components/TopBar.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
@@ -380,6 +380,14 @@ export default function App() {
     }
   };
 
+  const handleInstallAgent = async (client: AgentClient) => {
+    const out = await bridge.installAgentMcp(client);
+    if (out.snippets) {
+      setMcpSnippets(out.snippets);
+    }
+    return out.result;
+  };
+
   return (
     <div className="app-shell">
       <TopBar
@@ -546,6 +554,7 @@ export default function App() {
           snippets={mcpSnippets}
           context={userContext}
           onCopy={bridge.copyText}
+          onInstallAgent={handleInstallAgent}
           onClose={() => setMcpModalOpen(false)}
         />
       )}

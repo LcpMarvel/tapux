@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -7,6 +7,13 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { SUBSCRIPTION_UPGRADE_DSL } from "../../core/src/index.ts";
 import { createTapuxHandlers } from "../src/server.ts";
 import { saveFallbackContext } from "../src/bridge.ts";
+import {
+  getAgentSetupSnippets,
+  getClientConfigPath,
+  getTapuxMcpCommand,
+  installAgentMcpConfig,
+  isAgentClientConfigured,
+} from "../src/setup.ts";
 
 describe("TapUX MCP Server & Tools", () => {
   let workDir: string;
@@ -146,6 +153,72 @@ result success -> close + navigate success`,
       expect(checkText).toContain("右侧抽屉");
     } finally {
       await client.close();
+    }
+  });
+
+  test("P2 Agent MCP 1-click installer preserves existing JSON/TOML configs, creates backups, and prefers standalone binary", () => {
+    const fakeHome = mkdtempSync(join(tmpdir(), "tapux-fake-home-"));
+    const fakeRepo = mkdtempSync(join(tmpdir(), "tapux-fake-repo-"));
+    try {
+      // Seed pre-existing configs to verify preservation + backup
+      writeFileSync(
+        join(fakeHome, ".claude.json"),
+        JSON.stringify({ theme: "dark", mcpServers: { other: { command: "echo" } } }, null, 2),
+        "utf8",
+      );
+      mkdirSync(join(fakeHome, ".codex"), { recursive: true });
+      writeFileSync(
+        join(fakeHome, ".codex", "config.toml"),
+        'model = "o3"\n\n[mcp_servers.other]\ncommand = "foo"\n',
+        "utf8",
+      );
+
+      // Before binary exists: falls back to bun run
+      const devCmd = getTapuxMcpCommand(fakeRepo, fakeHome);
+      expect(devCmd.isBinary).toBe(false);
+      expect(devCmd.command).toBe("bun");
+
+      // Create simulated standalone binary at dist/bin/tapux-mcp
+      mkdirSync(join(fakeRepo, "dist/bin"), { recursive: true });
+      const fakeBin = join(fakeRepo, "dist/bin/tapux-mcp");
+      writeFileSync(fakeBin, "#!/bin/sh\n", "utf8");
+      const binCmd = getTapuxMcpCommand(fakeRepo, fakeHome);
+      expect(binCmd.isBinary).toBe(true);
+      expect(binCmd.command).toBe(fakeBin);
+      expect(binCmd.args).toEqual([]);
+
+      // Install across all 4 clients inside isolated fakeHome
+      for (const client of ["claude", "codex", "cursor", "antigravity"] as const) {
+        expect(isAgentClientConfigured(client, fakeHome)).toBe(false);
+        const res = installAgentMcpConfig(client, fakeRepo, fakeHome);
+        expect(res.ok).toBe(true);
+        expect(isAgentClientConfigured(client, fakeHome)).toBe(true);
+      }
+
+      // Verify Claude preserved existing keys & created backup
+      const claudeCfg = JSON.parse(readFileSync(getClientConfigPath("claude", fakeHome), "utf8"));
+      expect(claudeCfg.theme).toBe("dark");
+      expect(claudeCfg.mcpServers.other.command).toBe("echo");
+      expect(claudeCfg.mcpServers.tapux.command).toBe(fakeBin);
+      expect(existsSync(`${getClientConfigPath("claude", fakeHome)}.tapux.bak`)).toBe(true);
+
+      // Verify Codex preserved existing TOML keys and idempotent re-install does not duplicate section
+      const codexPath = getClientConfigPath("codex", fakeHome);
+      const codexBefore = readFileSync(codexPath, "utf8");
+      expect(codexBefore).toContain('model = "o3"');
+      expect(codexBefore).toContain("[mcp_servers.other]");
+      expect(codexBefore).toContain("[mcp_servers.tapux]");
+      installAgentMcpConfig("codex", fakeRepo, fakeHome);
+      const codexAfter = readFileSync(codexPath, "utf8");
+      expect(codexAfter.match(/\[mcp_servers\.tapux\]/g)?.length).toBe(1);
+
+      // Verify snippets reflect installed + usingBinary
+      const snippets = getAgentSetupSnippets(fakeRepo, fakeHome);
+      expect(snippets.length).toBe(4);
+      expect(snippets.every((s) => s.installed && s.usingBinary)).toBe(true);
+    } finally {
+      rmSync(fakeHome, { recursive: true, force: true });
+      rmSync(fakeRepo, { recursive: true, force: true });
     }
   });
 });

@@ -10,9 +10,10 @@
   "scripts": {
     "dev:web": "vite",
     "build:web": "vite build",
+    "build:mcp": "bun build packages/mcp/src/cli.ts --compile --outfile dist/bin/tapux-mcp",
     "dev": "bun run build:web && electrobun dev",
-    "build:app": "bun run build:web && electrobun build",
-    "build:app:release": "bun run build:web && electrobun build --env=stable",
+    "build:app": "bun run build:mcp && bun run build:web && electrobun build",
+    "build:app:release": "bun run build:mcp && bun run build:web && electrobun build --env=stable",
     "mcp": "bun run packages/mcp/src/cli.ts",
     "test": "bun test",
     "eval:e2e": "bun run scripts/eval-e2e.ts",

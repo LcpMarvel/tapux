@@ -11,7 +11,7 @@ import {
   SUBSCRIPTION_UPGRADE_DSL,
 } from "../../core/src/index.ts";
 import { startTapuxMcpStdio } from "./server.ts";
-import { getAgentSetupSnippets } from "./setup.ts";
+import { getAgentSetupSnippets, installAgentMcpConfig, type AgentClient } from "./setup.ts";
 
 const args = process.argv.slice(2);
 const sub = args[0];
@@ -47,6 +47,24 @@ if (!sub || sub === "stdio" || sub === "serve") {
   console.log(checklist.markdown);
   const hasError = graph.diagnostics.some((d) => d.severity === "error");
   process.exit(hasError ? 1 : 0);
+} else if (sub === "install") {
+  const client = args[1] as AgentClient | "all" | undefined;
+  const valid: AgentClient[] = ["claude", "codex", "cursor", "antigravity"];
+  const targets: AgentClient[] =
+    client === "all"
+      ? valid
+      : client && valid.includes(client)
+        ? [client]
+        : [];
+  if (targets.length === 0) {
+    console.error("Usage: tapux-mcp install <claude|codex|cursor|antigravity|all>");
+    process.exit(1);
+  }
+  const root = resolve(dirname(new URL(import.meta.url).pathname), "../../..");
+  for (const t of targets) {
+    const res = installAgentMcpConfig(t, root);
+    console.log(`${res.ok ? "✓" : "✗"} [${t}] ${res.message}`);
+  }
 } else if (sub === "export") {
   const src = args[1];
   if (!src || !existsSync(src)) {

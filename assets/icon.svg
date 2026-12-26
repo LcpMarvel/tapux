@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="url(#bg)"/>
+  <!-- Left wireframe card -->
+  <rect x="92" y="124" width="136" height="248" rx="20" fill="#ffffff" fill-opacity="0.96"/>
+  <rect x="112" y="150" width="96" height="18" rx="9" fill="#cbd5e1"/>
+  <rect x="112" y="186" width="96" height="44" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="4"/>
+  <rect x="112" y="250" width="96" height="36" rx="10" fill="url(#accent)"/>
+  <rect x="112" y="306" width="64" height="14" rx="7" fill="#e2e8f0"/>
+  <!-- Connecting flow arrow -->
+  <path d="M 228 268 H 276" stroke="#60a5fa" stroke-width="12" stroke-linecap="round"/>
+  <path d="M 264 250 L 284 268 L 264 286" fill="none" stroke="#60a5fa" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right interactive drawer / play card -->
+  <rect x="292" y="140" width="128" height="232" rx="20" fill="#eff6ff" stroke="#60a5fa" stroke-width="6"/>
+  <polygon points="342,218 342,286 392,252" fill="#2563eb"/>
+  <rect x="314" y="318" width="84" height="14" rx="7" fill="#93c5fd"/>
+</svg>

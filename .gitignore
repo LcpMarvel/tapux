@@ -6,3 +6,5 @@ artifacts/
 .DS_Store
 *.log
 .tmp/
+assets/icon.iconset/
+assets/icon.icns

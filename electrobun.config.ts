@@ -21,10 +21,12 @@ const config: ElectrobunConfig = {
     },
     copy: {
       "dist/web": "views/main",
+      "dist/bin/tapux-mcp": "bin/tapux-mcp",
     },
     buildFolder: "build",
     artifactFolder: "artifacts",
     mac: {
+      icons: "assets/icon.iconset",
       bundleCEF: false,
       bundleWGPU: false,
       defaultRenderer: "native",

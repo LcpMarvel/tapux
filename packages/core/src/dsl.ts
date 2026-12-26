@@ -287,11 +287,20 @@ function tokenizeControlArgs(input: string): string[] {
     } else if (ch === "[") {
       let buf = ch;
       let depth = 1;
+      let inQuote: string | null = null;
       i++;
       while (i < input.length && depth > 0) {
-        if (input[i] === "[") depth++;
-        else if (input[i] === "]") depth--;
-        buf += input[i];
+        const c = input[i];
+        buf += c;
+        if (inQuote) {
+          if (c === inQuote && input[i - 1] !== "\\") inQuote = null;
+        } else if (c === '"' || c === "'") {
+          inQuote = c;
+        } else if (c === "[") {
+          depth++;
+        } else if (c === "]") {
+          depth--;
+        }
         i++;
       }
       tokens.push(buf);
@@ -308,6 +317,26 @@ function tokenizeControlArgs(input: string): string[] {
             if (input[i] === quote && input[i - 1] !== "\\") {
               i++;
               break;
+            }
+            i++;
+          }
+        } else if (input[i] === "[") {
+          // Handle key:["a | b", "c | d"] preserving spaces inside brackets
+          let depth = 1;
+          let inQuote: string | null = null;
+          buf += input[i];
+          i++;
+          while (i < input.length && depth > 0) {
+            const c = input[i];
+            buf += c;
+            if (inQuote) {
+              if (c === inQuote && input[i - 1] !== "\\") inQuote = null;
+            } else if (c === '"' || c === "'") {
+              inQuote = c;
+            } else if (c === "[") {
+              depth++;
+            } else if (c === "]") {
+              depth--;
             }
             i++;
           }

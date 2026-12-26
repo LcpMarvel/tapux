@@ -8,6 +8,11 @@ import {
   SUBSCRIPTION_UPGRADE_DSL,
 } from "../../../packages/core/src/index.ts";
 import type {
+  AgentClient,
+  AgentInstallResult,
+  ClientSetupSnippet,
+} from "../../../packages/mcp/src/setup.ts";
+import type {
   AppBootstrapState,
   LoadedFlowPayload,
   TapuxRPCSchema,
@@ -26,6 +31,9 @@ export interface DesktopBridgeClient {
   pickFileDialog: () => Promise<{ ok: boolean; flow?: LoadedFlowPayload; canceled?: boolean; error?: string }>;
   loadSample: (sampleId?: string) => Promise<{ ok: boolean; flow?: LoadedFlowPayload; error?: string }>;
   copyText: (text: string) => Promise<boolean>;
+  installAgentMcp: (
+    client: AgentClient,
+  ) => Promise<{ result: AgentInstallResult; snippets: ClientSetupSnippet[] }>;
   updateContext: (ctx: UserContext) => void;
   sendScreenshotResult: (res: {
     requestId: string;
@@ -112,6 +120,7 @@ export function createDesktopBridge(): DesktopBridgeClient {
           return false;
         }
       },
+      installAgentMcp: (client) => view.rpc!.request.installAgentMcp({ client }),
       updateContext: (ctx) => {
         try {
           view.rpc!.send.updateContext(ctx);
@@ -216,6 +225,14 @@ export function createDesktopBridge(): DesktopBridgeClient {
       } catch {
         return false;
       }
+    },
+    installAgentMcp: async (client) => {
+      const res = await fetch(`${apiBase}/ui/install-mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ client }),
+      });
+      return (await res.json()) as { result: AgentInstallResult; snippets: ClientSetupSnippet[] };
     },
     updateContext: (ctx) => {
       if (!apiBase && !sseConnected) return;

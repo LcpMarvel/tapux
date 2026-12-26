@@ -97,6 +97,7 @@ const rpc = BrowserView.defineRPC<TapuxRPCSchema>({
           return { ok: false };
         }
       },
+      installAgentMcp: async ({ client }) => host.installAgentMcp(client),
     },
     messages: {
       updateContext: (ctx) => {
