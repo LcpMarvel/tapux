@@ -10,6 +10,7 @@ import type {
   ControlVariant,
   Diagnostic,
   DrawerPlacement,
+  FieldCondition,
   Preset,
   ScreenSpec,
   SharedLayoutSpec,
@@ -120,33 +121,108 @@ export function parseActionSpec(raw: string): ActionSpec {
   return parseSimpleAction(trimmed);
 }
 
+function parseWithParams(rawTokens: string[]): Record<string, string> | undefined {
+  if (rawTokens.length === 0) return undefined;
+  const params: Record<string, string> = {};
+  const joined = rawTokens.join(" ");
+  // Split comma-separated or whitespace-separated key=value pairs while respecting quoted strings
+  const segments = splitOutsideQuotes(joined, ",");
+  for (const seg of segments) {
+    const subTokens = tokenizeControlArgs(seg);
+    let i = 0;
+    while (i < subTokens.length) {
+      const tok = subTokens[i].replace(/,$/, "");
+      if (!tok) {
+        i++;
+        continue;
+      }
+      const eqIdx = indexOfOutsideQuotes(tok, "=");
+      if (eqIdx > 0) {
+        const key = tok.slice(0, eqIdx).trim();
+        const rawVal = tok.slice(eqIdx + 1).trim().replace(/,$/, "");
+        if (key) params[key] = unquote(rawVal);
+        i++;
+      } else if (i + 2 < subTokens.length && subTokens[i + 1] === "=") {
+        const key = tok.trim();
+        const rawVal = subTokens[i + 2].replace(/,$/, "");
+        if (key) params[key] = unquote(rawVal);
+        i += 3;
+      } else {
+        i++;
+      }
+    }
+  }
+  return Object.keys(params).length > 0 ? params : undefined;
+}
+
+function extractTrailingModifierOutsideQuotes(
+  expr: string,
+  keyword: "keep" | "reset",
+): { cleaned: string; items: string[] } {
+  // Scan for ` <keyword> <refs>` strictly outside quoted strings
+  const items: string[] = [];
+  let quote: string | null = null;
+  const kwLower = keyword.toLowerCase();
+
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i];
+    if (quote) {
+      if (ch === quote && expr[i - 1] !== "\\") quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    // Match whitespace + keyword + whitespace outside quotes
+    if (
+      i > 0 &&
+      /\s/.test(expr[i - 1]) &&
+      expr.slice(i, i + kwLower.length).toLowerCase() === kwLower &&
+      i + kwLower.length < expr.length &&
+      /\s/.test(expr[i + kwLower.length])
+    ) {
+      // Find end of modifier list (next ` + `, ` reset `, ` keep `, ` with `, quote, or EOL)
+      let j = i + kwLower.length;
+      while (j < expr.length && /\s/.test(expr[j])) j++;
+      const startVals = j;
+      while (j < expr.length) {
+        if (expr[j] === "+" || expr[j] === '"' || expr[j] === "'") break;
+        const rest = expr.slice(j);
+        if (/^\s+(?:keep|reset|with)\s+/i.test(rest)) break;
+        j++;
+      }
+      const chunk = expr.slice(startVals, j).trim();
+      if (chunk && /^[a-zA-Z0-9_.,:\s#-]+$/.test(chunk)) {
+        items.push(
+          ...chunk
+            .split(/[,\s]+/)
+            .map((s) => s.trim().replace(/^#/, ""))
+            .filter(Boolean),
+        );
+        const before = expr.slice(0, i).trimEnd();
+        const after = expr.slice(j).trimStart();
+        const cleaned = before && after ? `${before} ${after}` : before || after;
+        return { cleaned, items };
+      }
+    }
+  }
+  return { cleaned: expr, items };
+}
+
 function parseSimpleAction(raw: string): ActionSpec {
   let expr = raw.trim();
   const keepList: string[] = [];
   const resetList: string[] = [];
 
-  // Extract trailing `keep ...` and/or `reset ...` modifiers (only when not followed by `+`)
-  const keepMatch = expr.match(/\s+keep\s+([a-zA-Z0-9_.,:\s-]+?)(?=\s+reset\s+|\s*\+|$)/);
-  if (keepMatch) {
-    keepList.push(
-      ...keepMatch[1]
-        .split(/[,\s]+/)
-        .map((s) => s.trim())
-        .filter(Boolean),
-    );
-    expr = (expr.slice(0, keepMatch.index) + expr.slice((keepMatch.index ?? 0) + keepMatch[0].length)).trim();
-  }
+  // Extract trailing `keep ...` and/or `reset ...` modifiers strictly outside quoted strings
+  const keepEx = extractTrailingModifierOutsideQuotes(expr, "keep");
+  keepList.push(...keepEx.items);
+  expr = keepEx.cleaned;
 
-  const resetMatch = expr.match(/\s+reset\s+([a-zA-Z0-9_.,:\s-]+?)(?=\s*\+|$)/);
-  if (resetMatch) {
-    resetList.push(
-      ...resetMatch[1]
-        .split(/[,\s]+/)
-        .map((s) => s.trim())
-        .filter(Boolean),
-    );
-    expr = (expr.slice(0, resetMatch.index) + expr.slice((resetMatch.index ?? 0) + resetMatch[0].length)).trim();
-  }
+  const resetEx = extractTrailingModifierOutsideQuotes(expr, "reset");
+  resetList.push(...resetEx.items);
+  expr = resetEx.cleaned;
 
   const stepStrings = splitOutsideQuotes(expr, "+")
     .map((s) => s.trim())
@@ -154,12 +230,18 @@ function parseSimpleAction(raw: string): ActionSpec {
 
   const steps: ActionStep[] = [];
   for (const s of stepStrings) {
-    const tokens = tokenizeControlArgs(s);
-    if (tokens.length === 0) continue;
+    const allTokens = tokenizeControlArgs(s);
+    if (allTokens.length === 0) continue;
+
+    // Extract optional `with key="val", ...` params clause on this action step
+    const withIdx = allTokens.findIndex((t, idx) => idx > 0 && t.toLowerCase() === "with");
+    const tokens = withIdx === -1 ? allTokens : allTokens.slice(0, withIdx);
+    const params = withIdx === -1 ? undefined : parseWithParams(allTokens.slice(withIdx + 1));
+
     const head = tokens[0].toLowerCase();
 
     if (head === "toast") {
-      const msg = tokens.slice(1).map(unquote).join(" ").trim();
+      const msg = allTokens.slice(1).map(unquote).join(" ").trim();
       if (msg) steps.push({ type: "toast", message: msg });
       continue;
     }
@@ -193,7 +275,7 @@ function parseSimpleAction(raw: string): ActionSpec {
     } else if (head === "back") {
       steps.push({ type: "back" });
     } else if (head === "state" && tokens[1]) {
-      steps.push({ type: "state", state: tokens[1] });
+      steps.push({ type: "state", state: tokens[1], ...(params ? { params } : {}) });
     } else if ((head === "modal" || head === "drawer" || head === "overlay" || head === "sheet") && tokens[1]) {
       const kind = head === "sheet" ? "overlay" : (head as "modal" | "drawer" | "overlay");
       if (tokens.length >= 3 && PLACEMENTS.has(tokens[1] as DrawerPlacement)) {
@@ -202,19 +284,21 @@ function parseSimpleAction(raw: string): ActionSpec {
           kind,
           placement: tokens[1] as DrawerPlacement,
           target: tokens[2],
+          ...(params ? { params } : {}),
         });
       } else {
         steps.push({
           type: "open",
           kind,
           target: tokens[1],
+          ...(params ? { params } : {}),
         });
       }
     } else if ((head === "navigate" || head === "goto" || head === "page") && tokens[1]) {
-      steps.push({ type: "navigate", target: tokens[1] });
+      steps.push({ type: "navigate", target: tokens[1], ...(params ? { params } : {}) });
     } else {
       // Shorthand: `back -> upgrade` means navigate to `upgrade`
-      steps.push({ type: "navigate", target: tokens[0] });
+      steps.push({ type: "navigate", target: tokens[0], ...(params ? { params } : {}) });
     }
   }
 
@@ -360,14 +444,79 @@ function tokenizeControlArgs(input: string): string[] {
   return tokens;
 }
 
-function parseVisibleWhen(raw: string): VisibleWhenExpr | undefined {
-  const m = raw.match(/^([a-zA-Z0-9_.-]+)\s*(!=|=|~)\s*(.+)$/);
-  if (!m) return undefined;
-  return {
-    field: m[1].trim(),
-    op: m[2] as "=" | "!=" | "~",
-    value: unquote(m[3].trim()),
+function parseSingleClause(raw: string): VisibleWhenExpr | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  const m = trimmed.match(/^([a-zA-Z0-9_.-]+)\s*(!=|=|~)\s*(.+)$/);
+  if (m) {
+    return {
+      field: m[1].trim(),
+      op: m[2] as "=" | "!=" | "~",
+      value: unquote(m[3].trim()),
+    };
+  }
+  const neg = trimmed.match(/^!([a-zA-Z0-9_.-]+)$/);
+  if (neg) {
+    return { field: neg[1].trim(), op: "falsy", value: "" };
+  }
+  const bare = trimmed.match(/^([a-zA-Z0-9_.-]+)$/);
+  if (bare) {
+    return { field: bare[1].trim(), op: "truthy", value: "" };
+  }
+  return undefined;
+}
+
+export function parseFieldConditionDetailed(raw: string): {
+  expr?: FieldCondition;
+  error?: string;
+} {
+  const trimmed = unquote(raw.trim());
+  if (!trimmed) return { error: "条件表达式不能为空" };
+
+  const hasOr = indexOfOutsideQuotes(trimmed, "||") !== -1;
+  const hasAnd = indexOfOutsideQuotes(trimmed, "&&") !== -1;
+  if (hasOr && hasAnd) {
+    return {
+      error: `条件表达式暂不支持同级混用 "&&" 和 "||"（"${trimmed}"），请统一只使用 "&&" 或只使用 "||"`,
+    };
+  }
+  if (hasOr || hasAnd) {
+    const delim = hasOr ? "||" : "&&";
+    const combinator: "and" | "or" = delim === "||" ? "or" : "and";
+    const parts = splitOutsideQuotes(trimmed, delim);
+    const clauses: VisibleWhenExpr[] = [];
+    for (const p of parts) {
+      const parsed = parseSingleClause(p);
+      if (!parsed) {
+        return { error: `无法解析条件子句 "${p}"（来自 "${trimmed}"）` };
+      }
+      clauses.push(parsed);
+    }
+    if (clauses.length === 0) return { error: `无法解析条件表达式 "${trimmed}"` };
+    if (clauses.length === 1) return { expr: clauses[0] };
+    return { expr: { combinator, clauses } };
+  }
+  const single = parseSingleClause(trimmed);
+  if (!single) return { error: `无法解析条件表达式 "${trimmed}"` };
+  return { expr: single };
+}
+
+export function parseFieldCondition(raw: string): FieldCondition | undefined {
+  return parseFieldConditionDetailed(raw).expr;
+}
+
+export function formatFieldCondition(expr: FieldCondition): string {
+  const fmtClause = (c: VisibleWhenExpr): string => {
+    if (c.op === "truthy") return c.field;
+    if (c.op === "falsy") return `!${c.field}`;
+    const safeVal = c.value.replace(/"/g, '\\"');
+    return `${c.field}${c.op}"${safeVal}"`;
   };
+  if ("clauses" in expr) {
+    const sep = expr.combinator === "or" ? " || " : " && ";
+    return expr.clauses.map(fmtClause).join(sep);
+  }
+  return fmtClause(expr);
 }
 
 function parseControlLine(
@@ -376,7 +525,7 @@ function parseControlLine(
   activeGroup?: ControlLayoutGroup,
   activeSection?: ControlSectionGroup,
   activeDock?: "top" | "footer" | "bottom",
-): { control: ControlSpec; rule?: TransitionRule } | null {
+): { control: ControlSpec; rule?: TransitionRule; errors?: string[] } | null {
   const arrowIdx = indexOfOutsideQuotes(line, "->");
   const left = (arrowIdx === -1 ? line : line.slice(0, arrowIdx)).trim();
   const right = arrowIdx === -1 ? undefined : line.slice(arrowIdx + 2).trim();
@@ -421,7 +570,9 @@ function parseControlLine(
   let height: number | undefined;
   let after: string | undefined;
   let before: string | undefined;
-  let visibleWhen: VisibleWhenExpr | undefined;
+  let visibleWhen: FieldCondition | undefined;
+  let enabledWhen: FieldCondition | undefined;
+  const condErrors: string[] = [];
 
   const positionalStrings: string[] = [];
 
@@ -448,8 +599,39 @@ function parseControlLine(
     } else if (tok.startsWith("placeholder:")) {
       placeholder = unquote(tok.slice("placeholder:".length));
     } else if (tok.startsWith("visibleWhen:") || tok.startsWith("showWhen:")) {
-      const exprRaw = tok.slice(tok.indexOf(":") + 1);
-      visibleWhen = parseVisibleWhen(exprRaw);
+      const parts = [tok.slice(tok.indexOf(":") + 1)];
+      while (i + 1 < tokens.length) {
+        const nxt = tokens[i + 1];
+        if ((nxt === "=" || nxt === "!=" || nxt === "~") && i + 2 < tokens.length) {
+          parts.push(nxt, tokens[i + 2]);
+          i += 2;
+        } else if ((nxt === "&&" || nxt === "||") && i + 2 < tokens.length) {
+          parts.push(nxt, tokens[i + 2]);
+          i += 2;
+        } else {
+          break;
+        }
+      }
+      const res = parseFieldConditionDetailed(parts.join(" "));
+      if (res.error) condErrors.push(`visibleWhen ${res.error}`);
+      else visibleWhen = res.expr;
+    } else if (tok.startsWith("enabledWhen:") || tok.startsWith("enableWhen:")) {
+      const parts = [tok.slice(tok.indexOf(":") + 1)];
+      while (i + 1 < tokens.length) {
+        const nxt = tokens[i + 1];
+        if ((nxt === "=" || nxt === "!=" || nxt === "~") && i + 2 < tokens.length) {
+          parts.push(nxt, tokens[i + 2]);
+          i += 2;
+        } else if ((nxt === "&&" || nxt === "||") && i + 2 < tokens.length) {
+          parts.push(nxt, tokens[i + 2]);
+          i += 2;
+        } else {
+          break;
+        }
+      }
+      const res = parseFieldConditionDetailed(parts.join(" "));
+      if (res.error) condErrors.push(`enabledWhen ${res.error}`);
+      else enabledWhen = res.expr;
     } else if (tok.startsWith("after:")) {
       after = tok.slice("after:".length).replace(/^#/, "").trim();
     } else if (tok.startsWith("before:")) {
@@ -540,6 +722,7 @@ function parseControlLine(
     ...(activeSection ? { section: { ...activeSection } } : {}),
     ...(activeGroup ? { group: { ...activeGroup } } : {}),
     ...(visibleWhen ? { visibleWhen } : {}),
+    ...(enabledWhen ? { enabledWhen } : {}),
     ...(after ? { after } : {}),
     ...(before ? { before } : {}),
     ...(action ? { action } : {}),
@@ -569,7 +752,7 @@ function parseControlLine(
     };
   }
 
-  return { control, rule };
+  return { control, rule, ...(condErrors.length > 0 ? { errors: condErrors } : {}) };
 }
 
 function parseScreenHeader(line: string): ScreenSpec | null {
@@ -676,7 +859,9 @@ export function parseTapuxDsl(source: string): ParseResult {
   let activeBlock: { indent: number; group: ControlLayoutGroup } | null = null;
   let activeSection: { indent: number; section: ControlSectionGroup } | null = null;
   let activeFooter: { indent: number } | null = null;
-  let activeSplit: { indent: number; id: string; slotIndent: number; slot?: "left" | "right" } | null = null;
+  const splitBox: {
+    current: { indent: number; id: string; slotIndent: number; slot?: "left" | "right" } | null;
+  } = { current: null };
   let blockSeq = 0;
 
   const lines = source.split(/\r?\n/);
@@ -698,8 +883,8 @@ export function parseTapuxDsl(source: string): ParseResult {
     if (activeFooter && indent <= activeFooter.indent) {
       activeFooter = null;
     }
-    if (activeSplit && indent <= activeSplit.indent) {
-      activeSplit = null;
+    if (splitBox.current && indent <= splitBox.current.indent) {
+      splitBox.current = null;
     }
 
     // Flow header
@@ -707,7 +892,7 @@ export function parseTapuxDsl(source: string): ParseResult {
       activeBlock = null;
       activeSection = null;
       activeFooter = null;
-      activeSplit = null;
+      splitBox.current = null;
       const tokens = tokenizeControlArgs(line.slice("flow ".length));
       for (const tok of tokens) {
         if (tok.startsWith("preset:")) {
@@ -768,7 +953,7 @@ export function parseTapuxDsl(source: string): ParseResult {
       activeBlock = null;
       activeSection = null;
       activeFooter = null;
-      activeSplit = null;
+      splitBox.current = null;
       continue;
     }
 
@@ -819,12 +1004,13 @@ export function parseTapuxDsl(source: string): ParseResult {
 
     if (line === "bar" || line.startsWith("bar ")) {
       blockSeq++;
+      const curSlot = splitBox.current?.slot;
       activeBlock = {
         indent,
         group: {
           id: `bar_${blockSeq}`,
           kind: "bar",
-          ...(activeSplit?.slot ? { slot: activeSplit.slot } : {}),
+          ...(curSlot ? { slot: curSlot } : {}),
         },
       };
       continue;
@@ -832,12 +1018,13 @@ export function parseTapuxDsl(source: string): ParseResult {
 
     if (line === "row" || line.startsWith("row ")) {
       blockSeq++;
+      const curSlot = splitBox.current?.slot;
       activeBlock = {
         indent,
         group: {
           id: `row_${blockSeq}`,
           kind: "row",
-          ...(activeSplit?.slot ? { slot: activeSplit.slot } : {}),
+          ...(curSlot ? { slot: curSlot } : {}),
         },
       };
       continue;
@@ -847,13 +1034,14 @@ export function parseTapuxDsl(source: string): ParseResult {
       blockSeq++;
       const colsMatch = line.match(/cols:(\d+)/);
       const cols = colsMatch ? Math.min(6, Math.max(1, Number(colsMatch[1]))) : 2;
+      const curSlot = splitBox.current?.slot;
       activeBlock = {
         indent,
         group: {
           id: `grid_${blockSeq}`,
           kind: "grid",
           cols,
-          ...(activeSplit?.slot ? { slot: activeSplit.slot } : {}),
+          ...(curSlot ? { slot: curSlot } : {}),
         },
       };
       continue;
@@ -863,14 +1051,14 @@ export function parseTapuxDsl(source: string): ParseResult {
       blockSeq++;
       activeBlock = null;
       activeSection = null;
-      activeSplit = { indent, id: `split_${blockSeq}`, slotIndent: -1 };
+      splitBox.current = { indent, id: `split_${blockSeq}`, slotIndent: -1 };
       continue;
     }
 
-    if (activeSplit && (line === "left" || line === "right")) {
+    if (splitBox.current && (line === "left" || line === "right")) {
       activeBlock = null;
       activeSection = null;
-      activeSplit = { ...activeSplit, slotIndent: indent, slot: line };
+      splitBox.current = { ...splitBox.current, slotIndent: indent, slot: line };
       continue;
     }
 
@@ -1024,8 +1212,8 @@ export function parseTapuxDsl(source: string): ParseResult {
     // Otherwise parse as control line (attaching active row/grid/split group if indented inside one)
     const effectiveGroup: ControlLayoutGroup | undefined = activeBlock
       ? activeBlock.group
-      : activeSplit?.slot
-        ? { id: activeSplit.id, kind: "split", slot: activeSplit.slot }
+      : splitBox.current?.slot
+        ? { id: splitBox.current.id, kind: "split", slot: splitBox.current.slot }
         : undefined;
     const parsedCtrl = parseControlLine(
       line,
@@ -1035,6 +1223,17 @@ export function parseTapuxDsl(source: string): ParseResult {
       activeFooter ? "footer" : undefined,
     );
     if (parsedCtrl) {
+      if (parsedCtrl.errors && parsedCtrl.errors.length > 0) {
+        for (const msg of parsedCtrl.errors) {
+          errors.push({
+            code: "PARSE_ERROR",
+            severity: "error",
+            screenId: activeTarget.mode === "screen" ? activeTarget.screen.id : undefined,
+            controlId: parsedCtrl.control.id,
+            message: `第 ${lineIdx + 1} 行：${msg}`,
+          });
+        }
+      }
       if (activeTarget.mode === "screen") {
         activeTarget.screen.controls.push(parsedCtrl.control);
         if (parsedCtrl.rule) {
@@ -1064,9 +1263,16 @@ export function parseTapuxDsl(source: string): ParseResult {
       preset,
       shared,
       screens,
+      ...(errors.length > 0 ? { externalIssues: errors } : {}),
     },
     errors,
   };
+}
+
+function formatWithParams(params?: Record<string, string>): string {
+  if (!params || Object.keys(params).length === 0) return "";
+  const pairs = Object.entries(params).map(([k, v]) => `${k}="${v.replace(/"/g, '\\"')}"`);
+  return ` with ${pairs.join(", ")}`;
 }
 
 export function formatActionStep(step: ActionStep): string {
@@ -1076,11 +1282,11 @@ export function formatActionStep(step: ActionStep): string {
     case "back":
       return "back";
     case "state":
-      return `state ${step.state}`;
+      return `state ${step.state}${formatWithParams(step.params)}`;
     case "navigate":
-      return `navigate ${step.target}`;
+      return `navigate ${step.target}${formatWithParams(step.params)}`;
     case "open":
-      return step.placement ? `${step.kind} ${step.placement} ${step.target}` : `${step.kind} ${step.target}`;
+      return `${step.placement ? `${step.kind} ${step.placement} ${step.target}` : `${step.kind} ${step.target}`}${formatWithParams(step.params)}`;
     case "toast":
       return `toast "${step.message.replace(/"/g, '\\"')}"`;
   }
@@ -1134,9 +1340,10 @@ export function serializeControl(ctrl: ControlSpec): string {
     parts.push(`placeholder:"${ctrl.placeholder.replace(/"/g, '\\"')}"`);
   }
   if (ctrl.visibleWhen) {
-    parts.push(
-      `visibleWhen:${ctrl.visibleWhen.field}${ctrl.visibleWhen.op}"${ctrl.visibleWhen.value.replace(/"/g, '\\"')}"`,
-    );
+    parts.push(`visibleWhen:${formatFieldCondition(ctrl.visibleWhen)}`);
+  }
+  if (ctrl.enabledWhen) {
+    parts.push(`enabledWhen:${formatFieldCondition(ctrl.enabledWhen)}`);
   }
   if (ctrl.defaultValue !== undefined) {
     if (typeof ctrl.defaultValue === "boolean") {
@@ -1376,4 +1583,25 @@ export function serializeTapuxDsl(doc: TapuxDocument): string {
   }
 
   return sections.join("\n\n");
+}
+
+/**
+ * Interpolates `{{key}}` and `{{key | fallback}}` placeholders from selected-item params.
+ * When `params` is omitted (e.g. Flow canvas / static SVG render), resolves to fallback values cleanly.
+ */
+export function interpolateTemplate(
+  text: string,
+  params?: Record<string, string>,
+): string {
+  if (!text || !text.includes("{{")) return text;
+  return text.replace(/\{\{\s*([^}|]+?)\s*(?:\|\s*([^}]+?)\s*)?\}\}/g, (_m, rawKey, rawFallback) => {
+    const key = String(rawKey).trim();
+    if (params && Object.prototype.hasOwnProperty.call(params, key) && params[key] !== "") {
+      return params[key];
+    }
+    if (rawFallback !== undefined) {
+      return String(rawFallback).trim();
+    }
+    return `{{${key}}}`;
+  });
 }

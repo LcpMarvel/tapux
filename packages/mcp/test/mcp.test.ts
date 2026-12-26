@@ -14,6 +14,7 @@ import {
   installAgentMcpConfig,
   isAgentClientConfigured,
 } from "../src/setup.ts";
+import { TapuxDesktopHost } from "../../../src/bun/bridge-server.ts";
 
 describe("TapUX MCP Server & Tools", () => {
   let workDir: string;
@@ -116,9 +117,9 @@ result success -> close + navigate success`,
     expect(checks.text).toContain("右侧抽屉");
     expect(checks.text).toContain("年付");
 
-    // 7. Screenshot on demand (PNG)
+    // 7. Screenshot on demand (PNG when rasterizer exists, clean SVG fallback otherwise)
     const shot = await handlers.shot({ screen: "confirm", state: "error", format: "png" });
-    expect(shot.mimeType).toBe("image/png");
+    expect(["image/png", "image/svg+xml"]).toContain(shot.mimeType ?? "");
     expect(shot.imageBase64 && shot.imageBase64.length > 500).toBe(true);
   });
 
@@ -173,8 +174,11 @@ result success -> close + navigate success`,
         "utf8",
       );
 
-      // Before binary exists: falls back to bun run
+      // Before binary exists: falls back to bun run ONLY if cli.ts exists
+      mkdirSync(join(fakeRepo, "packages/mcp/src"), { recursive: true });
+      writeFileSync(join(fakeRepo, "packages/mcp/src/cli.ts"), "// dev cli\n", "utf8");
       const devCmd = getTapuxMcpCommand(fakeRepo, fakeHome);
+      expect(devCmd.available).toBe(true);
       expect(devCmd.isBinary).toBe(false);
       expect(devCmd.command).toBe("bun");
 
@@ -219,6 +223,353 @@ result success -> close + navigate success`,
     } finally {
       rmSync(fakeHome, { recursive: true, force: true });
       rmSync(fakeRepo, { recursive: true, force: true });
+    }
+  });
+
+  test("P0-1: MCP refuses cross-project disconnected overwrite and preserves original files byte-for-byte on broken DSL or non-TapUX target", async () => {
+    const projectA = mkdtempSync(join(tmpdir(), "tapux-p0-projA-"));
+    const projectB = mkdtempSync(join(tmpdir(), "tapux-p0-projB-"));
+    const isoState = mkdtempSync(join(tmpdir(), "tapux-p0-state-"));
+    const prev = process.env.TAPUX_STATE_DIR;
+    process.env.TAPUX_STATE_DIR = isoState;
+
+    try {
+      const handlersA = createTapuxHandlers({ cwd: projectA });
+      const handlersB = createTapuxHandlers({ cwd: projectB });
+
+      // Seed project A (5 screens) and project B (5 screens)
+      const wA = await handlersA.write({
+        file: "design/a.tapux",
+        mode: "dsl",
+        dsl: SUBSCRIPTION_UPGRADE_DSL,
+        openInApp: false,
+      });
+      expect((wA.data as any).ok).toBe(true);
+      const fileA = (wA.data as any).file as string;
+      const bytesA = readFileSync(fileA);
+
+      const wB = await handlersB.write({
+        file: "design/b.tapux",
+        mode: "dsl",
+        dsl: SUBSCRIPTION_UPGRADE_DSL,
+        openInApp: false,
+      });
+      expect((wB.data as any).ok).toBe(true);
+      const fileB = (wB.data as any).file as string;
+      const bytesB = readFileSync(fileB);
+
+      // Simulate closed app whose disconnected fallback cache still points to project A
+      saveFallbackContext({
+        connected: false,
+        file: fileA,
+        mode: "flow",
+        path: "upgrade",
+        currentScreen: "upgrade",
+        updatedAt: Date.now(),
+      });
+
+      // 0. Context from project B must NOT report contradictory project A file alongside project B screens
+      const ctxB = await handlersB.read({ mode: "context" });
+      const ctxBData = ctxB.data as any;
+      expect(ctxBData.connected).toBe(false);
+      expect(ctxBData.file).toBe(fileB);
+      expect(ctxBData.staleForeignContext?.file).toBe(fileA);
+      expect(ctxBData.path).toBe("");
+
+      // 1. Omitting `file` from project B must NEVER overwrite project A (or project B)
+      const badCreate = await handlersB.write({
+        mode: "dsl",
+        dsl: `flow "B的新流程" preset:mobile\n# home (entry) "首页"\nheading "Hello"`,
+        openInApp: false,
+      });
+      expect((badCreate.data as any).ok).toBe(false);
+      expect(readFileSync(fileA).equals(bytesA)).toBe(true);
+      expect(readFileSync(fileB).equals(bytesB)).toBe(true);
+
+      // 2. Writing broken DSL (no `# screen` header -> 0 screens + MISSING_ENTRY) to explicit fileB must reject & preserve B byte-for-byte
+      const brokenDslRes = await handlersB.write({
+        file: "design/b.tapux",
+        mode: "dsl",
+        dsl: `flow "坏稿件" preset:mobile\nbutton#only "孤立按钮"`,
+        openInApp: false,
+      });
+      expect((brokenDslRes.data as any).ok).toBe(false);
+      expect((brokenDslRes.data as any).preservedOriginal).toBe(true);
+      expect(readFileSync(fileB).equals(bytesB)).toBe(true);
+
+      // 3. Writing onto a non-TapUX JSON file must reject & preserve original file byte-for-byte
+      const nonTapuxPath = join(projectB, "design/other.tapux");
+      const rawOther = JSON.stringify({ arbitrary: true }, null, 2);
+      writeFileSync(nonTapuxPath, rawOther, "utf8");
+      const nonTapuxRes = await handlersB.write({
+        file: "design/other.tapux",
+        mode: "dsl",
+        dsl: SUBSCRIPTION_UPGRADE_DSL,
+        openInApp: false,
+      });
+      expect((nonTapuxRes.data as any).ok).toBe(false);
+      expect(readFileSync(nonTapuxPath, "utf8")).toBe(rawOther);
+
+      // 4. Draft with design warning only (missing result failure) is still allowed to save
+      const draftNoFailure = SUBSCRIPTION_UPGRADE_DSL.split("\n")
+        .filter((l) => !l.includes("result failure"))
+        .join("\n");
+      const draftRes = await handlersB.write({
+        file: "design/b.tapux",
+        mode: "dsl",
+        dsl: draftNoFailure,
+        openInApp: false,
+      });
+      expect((draftRes.data as any).ok).toBe(true);
+      expect((draftRes.data as any).diagnostics.some((d: any) => d.code === "PENDING_WITHOUT_FAILURE")).toBe(true);
+    } finally {
+      if (prev === undefined) delete process.env.TAPUX_STATE_DIR;
+      else process.env.TAPUX_STATE_DIR = prev;
+      rmSync(projectA, { recursive: true, force: true });
+      rmSync(projectB, { recursive: true, force: true });
+      rmSync(isoState, { recursive: true, force: true });
+    }
+  });
+
+  test("P0-2: Desktop bridge disables /ui/* & wildcard CORS; Web preview enforces UI token, same-origin, file root & blocks /ui/install-mcp", async () => {
+    const wsDir = mkdtempSync(join(tmpdir(), "tapux-p0-bridge-ws-"));
+    const outsideDir = mkdtempSync(join(tmpdir(), "tapux-p0-bridge-out-"));
+    const isoState = mkdtempSync(join(tmpdir(), "tapux-p0-bridge-state-"));
+    const prev = process.env.TAPUX_STATE_DIR;
+    process.env.TAPUX_STATE_DIR = isoState;
+
+    let desktopHost: TapuxDesktopHost | null = null;
+    let webHost: TapuxDesktopHost | null = null;
+    try {
+      // 1. Desktop mode (enableUiRoutes: false)
+      desktopHost = new TapuxDesktopHost(
+        wsDir,
+        {
+          onFlowUpdated: () => {},
+          onMcpActivity: () => {},
+          onCaptureScreenshot: () => {},
+        },
+        { enableUiRoutes: false },
+      );
+      const dPort = desktopHost.start(0);
+      desktopHost.loadSample("01-subscription-upgrade");
+
+      const dUiBoot = await fetch(`http://127.0.0.1:${dPort}/ui/bootstrap`);
+      expect(dUiBoot.status).toBe(404);
+      expect(dUiBoot.headers.get("access-control-allow-origin")).toBeNull();
+
+      const dInstall = await fetch(`http://127.0.0.1:${dPort}/ui/install-mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ client: "codex" }),
+      });
+      expect(dInstall.status).toBe(404);
+
+      const dOpt = await fetch(`http://127.0.0.1:${dPort}/api/context`, { method: "OPTIONS" });
+      expect(dOpt.status).toBe(403);
+      expect(dOpt.headers.get("access-control-allow-origin")).toBeNull();
+
+      const dUnauthApi = await fetch(`http://127.0.0.1:${dPort}/api/context`);
+      expect(dUnauthApi.status).toBe(401);
+
+      desktopHost.stop();
+      desktopHost = null;
+
+      // 2. Web preview mode (enableUiRoutes: true)
+      webHost = new TapuxDesktopHost(
+        wsDir,
+        { onFlowUpdated: () => {}, onMcpActivity: () => {} },
+        { enableUiRoutes: true },
+      );
+      const wPort = webHost.start(0);
+      const sampleFlow = webHost.loadSample("01-subscription-upgrade");
+      const uiToken = webHost.getUiToken();
+
+      // Missing token -> 401
+      const noTok = await fetch(`http://127.0.0.1:${wPort}/ui/bootstrap`);
+      expect(noTok.status).toBe(401);
+      expect(noTok.headers.get("access-control-allow-origin")).toBeNull();
+
+      // Cross-origin request even with token -> 403
+      const evilOrigin = await fetch(`http://127.0.0.1:${wPort}/ui/bootstrap`, {
+        headers: {
+          "x-tapux-ui-token": uiToken,
+          origin: "https://evil.example",
+        },
+      });
+      expect(evilOrigin.status).toBe(403);
+
+      // /ui/install-mcp removed completely -> 404
+      const webInstall = await fetch(`http://127.0.0.1:${wPort}/ui/install-mcp`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-tapux-ui-token": uiToken },
+        body: JSON.stringify({ client: "codex" }),
+      });
+      expect(webInstall.status).toBe(404);
+
+      // /ui/open-file outside workspace design/ -> 403
+      const outsideTapux = join(outsideDir, "secret.tapux");
+      writeFileSync(outsideTapux, readFileSync(sampleFlow.filePath, "utf8"), "utf8");
+      const badOpen = await fetch(`http://127.0.0.1:${wPort}/ui/open-file`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-tapux-ui-token": uiToken },
+        body: JSON.stringify({ filePath: outsideTapux }),
+      });
+      expect(badOpen.status).toBe(403);
+
+      // Valid same-origin + token bootstrap & in-workspace open -> 200
+      const goodBoot = await fetch(`http://127.0.0.1:${wPort}/ui/bootstrap`, {
+        headers: { "x-tapux-ui-token": uiToken },
+      });
+      expect(goodBoot.status).toBe(200);
+      const goodOpen = await fetch(`http://127.0.0.1:${wPort}/ui/open-file`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-tapux-ui-token": uiToken },
+        body: JSON.stringify({ filePath: sampleFlow.filePath }),
+      });
+      expect(goodOpen.status).toBe(200);
+    } finally {
+      desktopHost?.stop();
+      webHost?.stop();
+      if (prev === undefined) delete process.env.TAPUX_STATE_DIR;
+      else process.env.TAPUX_STATE_DIR = prev;
+      rmSync(wsDir, { recursive: true, force: true });
+      rmSync(outsideDir, { recursive: true, force: true });
+      rmSync(isoState, { recursive: true, force: true });
+    }
+  });
+
+  test("P0-3: Packaged Electrobun .app resolves Contents/Resources/app/bin/tapux-mcp and refuses to write invalid paths when missing", () => {
+    const fakeHome = mkdtempSync(join(tmpdir(), "tapux-p0-app-home-"));
+    const fakeBundle = mkdtempSync(join(tmpdir(), "tapux-p0-app-bundle-"));
+    try {
+      const macosDir = join(fakeBundle, "TapUX.app/Contents/MacOS");
+      const resBinDir = join(fakeBundle, "TapUX.app/Contents/Resources/app/bin");
+      mkdirSync(macosDir, { recursive: true });
+      mkdirSync(resBinDir, { recursive: true });
+      const fakeBunExec = join(macosDir, "bun");
+      const bundledMcpBin = join(resBinDir, "tapux-mcp");
+      writeFileSync(fakeBunExec, "#!/bin/sh\n", "utf8");
+      writeFileSync(bundledMcpBin, "#!/bin/sh\n", "utf8");
+
+      // Simulate packaged app running with cwd=Contents/MacOS and NO source packages/mcp/src/cli.ts
+      const resolved = getTapuxMcpCommand(macosDir, fakeHome, fakeBunExec);
+      expect(resolved.available).toBe(true);
+      expect(resolved.isBinary).toBe(true);
+      expect(resolved.command).toBe(bundledMcpBin);
+      expect(resolved.args).toEqual([]);
+
+      const installOk = installAgentMcpConfig("codex", macosDir, fakeHome, fakeBunExec);
+      expect(installOk.ok).toBe(true);
+      const codexContent = readFileSync(getClientConfigPath("codex", fakeHome), "utf8");
+      expect(codexContent).toContain(bundledMcpBin);
+      expect(codexContent).not.toContain("cli.ts");
+
+      // When NEITHER binary NOR cli.ts exists, fail closed and DO NOT write invalid config
+      const emptyRoot = mkdtempSync(join(tmpdir(), "tapux-p0-empty-root-"));
+      const emptyHome = mkdtempSync(join(tmpdir(), "tapux-p0-empty-home-"));
+      try {
+        const missing = getTapuxMcpCommand(emptyRoot, emptyHome, join(emptyRoot, "bun"));
+        expect(missing.available).toBe(false);
+        const failRes = installAgentMcpConfig("codex", emptyRoot, emptyHome, join(emptyRoot, "bun"));
+        expect(failRes.ok).toBe(false);
+        expect(existsSync(getClientConfigPath("codex", emptyHome))).toBe(false);
+      } finally {
+        rmSync(emptyRoot, { recursive: true, force: true });
+        rmSync(emptyHome, { recursive: true, force: true });
+      }
+    } finally {
+      rmSync(fakeHome, { recursive: true, force: true });
+      rmSync(fakeBundle, { recursive: true, force: true });
+    }
+  });
+
+  test("Audit regression: tapux_guide example block writes verbatim with ZERO diagnostics and clean titles", async () => {
+    const guideWork = mkdtempSync(join(tmpdir(), "tapux-guide-reg-"));
+    try {
+      const handlers = createTapuxHandlers({ cwd: guideWork });
+      const guide = await handlers.guide();
+      const match = guide.text.match(/```text\n([\s\S]*?)\n```/);
+      expect(match).toBeTruthy();
+      const exampleDsl = match![1];
+
+      const w = await handlers.write({
+        file: "design/guide-sample.tapux",
+        mode: "dsl",
+        dsl: exampleDsl,
+        openInApp: false,
+      });
+      const data = w.data as any;
+      expect(data.ok).toBe(true);
+      expect(data.diagnostics).toEqual([]);
+      expect(data.checksCount).toBe(6);
+
+      const ov = await handlers.read({ mode: "overview", file: "design/guide-sample.tapux" });
+      expect(ov.text).toContain('"升级套餐"');
+      expect(ov.text).not.toContain("entry marks flow entry");
+    } finally {
+      rmSync(guideWork, { recursive: true, force: true });
+    }
+  });
+
+  test("Round 2: CLI init refuses to overwrite existing files, release-named binary self-discovers, and mixed &&/|| DSL is rejected safely", async () => {
+    const cliPath = join(import.meta.dir, "../src/cli.ts");
+    const initDir = mkdtempSync(join(tmpdir(), "tapux-init-guard-"));
+    const fakeHome = mkdtempSync(join(tmpdir(), "tapux-relbin-home-"));
+    const fakeReleaseDir = mkdtempSync(join(tmpdir(), "tapux-relbin-dir-"));
+
+    try {
+      // 1. First `init` creates design/subscription-upgrade.tapux (exit 0)
+      const init1 = Bun.spawnSync(["bun", "run", cliPath, "init"], { cwd: initDir });
+      expect(init1.exitCode).toBe(0);
+      const defaultPath = join(initDir, "design/subscription-upgrade.tapux");
+      expect(existsSync(defaultPath)).toBe(true);
+
+      // Modify file with user edits and verify second `init` refuses to overwrite (exit 1, byte-for-byte intact)
+      const userCustom = readFileSync(defaultPath, "utf8").replace("订阅升级流程", "用户自定义流程-不可覆盖");
+      writeFileSync(defaultPath, userCustom, "utf8");
+      const customBytes = readFileSync(defaultPath);
+
+      const init2 = Bun.spawnSync(["bun", "run", cliPath, "init"], { cwd: initDir });
+      expect(init2.exitCode).toBe(1);
+      expect(readFileSync(defaultPath).equals(customBytes)).toBe(true);
+
+      const initExplicit = Bun.spawnSync(["bun", "run", cliPath, "init", "design/subscription-upgrade.tapux"], { cwd: initDir });
+      expect(initExplicit.exitCode).toBe(1);
+      expect(readFileSync(defaultPath).equals(customBytes)).toBe(true);
+
+      // 2. Release-named standalone binary (`tapux-mcp-0.1.0-macos-arm64`) resolves directly to itself
+      const releaseBin = join(fakeReleaseDir, "tapux-mcp-0.1.0-macos-arm64");
+      writeFileSync(releaseBin, "#!/bin/sh\n", "utf8");
+      const resolved = getTapuxMcpCommand(fakeReleaseDir, fakeHome, releaseBin);
+      expect(resolved.available).toBe(true);
+      expect(resolved.isBinary).toBe(true);
+      expect(resolved.command).toBe(releaseBin);
+      expect(resolved.args).toEqual([]);
+
+      const installRes = installAgentMcpConfig("codex", fakeReleaseDir, fakeHome, releaseBin);
+      expect(installRes.ok).toBe(true);
+      expect(readFileSync(getClientConfigPath("codex", fakeHome), "utf8")).toContain(releaseBin);
+
+      // Unknown client fails with non-zero exit code
+      const badClient = Bun.spawnSync(["bun", "run", cliPath, "install", "unknown-client"], { cwd: initDir });
+      expect(badClient.exitCode).toBe(1);
+
+      // 3. Mixed &&/|| DSL is rejected by tapux_write and preserves original file byte-for-byte
+      const handlers = createTapuxHandlers({ cwd: initDir });
+      const mixedRes = await handlers.write({
+        file: "design/subscription-upgrade.tapux",
+        mode: "dsl",
+        dsl: `flow "混合条件" preset:mobile\n# a (entry) "A"\ncheckbox#x "X"\ncheckbox#y "Y"\ncheckbox#z "Z"\nbutton#go "Go" enabledWhen:x=on || y=on && z=on -> navigate b\n# b "B"\nheading "B"`,
+        openInApp: false,
+      });
+      expect((mixedRes.data as any).ok).toBe(false);
+      expect((mixedRes.data as any).preservedOriginal).toBe(true);
+      expect(readFileSync(defaultPath).equals(customBytes)).toBe(true);
+    } finally {
+      rmSync(initDir, { recursive: true, force: true });
+      rmSync(fakeHome, { recursive: true, force: true });
+      rmSync(fakeReleaseDir, { recursive: true, force: true });
     }
   });
 });

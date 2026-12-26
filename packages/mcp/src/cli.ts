@@ -24,11 +24,24 @@ if (!sub || sub === "stdio" || sub === "serve") {
   const filtered = clientFilter
     ? snippets.filter((s) => s.client === clientFilter)
     : snippets;
+  if (filtered.length === 0) {
+    console.error(`Unknown client: ${clientFilter}. Supported: claude | codex | cursor | antigravity`);
+    process.exit(1);
+  }
+  const unavailable = filtered.find((s) => s.available === false);
+  if (unavailable) {
+    console.error(unavailable.error ?? "未找到可用的 tapux-mcp 可执行文件。");
+    process.exit(1);
+  }
   for (const s of filtered) {
     console.log(`\n=== ${s.label} (${s.configPath}) ===\n${s.snippet}`);
   }
 } else if (sub === "init") {
   const target = resolve(process.cwd(), args[1] || "design/subscription-upgrade.tapux");
+  if (existsSync(target)) {
+    console.error(`目标文件已存在，已拒绝覆盖以保护原稿：${target}`);
+    process.exit(1);
+  }
   const dir = dirname(target);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   const graph = resolveTapuxGraph(parseTapuxDsl(SUBSCRIPTION_UPGRADE_DSL).document);
@@ -61,9 +74,14 @@ if (!sub || sub === "stdio" || sub === "serve") {
     process.exit(1);
   }
   const root = resolve(dirname(new URL(import.meta.url).pathname), "../../..");
+  let anyFailed = false;
   for (const t of targets) {
     const res = installAgentMcpConfig(t, root);
     console.log(`${res.ok ? "✓" : "✗"} [${t}] ${res.message}`);
+    if (!res.ok) anyFailed = true;
+  }
+  if (anyFailed) {
+    process.exit(1);
   }
 } else if (sub === "export") {
   const src = args[1];

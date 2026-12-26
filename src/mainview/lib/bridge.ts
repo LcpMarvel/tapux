@@ -45,7 +45,7 @@ export interface DesktopBridgeClient {
   onFlowUpdated: (cb: (payload: LoadedFlowPayload) => void) => () => void;
   onMcpActivity: (cb: (evt: McpActivityEvent) => void) => () => void;
   onCaptureScreenshot: (
-    cb: (req: { requestId: string; screenId?: string; view?: "play" | "flow" }) => void,
+    cb: (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" }) => void,
   ) => () => void;
 }
 
@@ -75,7 +75,7 @@ export function createDesktopBridge(): DesktopBridgeClient {
   const flowListeners = new Set<(payload: LoadedFlowPayload) => void>();
   const mcpListeners = new Set<(evt: McpActivityEvent) => void>();
   const shotListeners = new Set<
-    (req: { requestId: string; screenId?: string; view?: "play" | "flow" }) => void
+    (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" }) => void
   >();
 
   const hasElectrobun =
@@ -146,17 +146,25 @@ export function createDesktopBridge(): DesktopBridgeClient {
     };
   }
 
-  // Browser / Vite dev fallback communicating with local TapuxDesktopHost HTTP+SSE if reachable
+  // Browser / Vite dev fallback communicating with local TapuxDesktopHost HTTP+SSE (same-origin + session token)
   const apiBase =
     (typeof window !== "undefined" && (window as any).__TAPUX_API_BASE__) ||
     (typeof window !== "undefined" && window.location.origin.startsWith("http")
       ? window.location.origin
       : "");
+  const uiToken: string =
+    (typeof window !== "undefined" && typeof (window as any).__TAPUX_UI_TOKEN__ === "string"
+      ? (window as any).__TAPUX_UI_TOKEN__
+      : "") || "";
+  const uiHeaders = (json = false): Record<string, string> => ({
+    ...(json ? { "content-type": "application/json" } : {}),
+    ...(uiToken ? { "x-tapux-ui-token": uiToken } : {}),
+  });
 
   let sseConnected = false;
-  if (apiBase && typeof EventSource !== "undefined") {
+  if (apiBase && uiToken && typeof EventSource !== "undefined") {
     try {
-      const es = new EventSource(`${apiBase}/ui/events`);
+      const es = new EventSource(`${apiBase}/ui/events?token=${encodeURIComponent(uiToken)}`);
       es.addEventListener("connected", () => {
         sseConnected = true;
       });
@@ -178,10 +186,12 @@ export function createDesktopBridge(): DesktopBridgeClient {
   return {
     isElectrobun: false,
     getBootstrap: async () => {
-      try {
-        const res = await fetch(`${apiBase}/ui/bootstrap`);
-        if (res.ok) return (await res.json()) as AppBootstrapState;
-      } catch {}
+      if (apiBase && uiToken) {
+        try {
+          const res = await fetch(`${apiBase}/ui/bootstrap`, { headers: uiHeaders() });
+          if (res.ok) return (await res.json()) as AppBootstrapState;
+        } catch {}
+      }
       const sample = buildLocalFallbackSample();
       return {
         activeFlow: sample,
@@ -195,7 +205,7 @@ export function createDesktopBridge(): DesktopBridgeClient {
     openFile: async (filePath) => {
       const res = await fetch(`${apiBase}/ui/open-file`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: uiHeaders(true),
         body: JSON.stringify({ filePath }),
       });
       return (await res.json()) as { ok: boolean; flow?: LoadedFlowPayload; error?: string };
@@ -206,14 +216,16 @@ export function createDesktopBridge(): DesktopBridgeClient {
       error: "浏览器预览模式不支持原生文件选择器，请在桌面端或列表中选择文件",
     }),
     loadSample: async (sampleId) => {
-      try {
-        const res = await fetch(`${apiBase}/ui/load-sample`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ sampleId }),
-        });
-        if (res.ok) return (await res.json()) as { ok: boolean; flow?: LoadedFlowPayload; error?: string };
-      } catch {}
+      if (apiBase && uiToken) {
+        try {
+          const res = await fetch(`${apiBase}/ui/load-sample`, {
+            method: "POST",
+            headers: uiHeaders(true),
+            body: JSON.stringify({ sampleId }),
+          });
+          if (res.ok) return (await res.json()) as { ok: boolean; flow?: LoadedFlowPayload; error?: string };
+        } catch {}
+      }
       const flow = buildLocalFallbackSample(sampleId);
       for (const fn of flowListeners) fn(flow);
       return { ok: true, flow };
@@ -226,19 +238,20 @@ export function createDesktopBridge(): DesktopBridgeClient {
         return false;
       }
     },
-    installAgentMcp: async (client) => {
-      const res = await fetch(`${apiBase}/ui/install-mcp`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ client }),
-      });
-      return (await res.json()) as { result: AgentInstallResult; snippets: ClientSetupSnippet[] };
-    },
+    installAgentMcp: async (client) => ({
+      result: {
+        ok: false,
+        client,
+        configPath: "",
+        message: "浏览器预览模式不直接修改本机 Agent 配置，请在 TapUX 桌面应用中一键写入或复制上方配置。",
+      },
+      snippets: [],
+    }),
     updateContext: (ctx) => {
-      if (!apiBase && !sseConnected) return;
+      if (!apiBase || !uiToken) return;
       fetch(`${apiBase}/ui/context`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: uiHeaders(true),
         body: JSON.stringify(ctx),
       }).catch(() => {});
     },

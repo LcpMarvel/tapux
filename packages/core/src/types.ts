@@ -54,15 +54,22 @@ export interface ControlSectionGroup {
 
 export interface VisibleWhenExpr {
   field: string;
-  op: "=" | "!=" | "~";
+  op: "=" | "!=" | "~" | "truthy" | "falsy";
   value: string;
 }
 
+export interface ConditionExpr {
+  combinator: "and" | "or";
+  clauses: VisibleWhenExpr[];
+}
+
+export type FieldCondition = VisibleWhenExpr | ConditionExpr;
+
 export type ActionStep =
-  | { type: "navigate"; target: string }
-  | { type: "open"; kind: "modal" | "drawer" | "overlay"; target: string; placement?: DrawerPlacement }
+  | { type: "navigate"; target: string; params?: Record<string, string> }
+  | { type: "open"; kind: "modal" | "drawer" | "overlay"; target: string; placement?: DrawerPlacement; params?: Record<string, string> }
   | { type: "close"; all?: boolean }
-  | { type: "state"; state: string }
+  | { type: "state"; state: string; params?: Record<string, string> }
   | { type: "back" }
   | { type: "toast"; message: string };
 
@@ -129,7 +136,9 @@ export interface ControlSpec {
   /** Optional layout grouping for horizontal row, bar, grid, or desktop split panes */
   group?: ControlLayoutGroup;
   /** Declarative conditional visibility expression evaluated in Play (e.g. plan~"单册") */
-  visibleWhen?: VisibleWhenExpr;
+  visibleWhen?: FieldCondition;
+  /** Declarative conditional enable expression evaluated in Play (e.g. confirm_name="tapux-demo" && ack=on) */
+  enabledWhen?: FieldCondition;
   /** Optional inline insertion anchor inside a variantOf (e.g. after:#sense1 or before:#pay) */
   after?: string;
   before?: string;
@@ -180,6 +189,7 @@ export type DiagnosticCode =
   | "BROKEN_SHARED_REF"
   | "BROKEN_KEEP_REF"
   | "BROKEN_DISABLE_REF"
+  | "BROKEN_CONDITION_REF"
   | "UNREACHABLE_SCREEN"
   | "PENDING_WITHOUT_FAILURE"
   | "PENDING_WITHOUT_SUCCESS"
@@ -266,7 +276,7 @@ export interface ResolvedGraph {
 
 export interface ChecklistItem {
   id: string;
-  category: "flow" | "overlay" | "waiting" | "failure" | "retry" | "success" | "back" | "branch";
+  category: "flow" | "overlay" | "waiting" | "failure" | "retry" | "success" | "back" | "branch" | "validation";
   text: string;
   screens: string[];
   triggerControlId?: string;

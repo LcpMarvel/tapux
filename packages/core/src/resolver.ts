@@ -11,7 +11,7 @@ import type {
   TapuxDocument,
   TransitionRule,
 } from "./types.ts";
-import { formatActionSpec } from "./dsl.ts";
+import { formatActionSpec, interpolateTemplate } from "./dsl.ts";
 import { runStaticChecks } from "./checker.ts";
 
 export function resolveStateTarget(
@@ -77,13 +77,13 @@ function buildEdgeLabel(
     triggerPart = "关闭";
   } else if (rule.trigger === "submit") {
     const ctrl = rule.controlId ? screen.controls.find((c) => c.id === rule.controlId) : undefined;
-    triggerPart = ctrl ? `提交「${ctrl.label}」` : "提交";
+    triggerPart = ctrl ? `提交「${interpolateTemplate(ctrl.label)}」` : "提交";
   } else if (rule.trigger === "change") {
     const ctrl = rule.controlId ? screen.controls.find((c) => c.id === rule.controlId) : undefined;
-    triggerPart = ctrl ? `切换「${ctrl.label}」` : "变更";
+    triggerPart = ctrl ? `切换「${interpolateTemplate(ctrl.label)}」` : "变更";
   } else {
     const ctrl = rule.controlId ? screen.controls.find((c) => c.id === rule.controlId) : undefined;
-    triggerPart = ctrl ? `点「${ctrl.label}」` : "点击";
+    triggerPart = ctrl ? `点「${interpolateTemplate(ctrl.label)}」` : "点击";
   }
 
   const cond = branchCondition ?? rule.condition;
@@ -106,7 +106,7 @@ function buildEdgeLabel(
         return `${kindMap[st.kind]} ${st.target}`;
       }
       case "toast":
-        return `提示「${st.message}」`;
+        return `提示「${interpolateTemplate(st.message)}」`;
     }
   });
 
@@ -320,6 +320,11 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
             ? { visibleWhen: ctrl.visibleWhen }
             : prevCtrl.visibleWhen
               ? { visibleWhen: prevCtrl.visibleWhen }
+              : {}),
+          ...(ctrl.enabledWhen
+            ? { enabledWhen: ctrl.enabledWhen }
+            : prevCtrl.enabledWhen
+              ? { enabledWhen: prevCtrl.enabledWhen }
               : {}),
           effectiveDisabled: Boolean(ctrl.disabled),
           sourceScreenId: screen.id,
@@ -676,7 +681,7 @@ export function formatRuleReadable(rule: TransitionRule, screen?: ResolvedScreen
               ? "操作失败"
               : `结果 ${rule.resultName ?? ""}`
           : rule.controlId
-            ? `点「${screen?.controls.find((c) => c.id === rule.controlId)?.label || rule.controlId}」`
+            ? `点「${interpolateTemplate(screen?.controls.find((c) => c.id === rule.controlId)?.label || rule.controlId)}」`
             : rule.trigger;
 
   const surfaceKindLabel =
@@ -701,7 +706,7 @@ export function formatRuleReadable(rule: TransitionRule, screen?: ResolvedScreen
       case "state":
         return `切状态 ${s.state}`;
       case "toast":
-        return `提示「${s.message}」`;
+        return `提示「${interpolateTemplate(s.message)}」`;
     }
   });
   const rhs = stepTexts.join(" + ") || "保持当前状态";

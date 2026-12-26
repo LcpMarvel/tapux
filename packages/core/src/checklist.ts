@@ -3,10 +3,14 @@ import type {
   ChecklistItem,
   ControlSpec,
   Diagnostic,
+  FieldCondition,
   GraphEdge,
   ResolvedGraph,
   ResolvedScreen,
+  VisibleWhenExpr,
 } from "./types.ts";
+import { isTriggerProtectedOnWaitingState } from "./checker.ts";
+import { interpolateTemplate, isFormSubmissionAction } from "./runtime.ts";
 
 function surfaceKindZh(kind: ResolvedScreen["kind"], placement?: string): string {
   switch (kind) {
@@ -24,8 +28,13 @@ function surfaceKindZh(kind: ResolvedScreen["kind"], placement?: string): string
   }
 }
 
-function screenDisplayName(screen: ResolvedScreen, includeState = false): string {
-  const base = screen.title && screen.title !== screen.id ? screen.title : screen.id;
+function screenDisplayName(
+  screen: ResolvedScreen,
+  includeState = false,
+  params?: Record<string, string>,
+): string {
+  const rawBase = screen.title && screen.title !== screen.id ? screen.title : screen.id;
+  const base = interpolateTemplate(rawBase, params);
   if (includeState && screen.stateName !== "default") {
     return `${base}（${screen.stateName}）`;
   }
@@ -33,12 +42,94 @@ function screenDisplayName(screen: ResolvedScreen, includeState = false): string
 }
 
 function controlReadableLabel(ctrl: ControlSpec): string {
-  if (ctrl.label && ctrl.label !== ctrl.id) return ctrl.label;
+  const lbl = interpolateTemplate(ctrl.label);
+  if (lbl && lbl !== ctrl.id) return lbl;
   if (ctrl.type === "tabs" && ctrl.options && ctrl.options.length > 0) {
     const preview = ctrl.options.slice(0, 2).join("/");
     return ctrl.options.length > 2 ? `${preview}等标签` : `${preview}标签`;
   }
-  return ctrl.label || ctrl.id;
+  return lbl || ctrl.id;
+}
+
+function semanticChecklistId(
+  category: ChecklistItem["category"],
+  screens: string[],
+  triggerControlId: string | undefined,
+  text: string,
+  dupIdx: number,
+): string {
+  const raw = `${category}|${screens.join(",")}|${triggerControlId ?? ""}|${text}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const hex = (h >>> 0).toString(16).padStart(8, "0");
+  return dupIdx > 0 ? `chk_${hex}_${dupIdx}` : `chk_${hex}`;
+}
+
+function describeConditionClauseZh(
+  clause: VisibleWhenExpr,
+  screen: ResolvedScreen,
+  graph: ResolvedGraph,
+): string {
+  const dotIdx = clause.field.indexOf(".");
+  const refScreen = dotIdx !== -1 ? graph.screens.get(clause.field.slice(0, dotIdx)) : screen;
+  const fieldId = dotIdx !== -1 ? clause.field.slice(dotIdx + 1) : clause.field;
+  const ctrl = refScreen?.controls.find((c) => c.id === fieldId);
+  const label = ctrl ? `「${controlReadableLabel(ctrl)}」` : `#${clause.field}`;
+
+  if (clause.op === "truthy") {
+    return ctrl && (ctrl.type === "checkbox" || ctrl.type === "switch") ? `勾选${label}` : `${label}非空`;
+  }
+  if (clause.op === "falsy") {
+    return ctrl && (ctrl.type === "checkbox" || ctrl.type === "switch") ? `取消勾选${label}` : `${label}为空`;
+  }
+  const isBoolTrue = clause.value === "on" || clause.value === "checked" || clause.value === "true";
+  const isBoolFalse = clause.value === "off" || clause.value === "unchecked" || clause.value === "false";
+  if (clause.op === "=") {
+    if (isBoolTrue && ctrl && (ctrl.type === "checkbox" || ctrl.type === "switch")) return `勾选${label}`;
+    if (isBoolFalse && ctrl && (ctrl.type === "checkbox" || ctrl.type === "switch")) return `未勾选${label}`;
+    return `${label}为「${clause.value}」`;
+  }
+  if (clause.op === "!=") {
+    if (clause.value === "") return `${label}非空`;
+    return `${label}不为「${clause.value}」`;
+  }
+  return `${label}包含「${clause.value}」`;
+}
+
+function getFieldsGuaranteedByCondition(expr: FieldCondition): Set<string> {
+  const out = new Set<string>();
+  if ("clauses" in expr && expr.combinator === "or") {
+    return out; // OR cannot guarantee every referenced field is filled
+  }
+  const clauses = "clauses" in expr ? expr.clauses : [expr];
+  for (const c of clauses) {
+    const bareId = c.field.includes(".") ? c.field.slice(c.field.indexOf(".") + 1) : c.field;
+    const isFalsyVal = c.value === "" || c.value === "off" || c.value === "false" || c.value === "unchecked";
+    if (
+      c.op === "truthy" ||
+      (c.op === "=" && !isFalsyVal) ||
+      (c.op === "!=" && isFalsyVal) ||
+      (c.op === "~" && c.value !== "")
+    ) {
+      out.add(bareId);
+    }
+  }
+  return out;
+}
+
+function describeConditionZh(
+  expr: FieldCondition,
+  screen: ResolvedScreen,
+  graph: ResolvedGraph,
+): string {
+  if ("clauses" in expr) {
+    const sep = expr.combinator === "or" ? "或" : "且";
+    return expr.clauses.map((c) => describeConditionClauseZh(c, screen, graph)).join(sep);
+  }
+  return describeConditionClauseZh(expr, screen, graph);
 }
 
 interface SampleFieldChoice {
@@ -301,16 +392,18 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
     }
   }
 
-  let seq = 0;
+  const idCounts = new Map<string, number>();
   const pushItem = (
     category: ChecklistItem["category"],
     text: string,
     screens: string[],
     triggerControlId?: string,
   ) => {
-    seq++;
+    const baseKey = `${category}|${screens.join(",")}|${triggerControlId ?? ""}|${text}`;
+    const dupIdx = idCounts.get(baseKey) ?? 0;
+    idCounts.set(baseKey, dupIdx + 1);
     items.push({
-      id: `check_${seq}`,
+      id: semanticChecklistId(category, screens, triggerControlId, text, dupIdx),
       category,
       text,
       screens,
@@ -322,10 +415,110 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
   const coveredOverlays = new Set<string>();
   const coveredWaitingStates = new Set<string>();
   const coveredBackScreens = new Set<string>();
+  const coveredValidationControls = new Set<string>();
   const overlayHost = new Map<string, ResolvedScreen>();
 
-  const triggerControlLabel = (from: ResolvedScreen, controlId?: string): string => {
-    if (!controlId) return "主操作";
+  const emitPreconditionRejectIfNeeded = (
+    screen: ResolvedScreen,
+    edge: GraphEdge,
+    isSubmitAction: boolean,
+    locationPrefix?: string,
+  ): { clause: string; usedReopen: boolean } => {
+    if (!edge.fromControlId) return { clause: "", usedReopen: false };
+    const triggerCtrl = screen.controls.find((c) => c.id === edge.fromControlId);
+    if (!triggerCtrl) return { clause: "", usedReopen: false };
+    const ctrlText = triggerControlLabel(screen, edge.fromControlId);
+    const guardKey = `${screen.id}::${edge.fromControlId}`;
+    const loc = locationPrefix ?? `在「${screenDisplayName(screen)}」`;
+
+    const guaranteedByEnabled = triggerCtrl.enabledWhen
+      ? getFieldsGuaranteedByCondition(triggerCtrl.enabledWhen)
+      : new Set<string>();
+
+    const uncoveredReqCtrls =
+      isSubmitAction && !edge.condition
+        ? screen.controls.filter(
+            (c) =>
+              c.required &&
+              !c.effectiveDisabled &&
+              !c.visibleWhen &&
+              !guaranteedByEnabled.has(c.id) &&
+              (c.type === "input" ||
+                c.type === "textarea" ||
+                c.type === "checkbox" ||
+                c.type === "switch" ||
+                c.type === "upload"),
+          )
+        : [];
+
+    const formatReqPhrase = (ctrls: typeof uncoveredReqCtrls) => {
+      const allBool = ctrls.every((c) => c.type === "checkbox" || c.type === "switch");
+      const allText = ctrls.every((c) => c.type !== "checkbox" && c.type !== "switch");
+      const verb = allBool ? "勾选" : allText ? "填写" : "完成";
+      const labels = ctrls.map((c) => `「${controlReadableLabel(c)}」`).join("、");
+      return { verb, labels };
+    };
+
+    if (triggerCtrl.enabledWhen && uncoveredReqCtrls.length > 0) {
+      const condZh = describeConditionZh(triggerCtrl.enabledWhen, screen, graph);
+      const { verb, labels } = formatReqPhrase(uncoveredReqCtrls);
+      let usedReopen = false;
+      if (!coveredValidationControls.has(guardKey)) {
+        coveredValidationControls.add(guardKey);
+        usedReopen = Boolean(locationPrefix);
+        pushItem(
+          "validation",
+          `${loc}未满足（${condZh}）时，${ctrlText}保持禁用且无法提交，不产生提交事件。`,
+          [screen.id],
+          edge.fromControlId,
+        );
+        pushItem(
+          "validation",
+          `在「${screenDisplayName(screen)}」满足（${condZh}）后${ctrlText}启用，但未${verb}必填项${labels}时点击${ctrlText}，拦截提交并提示必填校验，不产生提交事件。`,
+          [screen.id],
+          edge.fromControlId,
+        );
+      }
+      return { clause: `满足（${condZh}）且${verb}${labels}后`, usedReopen };
+    }
+
+    if (triggerCtrl.enabledWhen) {
+      const condZh = describeConditionZh(triggerCtrl.enabledWhen, screen, graph);
+      let usedReopen = false;
+      if (!coveredValidationControls.has(guardKey)) {
+        coveredValidationControls.add(guardKey);
+        usedReopen = Boolean(locationPrefix);
+        pushItem(
+          "validation",
+          `${loc}未满足（${condZh}）时，${ctrlText}保持禁用且无法提交，不产生提交事件。`,
+          [screen.id],
+          edge.fromControlId,
+        );
+      }
+      return { clause: `满足（${condZh}）后${ctrlText}启用，`, usedReopen };
+    }
+
+    if (uncoveredReqCtrls.length > 0) {
+      const { verb, labels } = formatReqPhrase(uncoveredReqCtrls);
+      let usedReopen = false;
+      if (!coveredValidationControls.has(guardKey)) {
+        coveredValidationControls.add(guardKey);
+        usedReopen = Boolean(locationPrefix);
+        pushItem(
+          "validation",
+          `${loc}未${verb}必填项${labels}时点击${ctrlText}，拦截提交并提示必填校验，不产生提交事件。`,
+          [screen.id],
+          edge.fromControlId,
+        );
+      }
+      return { clause: `${verb}${labels}后`, usedReopen };
+    }
+
+    return { clause: "", usedReopen: false };
+  };
+
+  const triggerControlLabel = (from: ResolvedScreen, controlId?: string, trigger?: GraphEdge["trigger"]): string => {
+    if (!controlId) return trigger === "close" ? "关闭按钮" : "主操作";
     const ctrl = from.controls.find((c) => c.id === controlId);
     return ctrl ? `「${controlReadableLabel(ctrl)}」` : `#${controlId}`;
   };
@@ -375,11 +568,12 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
         const inputStep = sample && shouldPrepSample ? `${sample.phrase}，` : "";
         const kindLabel = surfaceKindZh(target.kind, target.placement);
         const condPrefix = edge.condition ? `当满足「${edge.condition}」时，` : "";
-        const ctrlText = triggerControlLabel(screen, edge.fromControlId);
+        const ctrlText = triggerControlLabel(screen, edge.fromControlId, edge.trigger);
+        const targetLabel = screenDisplayName(target, false, openStep.params);
 
         pushItem(
           edge.condition ? "branch" : "flow",
-          `${condPrefix}在「${screenDisplayName(screen)}」${inputStep}点${ctrlText}，「${screenDisplayName(target)}」${kindLabel}叠加在「${screenDisplayName(screen)}」之上。`,
+          `${condPrefix}在「${screenDisplayName(screen)}」${inputStep}点${ctrlText}，「${targetLabel}」${kindLabel}叠加在「${screenDisplayName(screen)}」之上。`,
           [screen.id, target.id],
           edge.fromControlId,
         );
@@ -416,22 +610,38 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
         if (coveredWaitingStates.has(target.id)) continue;
         coveredWaitingStates.add(target.id);
 
-        const ctrlText = triggerControlLabel(screen, edge.fromControlId);
+        const ctrlText = triggerControlLabel(screen, edge.fromControlId, edge.trigger);
         const host = overlayHost.get(screen.baseScreenId);
         const kindLabel = surfaceKindZh(screen.kind, screen.placement);
-        const reopenPrefix =
-          coveredOverlays.has(screen.id) && host
-            ? `再次打开「${screenDisplayName(screen)}」${kindLabel}，`
-            : `在「${screenDisplayName(screen)}」`;
+        const needsReopen = Boolean(coveredOverlays.has(screen.id) && host);
+        const reopenLoc = needsReopen
+          ? `再次打开「${screenDisplayName(screen)}」${kindLabel}，`
+          : `在「${screenDisplayName(screen)}」`;
+
+        const precond = emitPreconditionRejectIfNeeded(
+          screen,
+          edge,
+          !target.passive,
+          needsReopen ? reopenLoc : undefined,
+        );
+        const precondClause = precond.clause;
+        const reopenPrefix = precond.usedReopen
+          ? `在「${screenDisplayName(screen)}」`
+          : reopenLoc;
 
         const triggerCtrlOnTarget = edge.fromControlId
           ? target.controls.find((c) => c.id === edge.fromControlId)
           : undefined;
         const triggerDisabledOnTarget = Boolean(
-          edge.fromControlId && target.disabledControlIds.includes(edge.fromControlId),
+          edge.fromControlId &&
+            (target.disabledControlIds.includes(edge.fromControlId) || triggerCtrlOnTarget?.effectiveDisabled),
         );
+        const triggerHiddenOnTarget = Boolean(edge.fromControlId && !triggerCtrlOnTarget);
         const triggerReplacedOnTarget = Boolean(
-          triggerCtrlOnTarget && !triggerCtrlOnTarget.inherited && !triggerCtrlOnTarget.effectiveDisabled,
+          triggerCtrlOnTarget &&
+            !triggerCtrlOnTarget.inherited &&
+            !triggerCtrlOnTarget.effectiveDisabled &&
+            isTriggerProtectedOnWaitingState(graph, target, edge.fromControlId),
         );
 
         if (triggerDisabledOnTarget) {
@@ -448,7 +658,14 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
             .join("、");
           pushItem(
             "waiting",
-            `${reopenPrefix}连续点两次${ctrlText}。首次点击后${disabledLabels}立即禁用，等待期间仅产生 1 次提交事件。`,
+            `${reopenPrefix}${precondClause}连续点两次${ctrlText}。首次点击后${disabledLabels}立即禁用，等待期间仅产生 1 次提交事件。`,
+            [screen.id, target.id],
+            edge.fromControlId,
+          );
+        } else if (triggerHiddenOnTarget) {
+          pushItem(
+            "waiting",
+            `${reopenPrefix}${precondClause}点击${ctrlText}，进入等待态「${target.stateName}」（${ctrlText}在等待期间隐藏，避免重复提交）。`,
             [screen.id, target.id],
             edge.fromControlId,
           );
@@ -458,12 +675,13 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
             : "";
           pushItem(
             "flow",
-            `${reopenPrefix}点击${ctrlText}，进入「${target.stateName}」状态${swapNote}。`,
+            `${reopenPrefix}${precondClause}点击${ctrlText}，进入「${target.stateName}」状态${swapNote}。`,
             [screen.id, target.id],
             edge.fromControlId,
           );
         } else if (target.disabledControlIds.length > 0) {
-          const disabledLabels = target.disabledControlIds
+          // Other controls were disabled, NOT the actual submit trigger — NEVER claim single-submit!
+          const otherDisabledLabels = target.disabledControlIds
             .map((cid) => {
               const c = target.controls.find((x) => x.id === cid);
               return c ? `「${controlReadableLabel(c)}」` : `#${cid}`;
@@ -471,20 +689,20 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
             .join("、");
           pushItem(
             "waiting",
-            `${reopenPrefix}连续点两次${ctrlText}。首次点击后${disabledLabels}立即禁用，等待期间仅产生 1 次提交事件。`,
+            `${reopenPrefix}${precondClause}点击${ctrlText}，进入等待态「${target.stateName}」（注意：未禁用提交控件${ctrlText}，仅禁用了${otherDisabledLabels}，等待期间仍可能产生重复提交）。`,
             [screen.id, target.id],
             edge.fromControlId,
           );
         } else {
           pushItem(
             "waiting",
-            `${reopenPrefix}点击${ctrlText}，进入等待态「${target.stateName}」（注意：未声明禁用控件，需人工确认防重复提交策略）。`,
+            `${reopenPrefix}${precondClause}点击${ctrlText}，进入等待态「${target.stateName}」（注意：未声明禁用提交控件，需人工确认防重复提交策略）。`,
             [screen.id, target.id],
             edge.fromControlId,
           );
         }
 
-        // Inspect result rules on this waiting state (failure, retry cycle, success)
+        // Inspect result rules on this waiting state (failure, retry cycle, success — including ALL branches!)
         const failureEdges = graph.edges.filter(
           (e) =>
             e.fromScreenId === target.id &&
@@ -508,7 +726,7 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
             graph.screens.has(e.toScreenId),
         );
 
-        let retryHandledIntoSuccess = false;
+        const consumedSuccessEdgeIds = new Set<string>();
 
         for (const fEdge of failureEdges) {
           visitedEdges.add(fEdge.id);
@@ -536,33 +754,35 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
             errScreen.kind !== "page"
               ? `${surfaceKindZh(errScreen.kind, errScreen.placement)}不关闭并`
               : "";
+          const fCondTag = fEdge.condition ? `（${fEdge.condition}）` : "";
 
           pushItem(
             "failure",
-            `模拟操作失败，${surfaceDesc}${displayParts.join("")}${keepClause}。`,
+            `模拟操作失败${fCondTag}，${surfaceDesc}${displayParts.join("")}${keepClause}。`,
             [target.id, errScreen.id],
           );
 
-          // Bounded single retry cycle -> success
+          // Bounded single retry cycle -> first success branch (remaining success branches are still emitted below!)
           if (retryEdge) {
             visitedEdges.add(retryEdge.id);
-            const retryBtnLabel = triggerControlLabel(errScreen, retryEdge.fromControlId);
+            const retryBtnLabel = triggerControlLabel(errScreen, retryEdge.fromControlId, retryEdge.trigger);
 
             if (successEdges.length > 0) {
               const sEdge = successEdges[0];
               visitedEdges.add(sEdge.id);
+              consumedSuccessEdgeIds.add(sEdge.id);
               const succScreen = graph.screens.get(sEdge.toScreenId)!;
               const closesOverlay = sEdge.steps.some((st) => st.type === "close");
+              const sCondTag = sEdge.condition ? `（${sEdge.condition}）` : "";
               const succOutcome = closesOverlay
                 ? `${surfaceKindZh(target.kind, target.placement)}关闭并进入「${screenDisplayName(succScreen, true)}」`
                 : `进入「${screenDisplayName(succScreen, true)}」`;
               pushItem(
                 "retry",
-                `点击${retryBtnLabel}，重新进入「${target.stateName}」；模拟成功后${succOutcome}。`,
+                `点击${retryBtnLabel}，重新进入「${target.stateName}」；模拟成功${sCondTag}后${succOutcome}。`,
                 [errScreen.id, target.id, succScreen.id],
                 retryEdge.fromControlId,
               );
-              retryHandledIntoSuccess = true;
             } else {
               pushItem(
                 "retry",
@@ -574,22 +794,22 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
           }
         }
 
-        if (!retryHandledIntoSuccess) {
-          for (const sEdge of successEdges) {
-            visitedEdges.add(sEdge.id);
-            const succScreen = graph.screens.get(sEdge.toScreenId)!;
-            const closesOverlay = sEdge.steps.some((st) => st.type === "close");
-            const outcome = closesOverlay
-              ? `${surfaceKindZh(target.kind, target.placement)}关闭并进入「${screenDisplayName(succScreen, true)}」`
-              : `进入「${screenDisplayName(succScreen, true)}」`;
-            const keepDesc = describeKeepRefs(sEdge.keep, graph, chosenByField, target, host);
-            const keepClause = keepDesc ? `（${keepDesc}）` : "";
-            pushItem(
-              "success",
-              `在「${target.stateName}」模拟成功，${outcome}${keepClause}。`,
-              [target.id, succScreen.id],
-            );
-          }
+        for (const sEdge of successEdges) {
+          if (consumedSuccessEdgeIds.has(sEdge.id)) continue;
+          visitedEdges.add(sEdge.id);
+          const succScreen = graph.screens.get(sEdge.toScreenId)!;
+          const closesOverlay = sEdge.steps.some((st) => st.type === "close");
+          const sCondTag = sEdge.condition ? `（${sEdge.condition}）` : "";
+          const outcome = closesOverlay
+            ? `${surfaceKindZh(target.kind, target.placement)}关闭并进入「${screenDisplayName(succScreen, true)}」`
+            : `进入「${screenDisplayName(succScreen, true)}」`;
+          const keepDesc = describeKeepRefs(sEdge.keep, graph, chosenByField, target, host);
+          const keepClause = keepDesc ? `（${keepDesc}）` : "";
+          pushItem(
+            sEdge.condition ? "branch" : "success",
+            `在「${target.stateName}」模拟成功${sCondTag}，${outcome}${keepClause}。`,
+            [target.id, succScreen.id],
+          );
         }
 
         for (const oEdge of otherResultEdges) {
@@ -609,19 +829,36 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
       const toastStep = edge.steps.find((s) => s.type === "toast");
       if (navStep || stateStep || toastStep) {
         visitedEdges.add(edge.id);
-        const ctrlText = triggerControlLabel(screen, edge.fromControlId);
+        const ctrlText = triggerControlLabel(screen, edge.fromControlId, edge.trigger);
+        const triggerCtrl = edge.fromControlId
+          ? screen.controls.find((c) => c.id === edge.fromControlId)
+          : undefined;
+        const isPrimaryFormSubmit = triggerCtrl
+          ? isFormSubmissionAction(
+              triggerCtrl,
+              edge.trigger,
+              edge.steps,
+              false,
+              Boolean(edge.condition),
+            )
+          : false;
+        const precondClause = emitPreconditionRejectIfNeeded(screen, edge, isPrimaryFormSubmit).clause;
         const condPrefix = edge.condition ? `当满足「${edge.condition}」时，` : "";
         const closesOverlay = edge.steps.some((st) => st.type === "close");
+        const stepParams =
+          (navStep && navStep.type === "navigate" ? navStep.params : undefined) ??
+          (stateStep && stateStep.type === "state" ? stateStep.params : undefined);
+        const targetLabel = screenDisplayName(target, true, stepParams);
         const destText = closesOverlay
-          ? `关闭当前${surfaceKindZh(screen.kind, screen.placement)}并进入「${screenDisplayName(target, true)}」`
+          ? `关闭当前${surfaceKindZh(screen.kind, screen.placement)}并进入「${targetLabel}」`
           : stateStep
             ? `切换到「${target.stateName}」状态`
             : navStep
-              ? `跳转到「${screenDisplayName(target, true)}」`
+              ? `跳转到「${targetLabel}」`
               : "";
         const toastClause =
           toastStep && toastStep.type === "toast"
-            ? `${destText ? "，" : ""}弹出提示「${toastStep.message}」`
+            ? `${destText ? "，" : ""}弹出提示「${interpolateTemplate(toastStep.message, stepParams)}」`
             : "";
         const host = overlayHost.get(screen.baseScreenId);
         const keepDesc = describeKeepRefs(edge.keep, graph, chosenByField, screen, host);
@@ -635,7 +872,7 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
 
         pushItem(
           edge.condition ? "branch" : "flow",
-          `${condPrefix}在「${srcName}」点${ctrlText}，${destText}${toastClause}${resetClause}${keepClause}。`,
+          `${condPrefix}在「${srcName}」${precondClause}点${ctrlText}，${destText}${toastClause}${resetClause}${keepClause}。`,
           [screen.id, target.id],
           edge.fromControlId,
         );

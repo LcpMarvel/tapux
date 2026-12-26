@@ -10,7 +10,7 @@ import {
   PanelRight,
   Square,
 } from "lucide-react";
-import type { ResolvedGraph, ResolvedScreen } from "../../../packages/core/src/types.ts";
+import { interpolateTemplate, type ResolvedGraph, type ResolvedScreen } from "../../../packages/core/src/index.ts";
 
 interface SidebarProps {
   graph: ResolvedGraph | null;
@@ -71,6 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           const variants = graph.variantsByBase.get(baseId) ?? [];
           const isBaseActive = activeScreenId === base.id;
           const isCollapsed = collapsedBases.has(baseId);
+          const displayTitle = interpolateTemplate(base.title);
 
           return (
             <div key={baseId} className="tree-group">
@@ -78,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {variants.length > 0 ? (
                   <button
                     type="button"
-                    aria-label={isCollapsed ? `展开 ${base.title} 的状态` : `折叠 ${base.title} 的状态`}
+                    aria-label={isCollapsed ? `展开 ${displayTitle} 的状态` : `折叠 ${displayTitle} 的状态`}
                     title={isCollapsed ? `展开 ${variants.length} 个状态` : `折叠 ${variants.length} 个状态`}
                     onClick={() => onToggleCollapseBase(baseId)}
                     style={{
@@ -104,7 +105,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   title={mode === "flow" ? `定位并选中 #${base.id}` : `在 Play 中试玩 #${base.id}`}
                 >
                   <ScreenIcon screen={base} />
-                  <span className="tree-label">{base.title}</span>
+                  <span className="tree-label">{displayTitle}</span>
                   {variants.length > 0 && isCollapsed && (
                     <span className="kind-chip">+{variants.length}</span>
                   )}

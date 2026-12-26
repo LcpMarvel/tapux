@@ -4,6 +4,9 @@ import type { AcceptanceChecklist } from "../../../packages/core/src/types.ts";
 
 interface ChecklistDrawerProps {
   checklist: AcceptanceChecklist;
+  checkedIds: Record<string, boolean>;
+  onToggleCheck: (itemId: string) => void;
+  onClearChecks: () => void;
   onClose: () => void;
   onCopyMarkdown: (md: string) => Promise<boolean>;
   onJumpScreen: (screenId: string) => void;
@@ -18,15 +21,18 @@ const CATEGORY_LABEL: Record<string, string> = {
   success: "成功闭环",
   back: "返回路径",
   branch: "条件分支",
+  validation: "条件校验",
 };
 
 export const ChecklistDrawer: React.FC<ChecklistDrawerProps> = ({
   checklist,
+  checkedIds,
+  onToggleCheck,
+  onClearChecks,
   onClose,
   onCopyMarkdown,
   onJumpScreen,
 }) => {
-  const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
 
   const doneCount = checklist.items.filter((i) => checkedIds[i.id]).length;
@@ -65,7 +71,7 @@ export const ChecklistDrawer: React.FC<ChecklistDrawerProps> = ({
             <button
               type="button"
               className="icon-btn"
-              onClick={() => setCheckedIds({})}
+              onClick={onClearChecks}
               title="清除本地勾选状态"
             >
               <RotateCcw size={14} />
@@ -125,9 +131,7 @@ export const ChecklistDrawer: React.FC<ChecklistDrawerProps> = ({
               <div
                 key={item.id}
                 className={`check-row ${checked ? "checked" : ""}`}
-                onClick={() =>
-                  setCheckedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
-                }
+                onClick={() => onToggleCheck(item.id)}
               >
                 <input
                   type="checkbox"

@@ -24,6 +24,8 @@ import {
   wrapText,
   type LayoutOptions,
 } from "./layout.ts";
+import { formatFieldCondition } from "./dsl.ts";
+import { interpolateTemplate } from "./runtime.ts";
 
 function hashSeed(input: string): number {
   let h = 2166136261;
@@ -161,7 +163,7 @@ function buildScreenElements(
   const frameTitle =
     screen.stateName !== "default"
       ? `${screen.id} (${screen.kind})`
-      : `${screen.title} · #${screen.id}`;
+      : `${interpolateTemplate(screen.title)} · #${screen.id}`;
 
   elements.push(
     baseElement(frameId, "frame", frame.x, frame.y, frame.width, frame.height, {
@@ -238,7 +240,7 @@ function buildScreenElements(
     ? Math.min(Math.floor(frame.width * 0.48), Math.max(62, Math.ceil(estimateTextWidth(badge, 10) + 16)))
     : 0;
   const titleMaxW = badge ? Math.max(84, frame.width - bw - 34) : frame.width - 32;
-  const displayTitle = truncateText(screen.title, titleMaxW, 14);
+  const displayTitle = truncateText(interpolateTemplate(screen.title), titleMaxW, 14);
   elements.push(
     makeTextEl(
       `${frameId}-title`,
@@ -308,7 +310,7 @@ function buildScreenElements(
     );
     if (sec.title) {
       elements.push(
-        makeTextEl(`${frameId}-sec-${sec.sectionId}-t`, sec.x + 12, sec.y + 9, sec.width - 24, 16, sec.title, {
+        makeTextEl(`${frameId}-sec-${sec.sectionId}-t`, sec.x + 12, sec.y + 9, sec.width - 24, 16, interpolateTemplate(sec.title), {
           fontSize: 12,
           color: "#475569",
           frameId,
@@ -365,10 +367,17 @@ function buildScreenElements(
 
 function buildControlElements(
   screen: ResolvedScreen,
-  ctrl: ResolvedControl,
+  rawCtrl: ResolvedControl,
   box: ControlBox,
   frameId: string,
 ): Record<string, any>[] {
+  const ctrl: ResolvedControl = {
+    ...rawCtrl,
+    label: interpolateTemplate(rawCtrl.label),
+    ...(rawCtrl.subtitle ? { subtitle: interpolateTemplate(rawCtrl.subtitle) } : {}),
+    ...(rawCtrl.badge ? { badge: interpolateTemplate(rawCtrl.badge) } : {}),
+    ...(rawCtrl.options ? { options: rawCtrl.options.map((o) => interpolateTemplate(o)) } : {}),
+  };
   const els: Record<string, any>[] = [];
   const baseId = `tapux-ctrl-${screen.id}-${ctrl.id}`;
   const customData: { tapux: TapuxControlCustomData } = {
@@ -384,18 +393,29 @@ function buildControlElements(
 
   const disabled = ctrl.effectiveDisabled;
 
-  // Optional subtle conditional-visibility indicator on Flow canvas
+  // Optional subtle conditional-visibility / conditional-enable indicators on Flow canvas
   let drawBox = box;
   if (ctrl.visibleWhen) {
-    const condText = `条件显示: ${ctrl.visibleWhen.field}${ctrl.visibleWhen.op}${ctrl.visibleWhen.value}`;
+    const condText = `条件显示: ${formatFieldCondition(ctrl.visibleWhen)}`;
     els.push(
-      makeTextEl(`${baseId}-cond`, box.x, box.y, box.width, 14, truncateText(condText, box.width, 10), {
+      makeTextEl(`${baseId}-cond`, drawBox.x, drawBox.y, drawBox.width, 14, truncateText(condText, drawBox.width, 10), {
         fontSize: 10,
         color: "#7c3aed",
         frameId,
       }),
     );
-    drawBox = { ...box, y: box.y + 16, height: Math.max(24, box.height - 16) };
+    drawBox = { ...drawBox, y: drawBox.y + 16, height: Math.max(24, drawBox.height - 16) };
+  }
+  if (ctrl.enabledWhen) {
+    const condText = `条件启用: ${formatFieldCondition(ctrl.enabledWhen)}`;
+    els.push(
+      makeTextEl(`${baseId}-encond`, drawBox.x, drawBox.y, drawBox.width, 14, truncateText(condText, drawBox.width, 10), {
+        fontSize: 10,
+        color: "#b45309",
+        frameId,
+      }),
+    );
+    drawBox = { ...drawBox, y: drawBox.y + 16, height: Math.max(24, drawBox.height - 16) };
   }
   box = drawBox;
 
@@ -1585,7 +1605,7 @@ function buildColumnSwimlanes(
             : baseScreen.kind === "overlay"
               ? "浮层"
               : "页面";
-    const colHeader = truncateText(`${baseScreen.title}`, maxX - minX - 10, 18);
+    const colHeader = truncateText(interpolateTemplate(baseScreen.title), maxX - minX - 10, 18);
     els.push(
       makeTextEl(
         `tapux-lane-title-${baseId}`,

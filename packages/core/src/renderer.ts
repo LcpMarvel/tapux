@@ -14,6 +14,8 @@ import {
   truncateText,
   wrapText,
 } from "./layout.ts";
+import { formatFieldCondition } from "./dsl.ts";
+import { interpolateTemplate } from "./runtime.ts";
 
 function escXml(input: string): string {
   return input
@@ -24,14 +26,28 @@ function escXml(input: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function renderControlSvg(ctrl: ResolvedControl, box: ControlBox): string {
+function renderControlSvg(rawCtrl: ResolvedControl, box: ControlBox): string {
+  const ctrl: ResolvedControl = {
+    ...rawCtrl,
+    label: interpolateTemplate(rawCtrl.label),
+    ...(rawCtrl.subtitle ? { subtitle: interpolateTemplate(rawCtrl.subtitle) } : {}),
+    ...(rawCtrl.badge ? { badge: interpolateTemplate(rawCtrl.badge) } : {}),
+    ...(rawCtrl.options ? { options: rawCtrl.options.map((o) => interpolateTemplate(o)) } : {}),
+  };
   const parts: string[] = [];
   const disabled = ctrl.effectiveDisabled;
 
   if (ctrl.visibleWhen) {
-    const condText = `条件显示: ${ctrl.visibleWhen.field}${ctrl.visibleWhen.op}${ctrl.visibleWhen.value}`;
+    const condText = `条件显示: ${formatFieldCondition(ctrl.visibleWhen)}`;
     parts.push(
       `<text x="${box.x}" y="${box.y + 11}" font-size="10" fill="#7c3aed">${escXml(truncateText(condText, box.width, 10))}</text>`,
+    );
+    box = { ...box, y: box.y + 16, height: Math.max(24, box.height - 16) };
+  }
+  if (ctrl.enabledWhen) {
+    const condText = `条件启用: ${formatFieldCondition(ctrl.enabledWhen)}`;
+    parts.push(
+      `<text x="${box.x}" y="${box.y + 11}" font-size="10" fill="#b45309">${escXml(truncateText(condText, box.width, 10))}</text>`,
     );
     box = { ...box, y: box.y + 16, height: Math.max(24, box.height - 16) };
   }
@@ -513,7 +529,7 @@ function renderScreenCardSvg(
     ? Math.min(Math.floor(frame.width * 0.48), Math.max(58, Math.ceil(estimateTextWidth(badge, 10) + 16)))
     : 0;
   const titleMaxW = badge ? Math.max(84, frame.width - bw - 34) : frame.width - 32;
-  const safeTitle = truncateText(screen.title, titleMaxW, 14);
+  const safeTitle = truncateText(interpolateTemplate(screen.title), titleMaxW, 14);
 
   parts.push(
     `<g data-screen="${escXml(screen.id)}">`,
@@ -536,7 +552,7 @@ function renderScreenCardSvg(
     parts.push(
       `<rect x="${sec.x}" y="${sec.y}" width="${sec.width}" height="${sec.height}" rx="10" fill="${isMuted || isDashed ? "#f8fafc" : "#ffffff"}" stroke="${isDashed ? "#94a3b8" : "#cbd5e1"}" stroke-width="1.25"${isDashed ? ' stroke-dasharray="5 4"' : ""}/>`,
       sec.title
-        ? `<text x="${sec.x + 12}" y="${sec.y + 21}" font-size="12" font-weight="600" fill="#475569">${escXml(sec.title)}</text>`
+        ? `<text x="${sec.x + 12}" y="${sec.y + 21}" font-size="12" font-weight="600" fill="#475569">${escXml(interpolateTemplate(sec.title))}</text>`
         : "",
     );
   }
@@ -644,7 +660,7 @@ export function renderScreenToSvg(
             : "#cbd5e1";
     lanes.push(
       `<rect x="${baseFrame.x - 24}" y="${baseFrame.y - 64}" width="${maxX - baseFrame.x + 48}" height="${maxY - baseFrame.y + 90}" rx="18" fill="${bg}" stroke="${stroke}" stroke-dasharray="6 4"/>`,
-      `<text x="${baseFrame.x}" y="${baseFrame.y - 34}" font-size="18" font-weight="700" fill="#0f172a">${escXml(truncateText(baseScreen.title, baseFrame.width - 8, 18))}</text>`,
+      `<text x="${baseFrame.x}" y="${baseFrame.y - 34}" font-size="18" font-weight="700" fill="#0f172a">${escXml(truncateText(interpolateTemplate(baseScreen.title), baseFrame.width - 8, 18))}</text>`,
       `<text x="${baseFrame.x}" y="${baseFrame.y - 14}" font-size="12" fill="#64748b">#${escXml(baseId)}${variantIds.length > 0 ? ` · ${variantIds.length + 1} 态` : ""}</text>`,
     );
   }

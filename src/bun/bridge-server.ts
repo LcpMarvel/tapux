@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch, writeFileSync, type FSWatcher } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, watch, writeFileSync, type FSWatcher } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import {
   M2_BENCHMARK_FLOWS,
   parseTapuxDsl,
@@ -28,12 +28,51 @@ import type { AppBootstrapState, LoadedFlowPayload, RecentFileItem } from "../sh
 export interface BridgeCallbacks {
   onFlowUpdated: (payload: LoadedFlowPayload) => void;
   onMcpActivity: (evt: { kind: "read" | "write" | "shot" | "connected"; timestamp: number; detail?: string }) => void;
-  onCaptureScreenshot?: (req: { requestId: string; screenId?: string; view?: "play" | "flow" }) => void;
+  onCaptureScreenshot?: (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" }) => void;
+}
+
+export interface TapuxHostOptions {
+  /** Optional static dist/web directory (for standalone browser preview only) */
+  staticWebDir?: string;
+  /** Enable local browser preview `/ui/*` endpoints (MUST stay false in native Electrobun desktop app) */
+  enableUiRoutes?: boolean;
+  /** Writable directory where built-in sample .tapux files are materialized */
+  sampleDir?: string;
+  /** Directories allowed for `/ui/open-file` in browser preview mode */
+  allowedFileRoots?: string[];
+}
+
+function safeRealpath(p: string): string {
+  const abs = resolve(p);
+  if (existsSync(abs)) {
+    try {
+      return realpathSync(abs);
+    } catch {
+      return abs;
+    }
+  }
+  const parent = dirname(abs);
+  if (parent !== abs && existsSync(parent)) {
+    try {
+      return join(realpathSync(parent), basename(abs));
+    } catch {
+      return abs;
+    }
+  }
+  return abs;
+}
+
+function isPathWithinRoot(targetPath: string, rootDir: string): boolean {
+  const normRoot = safeRealpath(rootDir);
+  const normTarget = safeRealpath(targetPath);
+  const rel = relative(normRoot, normTarget);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
 export class TapuxDesktopHost {
   private server: ReturnType<typeof Bun.serve> | null = null;
   private token: string = randomBytes(16).toString("hex");
+  private uiToken: string = randomBytes(16).toString("hex");
   private port = 0;
   private activeFile: string | null = null;
   private activeFlow: LoadedFlowPayload | null = null;
@@ -46,6 +85,10 @@ export class TapuxDesktopHost {
     string,
     (res: { pngBase64?: string; width?: number; height?: number } | null) => void
   >();
+  private readonly staticWebDir?: string;
+  private readonly enableUiRoutes: boolean;
+  private readonly sampleDir: string;
+  private readonly allowedFileRoots: string[];
 
   private context: UserContext = {
     connected: true,
@@ -57,11 +100,33 @@ export class TapuxDesktopHost {
   constructor(
     private readonly repoRoot: string,
     private readonly callbacks: BridgeCallbacks,
-    private readonly staticWebDir?: string,
-  ) {}
+    optionsOrStaticDir?: string | TapuxHostOptions,
+  ) {
+    const opts: TapuxHostOptions =
+      typeof optionsOrStaticDir === "string"
+        ? { staticWebDir: optionsOrStaticDir, enableUiRoutes: true }
+        : (optionsOrStaticDir ?? {});
+    this.staticWebDir = opts.staticWebDir;
+    this.enableUiRoutes = Boolean(opts.enableUiRoutes);
+    this.sampleDir = opts.sampleDir ? resolve(opts.sampleDir) : resolve(repoRoot, "design");
+    this.allowedFileRoots =
+      opts.allowedFileRoots && opts.allowedFileRoots.length > 0
+        ? opts.allowedFileRoots.map((r) => resolve(r))
+        : Array.from(new Set([resolve(repoRoot, "design"), this.sampleDir]));
+  }
 
   getPort(): number {
     return this.port;
+  }
+
+  getUiToken(): string {
+    return this.uiToken;
+  }
+
+  isUiFilePathAllowed(filePath: string): boolean {
+    if (!filePath || !filePath.trim().toLowerCase().endsWith(".tapux")) return false;
+    const abs = resolve(filePath);
+    return this.allowedFileRoots.some((root) => isPathWithinRoot(abs, root));
   }
 
   getBootstrap(): AppBootstrapState {
@@ -85,11 +150,16 @@ export class TapuxDesktopHost {
 
   scanWorkspaceFiles(): RecentFileItem[] {
     const out: RecentFileItem[] = [];
-    const designDir = join(this.repoRoot, "design");
-    if (existsSync(designDir)) {
+    const seen = new Set<string>();
+    const dirs = Array.from(new Set([resolve(this.repoRoot, "design"), this.sampleDir]));
+    for (const designDir of dirs) {
+      if (!existsSync(designDir)) continue;
       for (const name of readdirSync(designDir)) {
         if (name.endsWith(".tapux")) {
           const full = join(designDir, name);
+          const norm = safeRealpath(full);
+          if (seen.has(norm)) continue;
+          seen.add(norm);
           try {
             const st = statSync(full);
             out.push({ path: full, name, updatedAt: st.mtimeMs });
@@ -170,7 +240,7 @@ export class TapuxDesktopHost {
       M2_BENCHMARK_FLOWS[0];
     const dsl = sample?.dsl ?? SUBSCRIPTION_UPGRADE_DSL;
     const slug = sample?.id ?? "subscription-upgrade";
-    const designDir = join(this.repoRoot, "design");
+    const designDir = this.sampleDir;
     if (!existsSync(designDir)) mkdirSync(designDir, { recursive: true });
 
     const filePath = join(
@@ -257,104 +327,134 @@ export class TapuxDesktopHost {
       idleTimeout: 255,
       async fetch(req) {
         const url = new URL(req.url);
-        const corsHeaders: Record<string, string> = {
-          "access-control-allow-origin": "*",
-          "access-control-allow-headers": "content-type, x-tapux-token",
-          "access-control-allow-methods": "GET, POST, OPTIONS",
-        };
+        const origin = req.headers.get("origin");
+        const fetchSite = req.headers.get("sec-fetch-site");
+        const allowedOrigins = new Set([
+          `http://127.0.0.1:${host.port}`,
+          `http://localhost:${host.port}`,
+        ]);
+        const isSameOriginRequest =
+          (!origin || allowedOrigins.has(origin)) &&
+          (!fetchSite || fetchSite === "same-origin" || fetchSite === "none");
 
+        // Never grant wildcard CORS to cross-origin pages
         if (req.method === "OPTIONS") {
-          return new Response(null, { status: 204, headers: corsHeaders });
+          return new Response(null, { status: 403 });
         }
 
-        // Local UI endpoints (used when running WebView in Vite/browser fallback mode)
-        if (url.pathname === "/ui/bootstrap" && req.method === "GET") {
-          return Response.json(host.getBootstrap(), { headers: corsHeaders });
-        }
-
-        if (url.pathname === "/ui/open-file" && req.method === "POST") {
-          const body = (await req.json()) as { filePath: string };
-          try {
-            const flow = host.loadFile(body.filePath, "open");
-            return Response.json({ ok: true, flow }, { headers: corsHeaders });
-          } catch (err: any) {
-            return Response.json({ ok: false, error: String(err?.message ?? err) }, { status: 400, headers: corsHeaders });
+        // Local UI endpoints (ONLY enabled in standalone browser preview, strictly same-origin + session token)
+        if (url.pathname.startsWith("/ui/")) {
+          if (!host.enableUiRoutes) {
+            return Response.json({ ok: false, error: "not_found" }, { status: 404 });
           }
-        }
-
-        if (url.pathname === "/ui/load-sample" && req.method === "POST") {
-          const body = (await req.json().catch(() => ({}))) as { sampleId?: string };
-          try {
-            const flow = host.loadSample(body.sampleId);
-            return Response.json({ ok: true, flow }, { headers: corsHeaders });
-          } catch (err: any) {
-            return Response.json({ ok: false, error: String(err?.message ?? err) }, { status: 400, headers: corsHeaders });
+          if (!isSameOriginRequest) {
+            return Response.json({ ok: false, error: "forbidden_origin" }, { status: 403 });
           }
-        }
 
-        if (url.pathname === "/ui/context" && req.method === "POST") {
-          const ctx = (await req.json()) as UserContext;
-          host.updateContext(ctx);
-          return Response.json({ ok: true }, { headers: corsHeaders });
-        }
-
-        if (url.pathname === "/ui/install-mcp" && req.method === "POST") {
-          const body = (await req.json()) as { client?: AgentClient };
-          const valid: AgentClient[] = ["claude", "codex", "cursor", "antigravity"];
-          if (!body.client || !valid.includes(body.client)) {
-            return Response.json(
-              { ok: false, error: "invalid client" },
-              { status: 400, headers: corsHeaders },
-            );
+          const suppliedUiToken =
+            req.headers.get("x-tapux-ui-token") ??
+            (url.pathname === "/ui/events" ? url.searchParams.get("token") : null);
+          if (suppliedUiToken !== host.uiToken) {
+            return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
           }
-          const out = host.installAgentMcp(body.client);
-          return Response.json(out, { headers: corsHeaders });
+
+          if (url.pathname === "/ui/bootstrap" && req.method === "GET") {
+            return Response.json(host.getBootstrap());
+          }
+
+          if (url.pathname === "/ui/open-file" && req.method === "POST") {
+            let body: { filePath?: string };
+            try {
+              body = (await req.json()) as { filePath?: string };
+            } catch {
+              return Response.json({ ok: false, error: "invalid json" }, { status: 400 });
+            }
+            if (!body?.filePath || !host.isUiFilePathAllowed(body.filePath)) {
+              return Response.json(
+                { ok: false, error: "仅允许打开当前工作区 design 目录下的 .tapux 文件" },
+                { status: 403 },
+              );
+            }
+            try {
+              const flow = host.loadFile(body.filePath, "open");
+              return Response.json({ ok: true, flow });
+            } catch (err: any) {
+              return Response.json({ ok: false, error: String(err?.message ?? err) }, { status: 400 });
+            }
+          }
+
+          if (url.pathname === "/ui/load-sample" && req.method === "POST") {
+            const body = (await req.json().catch(() => ({}))) as { sampleId?: string };
+            try {
+              const flow = host.loadSample(body.sampleId);
+              return Response.json({ ok: true, flow });
+            } catch (err: any) {
+              return Response.json({ ok: false, error: String(err?.message ?? err) }, { status: 400 });
+            }
+          }
+
+          if (url.pathname === "/ui/context" && req.method === "POST") {
+            let ctx: UserContext;
+            try {
+              ctx = (await req.json()) as UserContext;
+            } catch {
+              return Response.json({ ok: false, error: "invalid json" }, { status: 400 });
+            }
+            host.updateContext(ctx);
+            return Response.json({ ok: true });
+          }
+
+          if (url.pathname === "/ui/events" && req.method === "GET") {
+            let controllerRef: ReadableStreamDefaultController<Uint8Array> | null = null;
+            let heartbeat: ReturnType<typeof setInterval> | null = null;
+            const stream = new ReadableStream<Uint8Array>({
+              start(controller) {
+                controllerRef = controller;
+                host.sseClients.add(controller);
+                controller.enqueue(new TextEncoder().encode(`event: connected\ndata: {"ok":true}\n\n`));
+                heartbeat = setInterval(() => {
+                  try {
+                    controller.enqueue(new TextEncoder().encode(`: keepalive\n\n`));
+                  } catch {
+                    if (heartbeat) clearInterval(heartbeat);
+                    host.sseClients.delete(controller);
+                  }
+                }, 20000);
+              },
+              cancel() {
+                if (heartbeat) clearInterval(heartbeat);
+                if (controllerRef) host.sseClients.delete(controllerRef);
+              },
+            });
+            return new Response(stream, {
+              headers: {
+                "content-type": "text/event-stream",
+                "cache-control": "no-cache",
+                connection: "keep-alive",
+              },
+            });
+          }
+
+          return Response.json({ ok: false, error: "not_found" }, { status: 404 });
         }
 
-        if (url.pathname === "/ui/events" && req.method === "GET") {
-          let controllerRef: ReadableStreamDefaultController<Uint8Array> | null = null;
-          let heartbeat: ReturnType<typeof setInterval> | null = null;
-          const stream = new ReadableStream<Uint8Array>({
-            start(controller) {
-              controllerRef = controller;
-              host.sseClients.add(controller);
-              controller.enqueue(new TextEncoder().encode(`event: connected\ndata: {"ok":true}\n\n`));
-              heartbeat = setInterval(() => {
-                try {
-                  controller.enqueue(new TextEncoder().encode(`: keepalive\n\n`));
-                } catch {
-                  if (heartbeat) clearInterval(heartbeat);
-                  host.sseClients.delete(controller);
-                }
-              }, 20000);
-            },
-            cancel() {
-              if (heartbeat) clearInterval(heartbeat);
-              if (controllerRef) host.sseClients.delete(controllerRef);
-            },
-          });
-          return new Response(stream, {
-            headers: {
-              ...corsHeaders,
-              "content-type": "text/event-stream",
-              "cache-control": "no-cache",
-              connection: "keep-alive",
-            },
-          });
-        }
-
-        // Authenticated MCP bridge endpoints
+        // Authenticated MCP bridge endpoints (strictly token-gated, reject browser cross-origin requests)
         if (url.pathname.startsWith("/api/")) {
+          if (origin && !allowedOrigins.has(origin)) {
+            return Response.json({ ok: false, error: "forbidden_origin" }, { status: 403 });
+          }
           const supplied = req.headers.get("x-tapux-token");
           if (supplied !== host.token) {
-            return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: corsHeaders });
+            return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
           }
 
           if (url.pathname === "/api/health" && req.method === "GET") {
-            return Response.json(
-              { ok: true, pid: process.pid, activeFile: host.activeFile, connected: true },
-              { headers: corsHeaders },
-            );
+            return Response.json({
+              ok: true,
+              pid: process.pid,
+              activeFile: host.activeFile,
+              connected: true,
+            });
           }
 
           if (url.pathname === "/api/context" && req.method === "GET") {
@@ -362,11 +462,16 @@ export class TapuxDesktopHost {
             const evt = { kind: "read" as const, timestamp: host.mcpLastEventAt, detail: "读取当前定位 context" };
             host.callbacks.onMcpActivity(evt);
             host.broadcastSse("mcpActivity", evt);
-            return Response.json(host.context, { headers: corsHeaders });
+            return Response.json(host.context);
           }
 
           if (url.pathname === "/api/notify-write" && req.method === "POST") {
-            const body = (await req.json()) as { file: string; impact?: PatchImpact; openInApp?: boolean };
+            let body: { file: string; impact?: PatchImpact; openInApp?: boolean };
+            try {
+              body = (await req.json()) as { file: string; impact?: PatchImpact; openInApp?: boolean };
+            } catch {
+              return Response.json({ ok: false, error: "invalid json" }, { status: 400 });
+            }
             host.mcpLastEventAt = Date.now();
             const evt = {
               kind: "write" as const,
@@ -382,18 +487,28 @@ export class TapuxDesktopHost {
                 host.loadFile(body.file, "mcp", body.impact);
               }
             } catch {}
-            return Response.json({ ok: true }, { headers: corsHeaders });
+            return Response.json({ ok: true });
           }
 
           if (url.pathname === "/api/screenshot" && req.method === "POST") {
-            const body = (await req.json()) as { file: string; screenId?: string; view?: "play" | "flow" };
+            let body: { file?: string; screenId?: string; view?: "play" | "flow" };
+            try {
+              body = (await req.json()) as { file?: string; screenId?: string; view?: "play" | "flow" };
+            } catch {
+              return Response.json({ ok: false, error: "invalid json" }, { status: 400 });
+            }
             host.mcpLastEventAt = Date.now();
             const evt = { kind: "shot" as const, timestamp: host.mcpLastEventAt, detail: `截取 ${body.screenId ?? "overview"}` };
             host.callbacks.onMcpActivity(evt);
             host.broadcastSse("mcpActivity", evt);
 
             if (!host.callbacks.onCaptureScreenshot) {
-              return Response.json({ ok: false }, { status: 404, headers: corsHeaders });
+              return Response.json({ ok: false }, { status: 404 });
+            }
+
+            // Only capture via desktop WebView when target file matches the currently loaded file!
+            if (body.file && (!host.activeFile || safeRealpath(body.file) !== safeRealpath(host.activeFile))) {
+              return Response.json({ ok: false, error: "file_mismatch" }, { status: 409 });
             }
 
             const requestId = `shot_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -409,6 +524,7 @@ export class TapuxDesktopHost {
                 });
                 host.callbacks.onCaptureScreenshot!({
                   requestId,
+                  file: body.file,
                   screenId: body.screenId,
                   view: body.view,
                 });
@@ -416,22 +532,37 @@ export class TapuxDesktopHost {
             );
 
             if (result?.pngBase64) {
-              return Response.json(result, { headers: corsHeaders });
+              return Response.json(result);
             }
-            return Response.json({ ok: false }, { status: 504, headers: corsHeaders });
+            return Response.json({ ok: false }, { status: 504 });
           }
         }
 
-        // Optional static web UI serving (for browser QA / standalone web mode)
-        if (host.staticWebDir && existsSync(host.staticWebDir)) {
+        // Optional static web UI serving (for browser QA / standalone web preview mode)
+        if (host.enableUiRoutes && host.staticWebDir && existsSync(host.staticWebDir)) {
           const cleanPath = url.pathname === "/" ? "/index.html" : url.pathname;
-          const filePath = join(host.staticWebDir, cleanPath.replace(/^\/+/, ""));
-          if (existsSync(filePath) && statSync(filePath).isFile()) {
+          const filePath = resolve(host.staticWebDir, cleanPath.replace(/^\/+/, ""));
+          if (isPathWithinRoot(filePath, host.staticWebDir) && existsSync(filePath) && statSync(filePath).isFile()) {
+            if (cleanPath === "/index.html") {
+              const html = readFileSync(filePath, "utf8");
+              const tokenScript = `<script>window.__TAPUX_UI_TOKEN__=${JSON.stringify(host.uiToken)};</script>`;
+              const injected = html.includes("</head>")
+                ? html.replace("</head>", `${tokenScript}</head>`)
+                : `${tokenScript}${html}`;
+              return new Response(injected, {
+                headers: {
+                  "content-type": "text/html; charset=utf-8",
+                  "cache-control": "no-store",
+                  "x-frame-options": "DENY",
+                  "content-security-policy": "frame-ancestors 'none'",
+                },
+              });
+            }
             return new Response(Bun.file(filePath));
           }
         }
 
-        return new Response("Not Found", { status: 404, headers: corsHeaders });
+        return new Response("Not Found", { status: 404 });
       },
     });
 

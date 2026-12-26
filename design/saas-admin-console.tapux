@@ -3277,7 +3277,8 @@
             ],
             "hide": [
               "orders"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -5135,7 +5136,7 @@
             "id": "order_drawer",
             "baseScreenId": "order_drawer",
             "stateName": "default",
-            "title": "订单详情 #1042",
+            "title": "订单详情 {{订单号 | #1042}}",
             "kind": "drawer",
             "placement": "right",
             "controls": [
@@ -5145,7 +5146,7 @@
                 "label": "breadcrumb_1",
                 "options": [
                   "订单管理",
-                  "订单 #1042"
+                  "订单 {{订单号 | #1042}}"
                 ],
                 "defaultValue": "订单管理"
               },
@@ -5165,8 +5166,8 @@
                 "id": "summary",
                 "explicitId": true,
                 "type": "card",
-                "label": "星火工坊 · 年付 Pro",
-                "subtitle": "实付 ¥299 · 微信支付 · 2026-12-20"
+                "label": "{{团队 | 星火工坊}} · {{套餐 | 年付 Pro}}",
+                "subtitle": "实付 {{金额 | ¥299}} · 当前状态：{{状态 | 已支付}}"
               },
               {
                 "id": "action_type",
@@ -5265,7 +5266,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -5745,8 +5747,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "实付 ¥299 · 微信支付 · 2026-12-20",
-      "originalText": "实付 ¥299 · 微信支付 · 2026-12-20",
+      "text": "实付 ¥299 · 当前状态：已支付",
+      "originalText": "实付 ¥299 · 当前状态：已支付",
       "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "left",
@@ -5996,8 +5998,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "条件显示: action_type=发起退款",
-      "originalText": "条件显示: action_type=发起退款",
+      "text": "条件显示: action_type=\"发起退款\"",
+      "originalText": "条件显示: action_type=\"发起退款\"",
       "fontSize": 10,
       "fontFamily": 2,
       "textAlign": "left",
@@ -6403,7 +6405,8 @@
             "disable": [
               "submit",
               "cancel"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -6883,8 +6886,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "实付 ¥299 · 微信支付 · 2026-12-20",
-      "originalText": "实付 ¥299 · 微信支付 · 2026-12-20",
+      "text": "实付 ¥299 · 当前状态：已支付",
+      "originalText": "实付 ¥299 · 当前状态：已支付",
       "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "left",
@@ -7134,8 +7137,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "条件显示: action_type=发起退款",
-      "originalText": "条件显示: action_type=发起退款",
+      "text": "条件显示: action_type=\"发起退款\"",
+      "originalText": "条件显示: action_type=\"发起退款\"",
       "fontSize": 10,
       "fontFamily": 2,
       "textAlign": "left",
@@ -7576,7 +7579,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -8056,8 +8060,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "实付 ¥299 · 微信支付 · 2026-12-20",
-      "originalText": "实付 ¥299 · 微信支付 · 2026-12-20",
+      "text": "实付 ¥299 · 当前状态：已支付",
+      "originalText": "实付 ¥299 · 当前状态：已支付",
       "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "left",
@@ -8307,8 +8311,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "条件显示: action_type=发起退款",
-      "originalText": "条件显示: action_type=发起退款",
+      "text": "条件显示: action_type=\"发起退款\"",
+      "originalText": "条件显示: action_type=\"发起退款\"",
       "fontSize": 10,
       "fontFamily": 2,
       "textAlign": "left",
@@ -8927,7 +8931,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }

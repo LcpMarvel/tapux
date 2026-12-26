@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -19,6 +19,7 @@ import {
   type PatchImpact,
   type TapuxDocument,
   type TapuxPatch,
+  type UserContext,
 } from "../../core/src/index.ts";
 import {
   notifyAppFileUpdated,
@@ -30,14 +31,14 @@ export const TAPUX_GUIDE_TEXT = `# TapUX DSL & MCP Guide
 
 File format: \`design/<name>.tapux\` (single-file Excalidraw-compatible JSON with \`customData.tapux\`).
 
-## 1. DSL Syntax (compact, declarative)
+## 1. DSL Syntax (compact, copy-paste ready, no inline \`#\` comments)
 \`\`\`text
-flow "订阅升级" preset:mobile   # preset: mobile | desktop
+flow "订阅升级" preset:mobile
 
-@shared header_bar              # optional reusable layout block
+@shared header_bar
   badge "安全提示"
 
-# upgrade (entry) "升级套餐"     # entry marks flow entry; kinds: page(default), modal, drawer right|left|bottom, overlay
+# upgrade (entry) "升级套餐"
 use header_bar
 heading "选择订阅方案"
 select#plan "套餐" [月付, 年付] default:月付
@@ -48,38 +49,50 @@ back -> close
 text "确认升级当前所选套餐"
 button#pay "确认支付" primary -> state pending
 
-# confirm:pending (variantOf: confirm)   # inherits controls, kind, back/close from confirm
-disable pay                              # prevents double submit in Play & Checklist
+# confirm:pending (variantOf: confirm)
+disable pay
 text "正在处理支付..." tone:muted
 result failure -> state error keep upgrade.plan
 result success -> close + navigate success
 
 # confirm:error (variantOf: confirm)
 text "支付失败" tone:error
-button#pay "重试" primary -> state pending   # same #id overrides inherited control
+button#pay "重试" primary -> state pending
 
 # success "升级成功"
 heading "升级成功"
 back -> upgrade
 \`\`\`
+Notes:
+- \`preset\`: \`mobile\` or \`desktop\`. Whole-line comments use \`//\`; do not place \`#\` comments inside DSL lines.
+- Screen header: \`# <id> (entry | modal | drawer right|left|bottom | overlay | variantOf: <base> | playback) "Title"\`.
+- Inside \`variantOf\`: \`disable <submitId>\` disables the submitting control during waiting states; reusing \`#id\` overrides the inherited control.
 
 ## 2. Controls & Layout Containers
 - Layout containers (indent children; \`section\` can wrap \`bar\`/\`row\`/\`grid\`):
   - \`section ["title"] [muted|dashed]\` (bordered card), \`bar\` (left-flex + right-compact), \`row\` (equal horizontal), \`grid cols:2|3|4\`, \`split\` (\`left\`/\`right\` panes), \`footer\` (sticky bottom action bar on page/drawer)
   - \`@shared nav (bottom)\` pins bottom tabbar; \`@shared topbar (top)\` pins desktop header bar
 - Display: \`heading [sm]\`, \`text [tone:muted|error|success|warning]\`, \`badge\`, \`divider\`, \`breadcrumb [a, b, c]\`, \`avatar#id "name" "sub" [badge:"Pro"] [-> action]\`, \`progress "label" 68% [tone:...]\`, \`chart "title" [line|bar|pie] [h:136]\`, \`bubble user|ai "msg"\`, \`image "alt" [h:120]\`, \`card#id "title" "sub" [-> action]\`, \`tile#id "main" "sub" [badge:"多"] [tone:success|muted] [-> action]\`, \`stat "label" "val" [tone:...]\`, \`stepper [s1, s2, s3] default:s1\`, \`empty "title" "sub"\`, \`list#id "label" [a, b]\`, \`note "remark"\`
-- Interactive: \`button#id "label" [primary|secondary|danger|ghost|link] [sm] [disabled] -> <action>\`, \`item#id "title" ["sub"] [badge:"val"] -> <action>\`, \`chips#id ["label"] [a, b, c] [default:a] [multi] [-> action]\`, \`searchbar#id "placeholder" -> <action>\`, \`upload#id "title" ["hint"] [-> action]\`, \`table#id "title" [col1, col2] rows:["a | b", ...] -> <action>\`, \`input#id "label" [placeholder:"..."] [required]\`, \`textarea#id "label"\`, \`select#id "label" [a, b] [default:a]\`, \`radio#id "label" [a, b]\`, \`switch#id "label" [on|off]\`, \`checkbox#id "label" [checked|unchecked]\`, \`tabs#id "label" [a, b] [default:a]\`
-- Conditional visibility & inline anchors: \`visibleWhen:field="val"\` (or \`!=\` / \`~\` substring match); \`after:#ctrlId\` / \`before:#ctrlId\` inside \`variantOf\`.
+- Interactive: \`button#id "label" [primary|secondary|danger|ghost|link] [sm] [disabled] [enabledWhen:...] -> <action>\`, \`item#id "title" ["sub"] [badge:"val"] -> <action>\`, \`chips#id ["label"] [a, b, c] [default:a] [multi] [-> action]\`, \`searchbar#id "placeholder" -> <action>\`, \`upload#id "title" ["hint"] [-> action]\`, \`table#id "title" [col1, col2] rows:["a | b", ...] -> <action>\`, \`input#id "label" [placeholder:"..."] [required]\`, \`textarea#id "label" [required]\`, \`select#id "label" [a, b] [default:a]\`, \`radio#id "label" [a, b]\`, \`switch#id "label" [on|off] [-> action]\`, \`checkbox#id "label" [checked|unchecked] [required] [-> action]\`, \`tabs#id "label" [a, b] [default:a]\`
+- Conditional visibility, conditional enable & anchors:
+  - \`visibleWhen:field="val"\` (supports \`=\`, \`!=\`, \`~\`, single combinator \`&&\` or \`||\`; do not mix \`&&\` and \`||\` in one expression)
+  - \`enabledWhen:name="tapux-demo" && ack=on\` (gates button click/submit until satisfied; \`required\` fields also block form submissions when empty)
+  - \`after:#ctrlId\` / \`before:#ctrlId\` inside \`variantOf\`
 
-## 3. Rules & Actions
+## 3. Rules, Actions & Data Params
 - Triggers: inline \`control -> <action>\`, \`back -> <action>\`, \`close -> <action>\`, \`result success|failure -> <action>\`, \`on click#id when "cond" -> <action>\`
-- Actions (chain with \`+\`): \`navigate <screen>\`, \`modal|drawer [right|left|bottom]|overlay <screen>\`, \`close [all]\`, \`state <stateName|default>\`, \`back\`, \`toast "提示文案"\`
-- Modifiers: \`keep <screen.field, ...>\`, \`reset <field, ...>\`, \`branch "condA": <act> | "condB": <act>\`
+- Actions (chain with \`+\`): \`navigate <screen> [with k="v", ...]\`, \`modal|drawer [right|left|bottom]|overlay <screen> [with k="v", ...]\`, \`close [all]\`, \`state <stateName|default>\`, \`back\`, \`toast "提示文案"\`
+- Selected-item params & interpolation:
+  - Explicit params: \`tile#shuang "霜" -> navigate detail with char="霜", pinyin="shuāng"\`
+  - Table rows auto-bind clicked row cells by column header name (and \`col1\`..\`colN\`), e.g. \`{{订单号 | #1042}}\`, \`{{团队 | 星火工坊}}\`
+  - Use \`{{key}}\` or \`{{key | fallback}}\` in target screen titles, labels, subtitles, badges, breadcrumbs, and toasts.
+- Modifiers: \`keep <screen.field, ...>\`, \`reset <field, ...>\`, \`branch "condA": <act> | "condB": <act>\` (works on both controls and \`result\` rules)
 - Inheritance directives inside \`variantOf\`: \`disable id1, id2\`, \`enable id\`, \`hide id\`; add \`playback\` modifier on header for non-submitting media playback states.
 
 ## 4. Workflow Tips
 - Call \`tapux_read(mode="context")\` when user says "这里" to locate active screen/overlay/state/control.
 - Use \`tapux_write(mode="patch", patch={ updateScreens:[...] | dsl:"..." })\` for local edits — untouched screens stay intact.
+- Always pass explicit \`file\` when creating or replacing a whole flow with \`mode="dsl"\`.
 - Call \`tapux_read(mode="checks")\` before coding to get the auto-generated Acceptance Checklist.
 `;
 
@@ -87,26 +100,147 @@ export interface TapuxMcpOptions {
   cwd?: string;
 }
 
-function resolveFilePath(
-  fileArg: string | undefined,
-  cwd: string,
-  contextFile?: string,
-): string | null {
-  if (fileArg && fileArg.trim()) {
-    return isAbsolute(fileArg) ? fileArg : resolve(cwd, fileArg);
-  }
-  if (contextFile && existsSync(contextFile)) {
-    return contextFile;
-  }
-  // Auto-discover single .tapux in ./design
-  const designDir = resolve(cwd, "design");
-  if (existsSync(designDir)) {
-    const candidates = readdirSync(designDir).filter((f) => f.endsWith(".tapux"));
-    if (candidates.length === 1) {
-      return join(designDir, candidates[0]);
+function safeRealpath(p: string): string {
+  const abs = resolve(p);
+  if (existsSync(abs)) {
+    try {
+      return realpathSync(abs);
+    } catch {
+      return abs;
     }
   }
+  const parent = dirname(abs);
+  if (parent !== abs && existsSync(parent)) {
+    try {
+      return join(realpathSync(parent), basename(abs));
+    } catch {
+      return abs;
+    }
+  }
+  return abs;
+}
+
+function isPathWithinDir(targetPath: string, rootDir: string): boolean {
+  const normRoot = safeRealpath(rootDir);
+  const normTarget = safeRealpath(targetPath);
+  const rel = relative(normRoot, normTarget);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+}
+
+function listWorkspaceDesignFiles(cwd: string): string[] {
+  const designDir = resolve(cwd, "design");
+  if (!existsSync(designDir)) return [];
+  try {
+    return readdirSync(designDir)
+      .filter((f) => f.endsWith(".tapux"))
+      .sort()
+      .map((f) => join(designDir, f));
+  } catch {
+    return [];
+  }
+}
+
+function resolveReadFilePath(
+  fileArg: string | undefined,
+  cwd: string,
+  ctx?: UserContext | null,
+): string | null {
+  if (fileArg && fileArg.trim()) {
+    return isAbsolute(fileArg) ? resolve(fileArg) : resolve(cwd, fileArg);
+  }
+  const workspaceFiles = listWorkspaceDesignFiles(cwd);
+  // Prefer live connected app file when it belongs to current workspace
+  if (ctx?.connected && ctx.file && existsSync(ctx.file) && isPathWithinDir(ctx.file, cwd)) {
+    return ctx.file;
+  }
+  // Auto-discover single .tapux in current project's ./design
+  if (workspaceFiles.length === 1) {
+    return workspaceFiles[0];
+  }
+  // Live connected app file outside cwd is still readable when workspace has no design files
+  if (ctx?.connected && ctx.file && existsSync(ctx.file) && workspaceFiles.length === 0) {
+    return ctx.file;
+  }
+  // Disconnected fallback cache is ONLY used if it belongs to current workspace
+  if (ctx?.file && existsSync(ctx.file) && isPathWithinDir(ctx.file, cwd)) {
+    return ctx.file;
+  }
   return null;
+}
+
+function resolveWriteTarget(
+  fileArg: string | undefined,
+  effectiveMode: "dsl" | "patch",
+  cwd: string,
+  ctx: UserContext | null,
+): { ok: true; targetPath: string } | { ok: false; error: string } {
+  if (fileArg && fileArg.trim()) {
+    const abs = isAbsolute(fileArg) ? resolve(fileArg) : resolve(cwd, fileArg);
+    return { ok: true, targetPath: abs };
+  }
+
+  const workspaceFiles = listWorkspaceDesignFiles(cwd);
+
+  // Live connected desktop session
+  if (ctx?.connected && ctx.file) {
+    if (!isPathWithinDir(ctx.file, cwd)) {
+      return {
+        ok: false,
+        error: `拒绝跨目录写入：当前应用打开的文件 (${ctx.file}) 不在当前工作目录 (${cwd}) 内。请显式传入 file 参数。`,
+      };
+    }
+    if (effectiveMode === "dsl" && existsSync(ctx.file)) {
+      return {
+        ok: false,
+        error: `全量写入（mode="dsl"）覆盖已有文件时必须显式传入 file 参数（当前文件：${ctx.file}）；若只需局部修改请使用 mode="patch"。`,
+      };
+    }
+    return { ok: true, targetPath: ctx.file };
+  }
+
+  // Disconnected state: cached context is location-only and NEVER targets another project
+  const crossWorkspaceNote =
+    ctx?.file && !isPathWithinDir(ctx.file, cwd)
+      ? `（已忽略跨项目断线缓存：${ctx.file}）`
+      : "";
+
+  if (effectiveMode === "dsl") {
+    if (workspaceFiles.length > 0) {
+      return {
+        ok: false,
+        error: `省略 file 时拒绝全量覆盖：当前项目 design/ 已有 ${workspaceFiles.length} 个 .tapux 文件，请显式传入 file 参数。${crossWorkspaceNote}`,
+      };
+    }
+    const defaultNew = resolve(cwd, "design/flow.tapux");
+    if (existsSync(defaultNew)) {
+      return {
+        ok: false,
+        error: `目标文件 ${defaultNew} 已存在，全量替换请显式传入 file 参数。${crossWorkspaceNote}`,
+      };
+    }
+    return { ok: true, targetPath: defaultNew };
+  }
+
+  // effectiveMode === "patch" when disconnected
+  if (workspaceFiles.length === 1) {
+    if (
+      ctx?.file &&
+      isPathWithinDir(ctx.file, cwd) &&
+      existsSync(ctx.file) &&
+      safeRealpath(ctx.file) !== safeRealpath(workspaceFiles[0])
+    ) {
+      return {
+        ok: false,
+        error: `未连接实时应用且本地存在多个候选文件，请显式传入 file 参数。`,
+      };
+    }
+    return { ok: true, targetPath: workspaceFiles[0] };
+  }
+
+  return {
+    ok: false,
+    error: `未连接实时应用且无法在当前工作目录唯一确定 patch 目标（design/ 中有 ${workspaceFiles.length} 个 .tapux 文件），请显式传入 file 参数。${crossWorkspaceNote}`,
+  };
 }
 
 function loadDocumentFromFile(filePath: string) {
@@ -216,26 +350,34 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
     async read(args) {
       if (args.mode === "context") {
         const ctx = await queryLiveContext();
+        const filePath = resolveReadFilePath(args.file, cwd, ctx);
+        const contextFileInWorkspace = ctx.file ? isPathWithinDir(ctx.file, cwd) : null;
+        const isStaleForeign = !ctx.connected && contextFileInWorkspace === false;
+        const effectiveFile = isStaleForeign ? (filePath ?? null) : (ctx.file ?? filePath ?? null);
         let availableScreens: string[] = [];
-        const filePath = resolveFilePath(args.file, cwd, ctx.file);
-        if (filePath && existsSync(filePath)) {
+        if (effectiveFile && existsSync(effectiveFile)) {
           try {
-            const loaded = loadDocumentFromFile(filePath);
+            const loaded = loadDocumentFromFile(effectiveFile);
             availableScreens = loaded.document.screens.map((s) => s.id);
           } catch {}
         }
         const payload = {
           connected: ctx.connected,
-          file: ctx.file ?? filePath ?? null,
-          mode: ctx.mode,
-          path: ctx.path,
-          currentScreen: ctx.currentScreen ?? null,
-          activeOverlay: ctx.activeOverlay ?? null,
-          activeOverlayKind: ctx.activeOverlayKind ?? null,
-          activeState: ctx.activeState ?? null,
-          activeSurfaceId: ctx.activeSurfaceId ?? null,
-          selectedScreen: ctx.selectedScreen ?? null,
-          selectedControl: ctx.selectedControl ?? null,
+          file: effectiveFile,
+          fileInWorkspace: effectiveFile ? isPathWithinDir(effectiveFile, cwd) : null,
+          ...(isStaleForeign && ctx.file
+            ? { staleForeignContext: { file: ctx.file, path: ctx.path } }
+            : {}),
+          workspaceFiles: listWorkspaceDesignFiles(cwd),
+          mode: isStaleForeign ? "flow" : ctx.mode,
+          path: isStaleForeign ? "" : ctx.path,
+          currentScreen: isStaleForeign ? null : (ctx.currentScreen ?? null),
+          activeOverlay: isStaleForeign ? null : (ctx.activeOverlay ?? null),
+          activeOverlayKind: isStaleForeign ? null : (ctx.activeOverlayKind ?? null),
+          activeState: isStaleForeign ? null : (ctx.activeState ?? null),
+          activeSurfaceId: isStaleForeign ? null : (ctx.activeSurfaceId ?? null),
+          selectedScreen: isStaleForeign ? null : (ctx.selectedScreen ?? null),
+          selectedControl: isStaleForeign ? null : (ctx.selectedControl ?? null),
           availableScreens,
         };
         return {
@@ -245,7 +387,7 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
       }
 
       const ctx = args.file ? null : await queryLiveContext();
-      const filePath = resolveFilePath(args.file, cwd, ctx?.file);
+      const filePath = resolveReadFilePath(args.file, cwd, ctx);
       if (!filePath || !existsSync(filePath)) {
         const msg = filePath
           ? `未找到文件：${filePath}`
@@ -253,7 +395,27 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
         return { text: JSON.stringify({ ok: false, error: msg }) };
       }
 
-      const loaded = loadDocumentFromFile(filePath);
+      let loaded: ReturnType<typeof loadDocumentFromFile>;
+      try {
+        loaded = loadDocumentFromFile(filePath);
+      } catch (err: any) {
+        return {
+          text: JSON.stringify({
+            ok: false,
+            error: `读取失败，文件不是有效的 JSON/TapUX 格式：${String(err?.message ?? err)}`,
+            file: filePath,
+          }),
+        };
+      }
+      if (!loaded.isTapuxFile) {
+        return {
+          text: JSON.stringify({
+            ok: false,
+            error: `目标文件不包含有效的 TapUX 页面数据：${filePath}`,
+            file: filePath,
+          }),
+        };
+      }
       const graph = resolveTapuxGraph(loaded.document);
 
       if (args.mode === "overview") {
@@ -340,57 +502,88 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
     },
 
     async write(args) {
-      const ctx = args.file ? null : await queryLiveContext();
-      const targetPath =
-        resolveFilePath(args.file, cwd, ctx?.file) ??
-        resolve(cwd, "design/flow.tapux");
-
-      const fileExists = existsSync(targetPath);
       const effectiveMode: "dsl" | "patch" =
         args.mode ?? (args.patch ? "patch" : "dsl");
+      const ctx = args.file ? null : await queryLiveContext();
+      const resolvedTarget = resolveWriteTarget(args.file, effectiveMode, cwd, ctx);
+      if (!resolvedTarget.ok) {
+        const errPayload = { ok: false, error: resolvedTarget.error, mode: effectiveMode };
+        return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+      }
+
+      const targetPath = resolvedTarget.targetPath;
+      const fileExists = existsSync(targetPath);
+
+      let existingLoaded: ReturnType<typeof loadDocumentFromFile> | null = null;
+      if (fileExists) {
+        try {
+          existingLoaded = loadDocumentFromFile(targetPath);
+        } catch (err: any) {
+          const errPayload = {
+            ok: false,
+            file: targetPath,
+            mode: effectiveMode,
+            preservedOriginal: true,
+            error: `目标文件不是有效的 TapUX JSON 格式，已拒绝覆盖并保留原文件：${String(err?.message ?? err)}`,
+          };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+        if (!existingLoaded.isTapuxFile) {
+          const errPayload = {
+            ok: false,
+            file: targetPath,
+            mode: effectiveMode,
+            preservedOriginal: true,
+            error: `目标文件不是有效的 TapUX 文档（缺少 customData.tapux 页面结构），已拒绝覆盖并保留原文件。`,
+          };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+      }
 
       let nextDoc: TapuxDocument;
       let impact: PatchImpact;
       let previousPositions: Map<string, { x: number; y: number }> | undefined;
       let preservedExtraElements: Record<string, any>[] | undefined;
-      const parseWarnings: string[] = [];
+      const parseErrors: string[] = [];
 
       if (effectiveMode === "patch") {
-        if (!fileExists) {
-          return {
-            text: JSON.stringify({
-              ok: false,
-              error: `Patch 目标文件不存在：${targetPath}。首次创建请使用 mode="dsl"。`,
-            }),
+        if (!fileExists || !existingLoaded) {
+          const errPayload = {
+            ok: false,
+            file: targetPath,
+            mode: effectiveMode,
+            error: `Patch 目标文件不存在：${targetPath}。首次创建请使用 mode="dsl"。`,
           };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
         }
-        const loaded = loadDocumentFromFile(targetPath);
-        previousPositions = loaded.previousPositions;
-        preservedExtraElements = loaded.extraElements;
+        previousPositions = existingLoaded.previousPositions;
+        preservedExtraElements = existingLoaded.extraElements;
 
         const patchObj: TapuxPatch = {
           ...(args.patch ?? {}),
           ...(args.dsl && !args.patch?.dsl ? { dsl: args.dsl } : {}),
         };
-        const applied = applyTapuxPatch(loaded.document, patchObj);
+        const applied = applyTapuxPatch(existingLoaded.document, patchObj);
         nextDoc = applied.document;
         impact = applied.impact;
-        parseWarnings.push(...applied.parseErrors);
+        parseErrors.push(...applied.parseErrors);
       } else {
         if (!args.dsl || !args.dsl.trim()) {
-          return {
-            text: JSON.stringify({ ok: false, error: `mode="dsl" 需要提供非空的 dsl 内容。` }),
+          const errPayload = {
+            ok: false,
+            file: targetPath,
+            mode: effectiveMode,
+            preservedOriginal: fileExists,
+            error: `mode="dsl" 需要提供非空的 dsl 内容。`,
           };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
         }
-        if (fileExists) {
-          try {
-            const prev = loadDocumentFromFile(targetPath);
-            preservedExtraElements = prev.extraElements;
-          } catch {}
+        if (existingLoaded) {
+          preservedExtraElements = existingLoaded.extraElements;
         }
         const parsed = parseTapuxDsl(args.dsl);
         nextDoc = parsed.document;
-        parseWarnings.push(...parsed.errors.map((e) => e.message));
+        parseErrors.push(...parsed.errors.map((e) => e.message));
         impact = {
           changed: nextDoc.screens.map((s) => s.id),
           impacted: [],
@@ -400,6 +593,35 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
       }
 
       const graph = resolveTapuxGraph(nextDoc);
+      const blockingDiagnostics = graph.diagnostics.filter((d) => d.severity === "error");
+
+      // Non-destructive validation gate: never overwrite an existing file with broken DSL, empty screens, or blocking errors
+      if (parseErrors.length > 0 || nextDoc.screens.length === 0 || blockingDiagnostics.length > 0) {
+        const reasons: string[] = [];
+        if (parseErrors.length > 0) reasons.push(`DSL 解析失败（${parseErrors.length} 处）`);
+        if (nextDoc.screens.length === 0) reasons.push("未定义任何页面（请以 `# <screenId> (entry) \"标题\"` 声明页面）");
+        if (blockingDiagnostics.length > 0) {
+          reasons.push(
+            `存在 ${blockingDiagnostics.length} 处阻断错误（${blockingDiagnostics.map((d) => d.code).join(", ")}）`,
+          );
+        }
+        const errPayload = {
+          ok: false,
+          file: targetPath,
+          mode: effectiveMode,
+          preservedOriginal: fileExists,
+          error: `写入已中止并保留原文件：${reasons.join("；")}`,
+          ...(parseErrors.length > 0 ? { parseErrors } : {}),
+          diagnostics: graph.diagnostics.map((d) => ({
+            severity: d.severity,
+            code: d.code,
+            message: d.message,
+            ...(d.screenId ? { screenId: d.screenId } : {}),
+          })),
+        };
+        return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+      }
+
       const { file: excalidrawFile, layout } = serializeToExcalidraw(graph, {
         previousPositions,
         preservedExtraElements,
@@ -429,7 +651,6 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
         untouched: impact.untouched,
         layoutOk: layoutAudit.ok,
         ...(!layoutAudit.ok ? { layoutIssues: layoutAudit } : {}),
-        ...(parseWarnings.length > 0 ? { parseWarnings } : {}),
         diagnostics: graph.diagnostics.map((d) => ({
           severity: d.severity,
           code: d.code,
@@ -448,16 +669,35 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
 
     async shot(args) {
       const ctx = args.file ? null : await queryLiveContext();
-      const filePath = resolveFilePath(args.file, cwd, ctx?.file);
+      const filePath = resolveReadFilePath(args.file, cwd, ctx);
       if (!filePath || !existsSync(filePath)) {
         return {
           text: JSON.stringify({ ok: false, error: `未找到文件：${filePath ?? "(未指定)"}` }),
         };
       }
 
-      const loaded = loadDocumentFromFile(filePath);
+      let loaded: ReturnType<typeof loadDocumentFromFile>;
+      try {
+        loaded = loadDocumentFromFile(filePath);
+      } catch (err: any) {
+        return {
+          text: JSON.stringify({
+            ok: false,
+            error: `读取失败，文件不是有效的 JSON/TapUX 格式：${String(err?.message ?? err)}`,
+            file: filePath,
+          }),
+        };
+      }
+      if (!loaded.isTapuxFile) {
+        return {
+          text: JSON.stringify({ ok: false, error: `目标文件不是有效的 TapUX 文档：${filePath}` }),
+        };
+      }
       const graph = resolveTapuxGraph(loaded.document);
 
+      const sameLiveFile = Boolean(
+        ctx?.connected && ctx.file && safeRealpath(ctx.file) === safeRealpath(filePath),
+      );
       let targetScreenId: string | undefined;
       if (args.screen) {
         if (args.state && args.state !== "default") {
@@ -465,11 +705,11 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
         } else {
           targetScreenId = args.screen;
         }
-      } else if (args.view === "play" && ctx?.activeSurfaceId && graph.screens.has(ctx.activeSurfaceId)) {
+      } else if (args.view === "play" && sameLiveFile && ctx?.activeSurfaceId && graph.screens.has(ctx.activeSurfaceId)) {
         targetScreenId = ctx.activeSurfaceId;
       }
 
-      // 1. Try live WebView screenshot from running desktop app first (PNG)
+      // 1. Try desktop WebView rasterizer ONLY when targeting the exact file open in desktop
       if ((args.format ?? "png") === "png") {
         const liveShot = await requestLiveScreenshot({
           file: filePath,
@@ -478,7 +718,7 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
         });
         if (liveShot && liveShot.pngBase64) {
           return {
-            text: `Captured live screenshot for ${targetScreenId ?? "overview"} (${liveShot.width}x${liveShot.height})`,
+            text: `Rendered design PNG for ${targetScreenId ?? "overview"} (${basename(filePath)}, ${liveShot.width}x${liveShot.height}) [design render, not live Play state]`,
             imageBase64: liveShot.pngBase64,
             mimeType: "image/png",
             width: liveShot.width,
@@ -487,11 +727,11 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
         }
       }
 
-      // 2. Fallback: crisp deterministic SVG renderer (+ native macOS PNG rasterization if png requested)
+      // 2. Crisp deterministic SVG renderer (+ native macOS PNG rasterization if png requested)
       const rendered = renderScreenToSvg(graph, targetScreenId);
       if (args.format === "svg") {
         return {
-          text: `Rendered SVG for ${targetScreenId ?? "overview"} (${rendered.width}x${rendered.height})`,
+          text: `Rendered design SVG for ${targetScreenId ?? "overview"} (${basename(filePath)}, ${rendered.width}x${rendered.height})`,
           imageBase64: Buffer.from(rendered.svg, "utf8").toString("base64"),
           mimeType: "image/svg+xml",
           width: rendered.width,
@@ -502,7 +742,7 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
       const pngBuf = rasterizeSvgToPng(rendered.svg);
       if (pngBuf) {
         return {
-          text: `Captured screenshot for ${targetScreenId ?? "overview"} (${rendered.width}x${rendered.height})`,
+          text: `Rendered design PNG for ${targetScreenId ?? "overview"} (${basename(filePath)}, ${rendered.width}x${rendered.height}) [design render, not live Play state]`,
           imageBase64: pngBuf.toString("base64"),
           mimeType: "image/png",
           width: rendered.width,
@@ -511,7 +751,7 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
       }
 
       return {
-        text: `Rendered SVG fallback for ${targetScreenId ?? "overview"} (${rendered.width}x${rendered.height})`,
+        text: `Rendered design SVG fallback for ${targetScreenId ?? "overview"} (${basename(filePath)}, ${rendered.width}x${rendered.height})`,
         imageBase64: Buffer.from(rendered.svg, "utf8").toString("base64"),
         mimeType: "image/svg+xml",
         width: rendered.width,

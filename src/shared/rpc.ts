@@ -75,7 +75,7 @@ export type TapuxRPCSchema = {
     messages: {
       flowUpdated: LoadedFlowPayload;
       mcpActivity: { kind: "read" | "write" | "shot" | "connected"; timestamp: number; detail?: string };
-      captureScreenshot: { requestId: string; screenId?: string; view?: "play" | "flow" };
+      captureScreenshot: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" };
     };
   }>;
 };

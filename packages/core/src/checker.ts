@@ -1,4 +1,41 @@
-import type { Diagnostic, ResolvedGraph } from "./types.ts";
+import type { Diagnostic, FieldCondition, ResolvedGraph, ResolvedScreen, VisibleWhenExpr } from "./types.ts";
+
+function collectConditionClauses(expr: FieldCondition | undefined): VisibleWhenExpr[] {
+  if (!expr) return [];
+  return "clauses" in expr ? expr.clauses : [expr];
+}
+
+/**
+ * Checks whether a waiting state actually protects a given incoming trigger control against double-submit:
+ * - true when waiting state is passive (playback), OR the trigger control is disabled/hidden on the waiting state,
+ *   OR the trigger control was overridden and no longer re-triggers the same waiting state.
+ * - false when the trigger control remains enabled on the waiting state and can still re-submit!
+ */
+export function isTriggerProtectedOnWaitingState(
+  graph: ResolvedGraph,
+  waitingScreen: ResolvedScreen,
+  triggerControlId: string | undefined,
+): boolean {
+  if (waitingScreen.passive) return true;
+  if (!triggerControlId) return waitingScreen.disabledControlIds.length > 0;
+
+  const onWait = waitingScreen.controls.find((c) => c.id === triggerControlId);
+  if (!onWait) return true; // hidden/removed on waiting state
+  if (onWait.effectiveDisabled || waitingScreen.disabledControlIds.includes(triggerControlId)) {
+    return true;
+  }
+  if (!onWait.inherited) {
+    // Overridden control (e.g. "朗读本字" -> "暂停朗读"): protected as long as it doesn't still target this same waiting state
+    const reSubmitsHere = graph.edges.some(
+      (e) =>
+        e.fromScreenId === waitingScreen.id &&
+        e.fromControlId === triggerControlId &&
+        e.toScreenId === waitingScreen.id,
+    );
+    return !reSubmitsHere;
+  }
+  return false;
+}
 
 export function runStaticChecks(graph: ResolvedGraph): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
@@ -104,23 +141,73 @@ export function runStaticChecks(graph: ResolvedGraph): Diagnostic[] {
         });
       }
 
-      if (screen.disabledControlIds.length === 0 && !screen.passive) {
-        // Only warn if an incoming triggering button stays enabled unchanged on this waiting state
-        // (e.g. media playback replacing "朗读本字" -> "暂停朗读" is NOT a double-submit bug!)
+      if (!screen.passive) {
         const incomingTriggers = graph.edges.filter(
           (e) => e.toScreenId === screen.id && e.fromControlId && e.fromScreenId !== screen.id,
         );
-        const stillSameTrigger = incomingTriggers.some((e) => {
-          const onWait = screen.controls.find((c) => c.id === e.fromControlId);
-          return onWait && onWait.inherited && !onWait.effectiveDisabled;
-        });
-        if (incomingTriggers.length === 0 || stillSameTrigger) {
+        const unprotectedIds = Array.from(
+          new Set(
+            incomingTriggers
+              .map((e) => e.fromControlId!)
+              .filter((cid) => !isTriggerProtectedOnWaitingState(graph, screen, cid)),
+          ),
+        );
+
+        if (unprotectedIds.length > 0) {
+          const otherNote =
+            screen.disabledControlIds.length > 0
+              ? `（当前仅禁用了 ${screen.disabledControlIds.map((id) => `#${id}`).join(", ")}）`
+              : "";
+          diagnostics.push({
+            code: "PENDING_WITHOUT_DISABLE",
+            severity: "warning",
+            screenId: screen.id,
+            controlId: unprotectedIds[0],
+            message: `等待态 "${screen.id}" 未禁用提交控件 ${unprotectedIds.map((id) => `#${id}`).join(", ")}${otherNote}，等待期间仍可能产生重复提交`,
+          });
+        } else if (incomingTriggers.length === 0 && screen.disabledControlIds.length === 0) {
           diagnostics.push({
             code: "PENDING_WITHOUT_DISABLE",
             severity: "warning",
             screenId: screen.id,
             message: `等待态 "${screen.id}" 未通过 disable 禁用提交控件，可能产生重复提交`,
           });
+        }
+      }
+    }
+
+    // 3.5 Validate visibleWhen / enabledWhen field references
+    for (const ctrl of screen.controls) {
+      for (const [kindLabel, expr] of [
+        ["visibleWhen", ctrl.visibleWhen],
+        ["enabledWhen", ctrl.enabledWhen],
+      ] as const) {
+        for (const clause of collectConditionClauses(expr)) {
+          const dotIdx = clause.field.indexOf(".");
+          if (dotIdx !== -1) {
+            const refScreenId = clause.field.slice(0, dotIdx);
+            const refFieldId = clause.field.slice(dotIdx + 1);
+            const refScreen = graph.screens.get(refScreenId);
+            if (!refScreen || !refScreen.controls.some((c) => c.id === refFieldId)) {
+              diagnostics.push({
+                code: "BROKEN_CONDITION_REF",
+                severity: "warning",
+                screenId: screen.id,
+                controlId: ctrl.id,
+                target: clause.field,
+                message: `控件 "#${ctrl.id}" 的 ${kindLabel} 引用了不存在的字段 "${clause.field}"`,
+              });
+            }
+          } else if (!screen.controls.some((c) => c.id === clause.field)) {
+            diagnostics.push({
+              code: "BROKEN_CONDITION_REF",
+              severity: "warning",
+              screenId: screen.id,
+              controlId: ctrl.id,
+              target: clause.field,
+              message: `控件 "#${ctrl.id}" 的 ${kindLabel} 引用了当前页不存在的字段 "#${clause.field}"`,
+            });
+          }
         }
       }
     }

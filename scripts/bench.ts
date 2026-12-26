@@ -42,7 +42,7 @@ try {
   const handlers = createTapuxHandlers({ cwd: workDir });
   const guideTok = estimateTokens((await handlers.guide()).text);
 
-  console.log("=== TapUX M2 10-Task Benchmark Report ===\n");
+  console.log(`=== TapUX Benchmark Report (${M2_BENCHMARK_FLOWS.length} Flows) ===\n`);
   console.log("| # | Flow | Preset | Screens | Checks | Overlaps | Render(ms) | MCP Tokens |");
   console.log("|---|---|---|---:|---:|---:|---:|---:|");
 
@@ -89,9 +89,10 @@ try {
     );
   }
 
-  const avgTok = Math.round(totalTokensSum / M2_BENCHMARK_FLOWS.length);
+  const totalFlows = M2_BENCHMARK_FLOWS.length;
+  const avgTok = Math.round(totalTokensSum / totalFlows);
   console.log(
-    `\nSummary: 10/10 flows tested | Max render: ${maxRenderMs.toFixed(2)} ms (<150ms target) | Avg MCP tokens: ~${avgTok} (<6000 target) | Status: ${allPassed ? "PASS" : "FAIL"}`,
+    `\nSummary: ${totalFlows}/${totalFlows} flows tested | Max render: ${maxRenderMs.toFixed(2)} ms (<150ms target) | Avg MCP tokens: ~${avgTok} (<6000 target) | Status: ${allPassed ? "PASS" : "FAIL"}`,
   );
 
   if (!allPassed || maxRenderMs >= 150 || avgTok >= 6000) {

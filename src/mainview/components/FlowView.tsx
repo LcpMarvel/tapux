@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   formatRuleReadable,
+  interpolateTemplate,
   type ControlType,
   type ResolvedGraph,
   type TapuxExcalidrawFile,
@@ -683,8 +684,8 @@ export const FlowView: React.FC<FlowViewProps> = ({
             <div>
               <div style={{ fontWeight: 700, fontSize: 14 }}>
                 {selection?.control
-                  ? `控件「${selection.control.label}」`
-                  : selectedScreen.title}
+                  ? `控件「${interpolateTemplate(selection.control.label)}」`
+                  : interpolateTemplate(selectedScreen.title)}
               </div>
               <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 2 }}>
                 {selection?.control

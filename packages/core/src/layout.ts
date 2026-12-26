@@ -7,6 +7,7 @@ import type {
   ResolvedScreen,
   SectionBox,
 } from "./types.ts";
+import { interpolateTemplate } from "./runtime.ts";
 
 export interface TextMetrics {
   width: number;
@@ -214,11 +215,17 @@ export function computeOptionCols(
 }
 
 export function measureControlHeight(
-  ctrl: ResolvedControl,
+  rawCtrl: ResolvedControl,
   innerWidth: number,
   measurer: TextWidthMeasurer = estimateTextWidth,
 ): number {
-  const condExtra = ctrl.visibleWhen ? 16 : 0;
+  const ctrl: ResolvedControl = {
+    ...rawCtrl,
+    label: interpolateTemplate(rawCtrl.label),
+    ...(rawCtrl.subtitle ? { subtitle: interpolateTemplate(rawCtrl.subtitle) } : {}),
+    ...(rawCtrl.badge ? { badge: interpolateTemplate(rawCtrl.badge) } : {}),
+  };
+  const condExtra = (ctrl.visibleWhen ? 16 : 0) + (ctrl.enabledWhen ? 16 : 0);
   let base = 40;
   switch (ctrl.type) {
     case "heading": {

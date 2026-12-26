@@ -1,30 +1,68 @@
-import { existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { accessSync, constants, existsSync } from "node:fs";
+import { join, resolve } from "node:path";
 import Electrobun, { BrowserView, BrowserWindow, Utils } from "electrobun/bun";
+import { getTapuxStateDir } from "../../packages/mcp/src/bridge.ts";
 import type { TapuxRPCSchema } from "../shared/rpc.ts";
 import { TapuxDesktopHost } from "./bridge-server.ts";
 
-const repoRoot = process.env.TAPUX_WORKSPACE || process.cwd();
+function isWritableDir(dir: string): boolean {
+  try {
+    accessSync(dir, constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resolveDesktopWorkspace(): { repoRoot: string; sampleDir: string } {
+  const userSamplesDir = join(getTapuxStateDir(), "samples");
+  if (process.env.TAPUX_WORKSPACE) {
+    const ws = resolve(process.env.TAPUX_WORKSPACE);
+    return {
+      repoRoot: ws,
+      sampleDir: isWritableDir(ws) ? join(ws, "design") : userSamplesDir,
+    };
+  }
+  const cwd = process.cwd();
+  const isInsideAppBundle = cwd.includes(".app/Contents");
+  const isUsableCwd =
+    cwd !== "/" &&
+    !isInsideAppBundle &&
+    isWritableDir(cwd) &&
+    (existsSync(join(cwd, "design")) || existsSync(join(cwd, "package.json")));
+
+  if (isUsableCwd) {
+    return { repoRoot: cwd, sampleDir: join(cwd, "design") };
+  }
+  return { repoRoot: userSamplesDir, sampleDir: userSamplesDir };
+}
+
+const { repoRoot, sampleDir } = resolveDesktopWorkspace();
 
 let mainWindow: BrowserWindow<any> | null = null;
 
-const host = new TapuxDesktopHost(repoRoot, {
-  onFlowUpdated(payload) {
-    try {
-      mainWindow?.webview?.rpc?.send?.flowUpdated(payload);
-    } catch {}
+// Desktop app uses native Electrobun RPC exclusively; keep HTTP `/ui/*` routes disabled!
+const host = new TapuxDesktopHost(
+  repoRoot,
+  {
+    onFlowUpdated(payload) {
+      try {
+        mainWindow?.webview?.rpc?.send?.flowUpdated(payload);
+      } catch {}
+    },
+    onMcpActivity(evt) {
+      try {
+        mainWindow?.webview?.rpc?.send?.mcpActivity(evt);
+      } catch {}
+    },
+    onCaptureScreenshot(req) {
+      try {
+        mainWindow?.webview?.rpc?.send?.captureScreenshot(req);
+      } catch {}
+    },
   },
-  onMcpActivity(evt) {
-    try {
-      mainWindow?.webview?.rpc?.send?.mcpActivity(evt);
-    } catch {}
-  },
-  onCaptureScreenshot(req) {
-    try {
-      mainWindow?.webview?.rpc?.send?.captureScreenshot(req);
-    } catch {}
-  },
-});
+  { enableUiRoutes: false, sampleDir },
+);
 
 const bridgePort = host.start(0);
 
@@ -65,7 +103,7 @@ const rpc = BrowserView.defineRPC<TapuxRPCSchema>({
       pickFileDialog: async () => {
         try {
           const paths = await Utils.openFileDialog({
-            startingFolder: resolve(repoRoot, "design"),
+            startingFolder: existsSync(resolve(repoRoot, "design")) ? resolve(repoRoot, "design") : sampleDir,
             allowedFileTypes: "tapux",
             canChooseFiles: true,
             canChooseDirectory: false,
@@ -155,4 +193,4 @@ try {
   });
 } catch {}
 
-console.log(`[TapUX] Desktop ready (MCP bridge port ${bridgePort}, root ${dirname(resolve(repoRoot, "PRD.md"))})`);
+console.log(`[TapUX] Desktop ready (MCP bridge port ${bridgePort}, workspace ${repoRoot}, samples ${sampleDir})`);

@@ -13,6 +13,7 @@ import {
   setSurfaceScroll,
   simulateResult,
   triggerBack,
+  triggerClose,
   triggerControl,
   type PatchImpact,
   type PlayState,
@@ -97,6 +98,7 @@ export default function App() {
   const [flowSelection, setFlowSelection] = useState<FlowSelection | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ screenId: string; seq: number } | null>(null);
   const [playState, setPlayState] = useState<PlayState | null>(null);
+  const [checkedByFile, setCheckedByFile] = useState<Record<string, Record<string, boolean>>>({});
 
   const lastFilePathRef = useRef<string | null>(null);
 
@@ -183,8 +185,12 @@ export default function App() {
   // Handle live WebView screenshot requests from MCP `tapux_shot`
   useEffect(() => {
     return bridge.onCaptureScreenshot(async (req) => {
-      if (!graph) {
+      if (!graph || !activeFlow) {
         bridge.sendScreenshotResult({ requestId: req.requestId, error: "no active flow" });
+        return;
+      }
+      if (req.file && req.file !== activeFlow.filePath) {
+        bridge.sendScreenshotResult({ requestId: req.requestId, error: "file mismatch" });
         return;
       }
       const rendered = renderScreenToSvg(graph, req.screenId);
@@ -200,7 +206,7 @@ export default function App() {
         bridge.sendScreenshotResult({ requestId: req.requestId, error: "rasterize failed" });
       }
     });
-  }, [bridge, graph]);
+  }, [bridge, graph, activeFlow]);
 
   // Keyboard shortcuts: Cmd+1 -> Flow, Cmd+2 -> Play, Cmd+K -> Quick Jump
   useEffect(() => {
@@ -508,6 +514,7 @@ export default function App() {
           ) : (
             playState && (
               <PlayView
+                key={activeFlow.filePath}
                 graph={graph}
                 playState={playState}
                 context={userContext}
@@ -517,15 +524,20 @@ export default function App() {
                 onScrollChange={(isOv, idx, top) =>
                   setPlayState((prev) => (prev ? setSurfaceScroll(prev, isOv, idx, top) : prev))
                 }
-                onTriggerControl={(ctrlId, branchCond) =>
+                onTriggerControl={(ctrlId, branchCond, runtimeParams) =>
                   setPlayState((prev) =>
-                    prev ? triggerControl(graph, prev, ctrlId, branchCond) : prev,
+                    prev ? triggerControl(graph, prev, ctrlId, branchCond, runtimeParams) : prev,
                   )
                 }
-                onSimulateResult={(resName) =>
-                  setPlayState((prev) => (prev ? simulateResult(graph, prev, resName) : prev))
+                onSimulateResult={(resName, branchCond) =>
+                  setPlayState((prev) =>
+                    prev ? simulateResult(graph, prev, resName, branchCond) : prev,
+                  )
                 }
                 onBack={() => setPlayState((prev) => (prev ? triggerBack(graph, prev) : prev))}
+                onCloseOverlay={() =>
+                  setPlayState((prev) => (prev ? triggerClose(graph, prev) : prev))
+                }
                 onJumpState={(sid) =>
                   setPlayState((prev) => (prev ? jumpToScreenOrState(graph, prev, sid) : prev))
                 }
@@ -541,6 +553,18 @@ export default function App() {
         {checklistOpen && (
           <ChecklistDrawer
             checklist={checklist}
+            checkedIds={checkedByFile[activeFlow?.filePath ?? "__default__"] ?? {}}
+            onToggleCheck={(itemId) => {
+              const fk = activeFlow?.filePath ?? "__default__";
+              setCheckedByFile((prev) => ({
+                ...prev,
+                [fk]: { ...(prev[fk] ?? {}), [itemId]: !prev[fk]?.[itemId] },
+              }));
+            }}
+            onClearChecks={() => {
+              const fk = activeFlow?.filePath ?? "__default__";
+              setCheckedByFile((prev) => ({ ...prev, [fk]: {} }));
+            }}
             onClose={() => setChecklistOpen(false)}
             onCopyMarkdown={bridge.copyText}
             onJumpScreen={handleSidebarSelect}
@@ -554,7 +578,7 @@ export default function App() {
           snippets={mcpSnippets}
           context={userContext}
           onCopy={bridge.copyText}
-          onInstallAgent={handleInstallAgent}
+          onInstallAgent={bridge.isElectrobun ? handleInstallAgent : undefined}
           onClose={() => setMcpModalOpen(false)}
         />
       )}

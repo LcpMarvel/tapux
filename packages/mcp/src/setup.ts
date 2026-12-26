@@ -1,6 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 export type AgentClient = "claude" | "codex" | "cursor" | "antigravity";
 
@@ -12,6 +12,8 @@ export interface ClientSetupSnippet {
   snippet: string;
   installed?: boolean;
   usingBinary?: boolean;
+  available?: boolean;
+  error?: string;
 }
 
 export interface AgentInstallResult {
@@ -22,35 +24,75 @@ export interface AgentInstallResult {
   message: string;
 }
 
+export interface ResolvedMcpCommand {
+  command: string;
+  args: string[];
+  isBinary: boolean;
+  available: boolean;
+  error?: string;
+}
+
+function isExistingFile(filePath: string): boolean {
+  try {
+    return existsSync(filePath) && statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Resolves the best tapux-mcp launch command:
- * Prefers a compiled standalone Mach-O binary (`dist/bin/tapux-mcp` or `~/.tapux/bin/tapux-mcp`)
- * so Coding Agents need zero runtime dependencies; falls back to `bun run packages/mcp/src/cli.ts`.
+ * Prefers packaged Electrobun app binary (`Contents/Resources/app/bin/tapux-mcp`) or standalone binary
+ * (`dist/bin/tapux-mcp` / `~/.tapux/bin/tapux-mcp`), falls back to `bun run packages/mcp/src/cli.ts`
+ * ONLY when that source file actually exists, and reports `available: false` if neither exists.
  */
 export function getTapuxMcpCommand(
   repoRoot?: string,
   homeOverride?: string,
-): { command: string; args: string[]; isBinary: boolean } {
+  execPathOverride?: string,
+): ResolvedMcpCommand {
   const root = repoRoot ?? process.cwd();
   const home = homeOverride ?? homedir();
+  const execPath = execPathOverride ?? process.execPath;
+  const execDir = dirname(execPath);
+  const execBase = basename(execPath).toLowerCase();
+  const isSelfTapuxBinary =
+    (execBase === "tapux-mcp" || execBase.startsWith("tapux-mcp-") || execBase.startsWith("tapux-mcp.")) &&
+    isExistingFile(execPath);
 
   const binaryCandidates = [
+    // Electrobun macOS .app bundle: Contents/MacOS/bun -> Contents/Resources/app/bin/tapux-mcp
+    resolve(execDir, "../Resources/app/bin/tapux-mcp"),
+    // Standalone compiled release binary invoked directly (e.g. `tapux-mcp-0.1.0-macos-arm64`)
+    ...(isSelfTapuxBinary ? [resolve(execPath)] : []),
+    resolve(execDir, "tapux-mcp"),
+    resolve(root, "bin/tapux-mcp"),
     resolve(root, "dist/bin/tapux-mcp"),
     resolve(home, ".tapux/bin/tapux-mcp"),
-    resolve(dirname(process.execPath), "tapux-mcp"),
   ];
 
   for (const cand of binaryCandidates) {
-    if (existsSync(cand)) {
-      return { command: cand, args: [], isBinary: true };
+    if (isExistingFile(cand)) {
+      return { command: cand, args: [], isBinary: true, available: true };
     }
   }
 
   const cliPath = resolve(root, "packages/mcp/src/cli.ts");
+  if (isExistingFile(cliPath)) {
+    return {
+      command: "bun",
+      args: ["run", cliPath],
+      isBinary: false,
+      available: true,
+    };
+  }
+
   return {
-    command: "bun",
-    args: ["run", cliPath],
+    command: "",
+    args: [],
     isBinary: false,
+    available: false,
+    error: `未找到可用的 tapux-mcp 可执行文件（已检查应用内置 bin/tapux-mcp、~/.tapux/bin/tapux-mcp 与开发源码），未写入无效配置。`,
   };
 }
 
@@ -86,12 +128,23 @@ export function isAgentClientConfigured(client: AgentClient, homeOverride?: stri
 export function getAgentSetupSnippets(
   repoRoot?: string,
   homeOverride?: string,
+  execPathOverride?: string,
 ): ClientSetupSnippet[] {
-  const { command, args, isBinary } = getTapuxMcpCommand(repoRoot, homeOverride);
-  const cmdDisplay = args.length > 0 ? `${command} ${args.map((a) => JSON.stringify(a)).join(" ")}` : JSON.stringify(command);
+  const { command, args, isBinary, available, error } = getTapuxMcpCommand(
+    repoRoot,
+    homeOverride,
+    execPathOverride,
+  );
+  const cmdDisplay = available
+    ? args.length > 0
+      ? `${command} ${args.map((a) => JSON.stringify(a)).join(" ")}`
+      : JSON.stringify(command)
+    : "<未找到 tapux-mcp 可执行文件>";
 
   const jsonServerEntry = args.length > 0 ? { command, args } : { command };
-  const jsonBlock = JSON.stringify({ mcpServers: { tapux: jsonServerEntry } }, null, 2);
+  const jsonBlock = available
+    ? JSON.stringify({ mcpServers: { tapux: jsonServerEntry } }, null, 2)
+    : `// ${error ?? "未找到 tapux-mcp 可执行文件"}`;
 
   return [
     {
@@ -99,21 +152,26 @@ export function getAgentSetupSnippets(
       label: "Claude Code",
       configPath: getClientConfigPath("claude", homeOverride),
       format: "cli",
-      snippet: `claude mcp add tapux -- ${cmdDisplay}`,
+      snippet: available ? `claude mcp add tapux -- ${cmdDisplay}` : `# ${error ?? "未找到 tapux-mcp 可执行文件"}`,
       installed: isAgentClientConfigured("claude", homeOverride),
       usingBinary: isBinary,
+      available,
+      ...(error ? { error } : {}),
     },
     {
       client: "codex",
       label: "Codex CLI",
       configPath: getClientConfigPath("codex", homeOverride),
       format: "toml",
-      snippet:
-        args.length > 0
+      snippet: !available
+        ? `# ${error ?? "未找到 tapux-mcp 可执行文件"}`
+        : args.length > 0
           ? `[mcp_servers.tapux]\ncommand = ${JSON.stringify(command)}\nargs = [${args.map((a) => JSON.stringify(a)).join(", ")}]`
           : `[mcp_servers.tapux]\ncommand = ${JSON.stringify(command)}`,
       installed: isAgentClientConfigured("codex", homeOverride),
       usingBinary: isBinary,
+      available,
+      ...(error ? { error } : {}),
     },
     {
       client: "cursor",
@@ -123,6 +181,8 @@ export function getAgentSetupSnippets(
       snippet: jsonBlock,
       installed: isAgentClientConfigured("cursor", homeOverride),
       usingBinary: isBinary,
+      available,
+      ...(error ? { error } : {}),
     },
     {
       client: "antigravity",
@@ -132,6 +192,8 @@ export function getAgentSetupSnippets(
       snippet: jsonBlock,
       installed: isAgentClientConfigured("antigravity", homeOverride),
       usingBinary: isBinary,
+      available,
+      ...(error ? { error } : {}),
     },
   ];
 }
@@ -152,9 +214,22 @@ export function installAgentMcpConfig(
   client: AgentClient,
   repoRoot?: string,
   homeOverride?: string,
+  execPathOverride?: string,
 ): AgentInstallResult {
   const configPath = getClientConfigPath(client, homeOverride);
-  const { command, args, isBinary } = getTapuxMcpCommand(repoRoot, homeOverride);
+  const { command, args, isBinary, available, error } = getTapuxMcpCommand(
+    repoRoot,
+    homeOverride,
+    execPathOverride,
+  );
+  if (!available || !command) {
+    return {
+      ok: false,
+      client,
+      configPath,
+      message: error ?? "未找到可用的 tapux-mcp 可执行文件，未修改客户端配置。",
+    };
+  }
   let backupPath: string | undefined;
 
   try {

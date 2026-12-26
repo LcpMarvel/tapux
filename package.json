@@ -1,8 +1,17 @@
 {
   "name": "tapux",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Low-fidelity interactive prototyping workbench for Coding Agents and developers",
+  "homepage": "https://lcpmarvel.github.io/tapux/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LcpMarvel/tapux.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LcpMarvel/tapux/issues"
+  },
   "type": "module",
   "bin": {
     "tapux-mcp": "./packages/mcp/src/cli.ts"
@@ -11,6 +20,7 @@
     "dev:web": "vite",
     "build:web": "vite build",
     "build:mcp": "bun build packages/mcp/src/cli.ts --compile --outfile dist/bin/tapux-mcp",
+    "build:demo": "bun run scripts/build-demo-pages.ts",
     "dev": "bun run build:web && electrobun dev",
     "build:app": "bun run build:mcp && bun run build:web && electrobun build",
     "build:app:release": "bun run build:mcp && bun run build:web && electrobun build --env=stable",

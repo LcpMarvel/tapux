@@ -219,7 +219,7 @@
       "x": 3936,
       "y": 96,
       "width": 368,
-      "height": 3967,
+      "height": 3787,
       "angle": 0,
       "strokeColor": "#cbd5e1",
       "backgroundColor": "#edf2f7",
@@ -271,8 +271,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "单字开花 · 伴读与看词义",
-      "originalText": "单字开花 · 伴读与看词义",
+      "text": "单字开花 · 行",
+      "originalText": "单字开花 · 行",
       "fontSize": 18,
       "fontFamily": 2,
       "textAlign": "left",
@@ -1117,7 +1117,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "行",
+                        "pinyin": "háng",
+                        "summary": "行列 / 银行",
+                        "strokes": "6",
+                        "reading_note": "多音字 · xíng / háng",
+                        "sense": "排成的横排 / 竖排",
+                        "examples": "一行树、两行字、一目十行",
+                        "idiom": "一目十行",
+                        "idiom_tip": "一眼就能看十行，形容读书非常快。"
+                      }
                     }
                   ]
                 }
@@ -1142,7 +1153,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "霜",
+                        "pinyin": "shuāng",
+                        "summary": "秋霜 / 霜降",
+                        "strokes": "17",
+                        "reading_note": "单音字 · shuāng",
+                        "sense": "秋冬季夜间凝结在地面上的白色冰晶",
+                        "examples": "秋霜、霜降、雪上加霜",
+                        "idiom": "雪上加霜",
+                        "idiom_tip": "下雪之后又结霜，比喻接连遇到困难或打击。"
+                      }
                     }
                   ]
                 }
@@ -1165,7 +1187,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "道",
+                        "pinyin": "dào",
+                        "summary": "道路 / 道理",
+                        "strokes": "12",
+                        "reading_note": "单音字 · dào",
+                        "sense": "供人行走的路；事物的规律与方法",
+                        "examples": "道路、道理、微不足道",
+                        "idiom": "微不足道",
+                        "idiom_tip": "非常渺小，不值得一提。"
+                      }
                     }
                   ]
                 }
@@ -1189,7 +1222,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "剥",
+                        "pinyin": "bō",
+                        "summary": "剥皮 / 剥削",
+                        "strokes": "10",
+                        "reading_note": "多音字 · bō / bāo",
+                        "sense": "去掉物体外层的皮或壳",
+                        "examples": "剥削、剥落、生吞活剥",
+                        "idiom": "生吞活剥",
+                        "idiom_tip": "比喻生硬地搬用别人的经验或方法，不加消化。"
+                      }
                     }
                   ]
                 }
@@ -1308,7 +1352,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "行",
+                      "pinyin": "háng",
+                      "summary": "行列 / 银行",
+                      "strokes": "6",
+                      "reading_note": "多音字 · xíng / háng",
+                      "sense": "排成的横排 / 竖排",
+                      "examples": "一行树、两行字、一目十行",
+                      "idiom": "一目十行",
+                      "idiom_tip": "一眼就能看十行，形容读书非常快。"
+                    }
                   }
                 ]
               },
@@ -1319,7 +1374,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "霜",
+                      "pinyin": "shuāng",
+                      "summary": "秋霜 / 霜降",
+                      "strokes": "17",
+                      "reading_note": "单音字 · shuāng",
+                      "sense": "秋冬季夜间凝结在地面上的白色冰晶",
+                      "examples": "秋霜、霜降、雪上加霜",
+                      "idiom": "雪上加霜",
+                      "idiom_tip": "下雪之后又结霜，比喻接连遇到困难或打击。"
+                    }
                   }
                 ]
               },
@@ -1330,7 +1396,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "道",
+                      "pinyin": "dào",
+                      "summary": "道路 / 道理",
+                      "strokes": "12",
+                      "reading_note": "单音字 · dào",
+                      "sense": "供人行走的路；事物的规律与方法",
+                      "examples": "道路、道理、微不足道",
+                      "idiom": "微不足道",
+                      "idiom_tip": "非常渺小，不值得一提。"
+                    }
                   }
                 ]
               },
@@ -1341,7 +1418,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "剥",
+                      "pinyin": "bō",
+                      "summary": "剥皮 / 剥削",
+                      "strokes": "10",
+                      "reading_note": "多音字 · bō / bāo",
+                      "sense": "去掉物体外层的皮或壳",
+                      "examples": "剥削、剥落、生吞活剥",
+                      "idiom": "生吞活剥",
+                      "idiom_tip": "比喻生硬地搬用别人的经验或方法，不加消化。"
+                    }
                   }
                 ]
               },
@@ -4268,7 +4356,7 @@
                 "type": "item",
                 "label": "剥 · bō/bāo 四下",
                 "group": {
-                  "id": "grid_3",
+                  "id": "grid_8",
                   "kind": "grid",
                   "cols": 2
                 },
@@ -4276,7 +4364,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "剥",
+                        "pinyin": "bō",
+                        "summary": "剥皮 / 剥削",
+                        "strokes": "10",
+                        "reading_note": "多音字 · bō / bāo",
+                        "sense": "去掉物体外层的皮或壳",
+                        "examples": "剥削、剥落、生吞活剥",
+                        "idiom": "生吞活剥",
+                        "idiom_tip": "比喻生硬地搬用别人的经验或方法，不加消化。"
+                      }
                     }
                   ]
                 }
@@ -4287,7 +4386,7 @@
                 "type": "item",
                 "label": "波 · bō 二上",
                 "group": {
-                  "id": "grid_3",
+                  "id": "grid_8",
                   "kind": "grid",
                   "cols": 2
                 },
@@ -4295,7 +4394,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "波",
+                        "pinyin": "bō",
+                        "summary": "波浪 / 水波",
+                        "strokes": "8",
+                        "reading_note": "单音字 · bō",
+                        "sense": "水面起伏荡漾形成的纹路或浪头",
+                        "examples": "波浪、水波、随波逐流",
+                        "idiom": "随波逐流",
+                        "idiom_tip": "随着波浪起伏，跟着流水漂荡，比喻没有主见。"
+                      }
                     }
                   ]
                 }
@@ -4306,7 +4416,7 @@
                 "type": "item",
                 "label": "最近：道 · dào",
                 "group": {
-                  "id": "grid_3",
+                  "id": "grid_8",
                   "kind": "grid",
                   "cols": 2
                 },
@@ -4314,7 +4424,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "道",
+                        "pinyin": "dào",
+                        "summary": "道路 / 道理",
+                        "strokes": "12",
+                        "reading_note": "单音字 · dào",
+                        "sense": "供人行走的路；事物的规律与方法",
+                        "examples": "道路、道理、微不足道",
+                        "idiom": "微不足道",
+                        "idiom_tip": "非常渺小，不值得一提。"
+                      }
                     }
                   ]
                 }
@@ -4325,7 +4446,7 @@
                 "type": "item",
                 "label": "最近：行 · xíng",
                 "group": {
-                  "id": "grid_3",
+                  "id": "grid_8",
                   "kind": "grid",
                   "cols": 2
                 },
@@ -4333,7 +4454,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "行",
+                        "pinyin": "háng",
+                        "summary": "行列 / 银行",
+                        "strokes": "6",
+                        "reading_note": "多音字 · xíng / háng",
+                        "sense": "排成的横排 / 竖排",
+                        "examples": "一行树、两行字、一目十行",
+                        "idiom": "一目十行",
+                        "idiom_tip": "一眼就能看十行，形容读书非常快。"
+                      }
                     }
                   ]
                 }
@@ -4392,7 +4524,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "剥",
+                      "pinyin": "bō",
+                      "summary": "剥皮 / 剥削",
+                      "strokes": "10",
+                      "reading_note": "多音字 · bō / bāo",
+                      "sense": "去掉物体外层的皮或壳",
+                      "examples": "剥削、剥落、生吞活剥",
+                      "idiom": "生吞活剥",
+                      "idiom_tip": "比喻生硬地搬用别人的经验或方法，不加消化。"
+                    }
                   }
                 ]
               },
@@ -4403,7 +4546,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "波",
+                      "pinyin": "bō",
+                      "summary": "波浪 / 水波",
+                      "strokes": "8",
+                      "reading_note": "单音字 · bō",
+                      "sense": "水面起伏荡漾形成的纹路或浪头",
+                      "examples": "波浪、水波、随波逐流",
+                      "idiom": "随波逐流",
+                      "idiom_tip": "随着波浪起伏，跟着流水漂荡，比喻没有主见。"
+                    }
                   }
                 ]
               },
@@ -4414,7 +4568,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "道",
+                      "pinyin": "dào",
+                      "summary": "道路 / 道理",
+                      "strokes": "12",
+                      "reading_note": "单音字 · dào",
+                      "sense": "供人行走的路；事物的规律与方法",
+                      "examples": "道路、道理、微不足道",
+                      "idiom": "微不足道",
+                      "idiom_tip": "非常渺小，不值得一提。"
+                    }
                   }
                 ]
               },
@@ -4425,7 +4590,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "行",
+                      "pinyin": "háng",
+                      "summary": "行列 / 银行",
+                      "strokes": "6",
+                      "reading_note": "多音字 · xíng / háng",
+                      "sense": "排成的横排 / 竖排",
+                      "examples": "一行树、两行字、一目十行",
+                      "idiom": "一目十行",
+                      "idiom_tip": "一眼就能看十行，形容读书非常快。"
+                    }
                   }
                 ]
               },
@@ -4439,8 +4615,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -5324,8 +5499,7 @@
             "hide": [
               "res_bo1",
               "res_bo2"
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -6113,7 +6287,7 @@
       "x": 3960,
       "y": 160,
       "width": 320,
-      "height": 610,
+      "height": 574,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -6134,7 +6308,7 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "name": "单字开花 · 伴读与看词义 · #detail",
+      "name": "单字开花 · 行 · #detail",
       "customData": {
         "tapux": {
           "version": 1,
@@ -6147,30 +6321,25 @@
             "id": "detail",
             "baseScreenId": "detail",
             "stateName": "default",
-            "title": "单字开花 · 伴读与看词义",
+            "title": "单字开花 · {{char | 行}}",
             "controls": [
               {
                 "id": "heading_1",
                 "type": "heading",
-                "label": "行 · háng（行列 / 银行）"
+                "label": "{{char | 行}} · {{pinyin | háng}}（{{summary | 行列 / 银行}}）"
               },
               {
                 "id": "tianzige",
                 "explicitId": true,
                 "type": "image",
-                "label": "朱砂田字格字头：行（6 画）",
+                "label": "朱砂田字格字头：{{char | 行}}（{{strokes | 6}} 画）",
                 "height": 104
               },
               {
                 "id": "reading",
                 "explicitId": true,
-                "type": "tabs",
-                "label": "多音字读音",
-                "options": [
-                  "xíng",
-                  "háng"
-                ],
-                "defaultValue": "háng"
+                "type": "badge",
+                "label": "读音：{{reading_note | 多音字 · xíng / háng}}"
               },
               {
                 "id": "star",
@@ -6179,7 +6348,7 @@
                 "label": "加入收藏",
                 "defaultValue": true,
                 "group": {
-                  "id": "row_4",
+                  "id": "row_9",
                   "kind": "row"
                 }
               },
@@ -6190,7 +6359,7 @@
                 "label": "标记已学",
                 "defaultValue": false,
                 "group": {
-                  "id": "row_4",
+                  "id": "row_9",
                   "kind": "row"
                 }
               },
@@ -6201,7 +6370,7 @@
                 "label": "朗读本字",
                 "variant": "primary",
                 "group": {
-                  "id": "row_5",
+                  "id": "row_10",
                   "kind": "row"
                 },
                 "action": {
@@ -6220,7 +6389,7 @@
                 "label": "连播本课",
                 "variant": "secondary",
                 "group": {
-                  "id": "row_5",
+                  "id": "row_10",
                   "kind": "row"
                 },
                 "action": {
@@ -6241,8 +6410,8 @@
                 "id": "sense1",
                 "explicitId": true,
                 "type": "card",
-                "label": "义项 1：排成的横排 / 竖排",
-                "subtitle": "例词：一行树、两行字、一目十行"
+                "label": "义项 1：{{sense | 排成的横排 / 竖排}}",
+                "subtitle": "例词：{{examples | 一行树、两行字、一目十行}}"
               },
               {
                 "id": "play_sense1",
@@ -6251,7 +6420,7 @@
                 "label": "朗读义项 1",
                 "variant": "secondary",
                 "group": {
-                  "id": "row_6",
+                  "id": "row_11",
                   "kind": "row"
                 },
                 "action": {
@@ -6267,10 +6436,10 @@
                 "id": "tip_ymsh",
                 "explicitId": true,
                 "type": "button",
-                "label": "一目十行 · 释义",
+                "label": "{{idiom | 一目十行}} · 释义",
                 "variant": "secondary",
                 "group": {
-                  "id": "row_6",
+                  "id": "row_11",
                   "kind": "row"
                 },
                 "action": {
@@ -6337,8 +6506,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -6349,7 +6517,7 @@
       "x": 3960,
       "y": 160,
       "width": 320,
-      "height": 610,
+      "height": 574,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -6436,8 +6604,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "单字开花 · 伴读与看词义",
-      "originalText": "单字开花 · 伴读与看词义",
+      "text": "单字开花 · 行",
+      "originalText": "单字开花 · 行",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "left",
@@ -6572,51 +6740,14 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-detail-reading-lbl",
-      "type": "text",
-      "x": 3980,
-      "y": 385,
-      "width": 280,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#475569",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail",
-      "index": null,
-      "roundness": null,
-      "seed": 1767193198,
-      "version": 1,
-      "versionNonce": 774759273,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "多音字读音",
-      "originalText": "多音字读音",
-      "fontSize": 12,
-      "fontFamily": 2,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-detail-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 405,
-      "width": 280,
-      "height": 40,
+      "y": 385,
+      "width": 183,
+      "height": 26,
       "angle": 0,
-      "strokeColor": "#cbd5e1",
+      "strokeColor": "#94a3b8",
       "backgroundColor": "#f1f5f9",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -6628,7 +6759,7 @@
       "index": null,
       "roundness": {
         "type": 3,
-        "value": 8
+        "value": 12
       },
       "seed": 279280095,
       "version": 1,
@@ -6644,20 +6775,20 @@
           "role": "control",
           "screenId": "detail",
           "controlId": "reading",
-          "controlType": "tabs",
-          "label": "多音字读音"
+          "controlType": "badge",
+          "label": "读音：多音字 · xíng / háng"
         }
       }
     },
     {
-      "id": "tapux-ctrl-detail-reading-tab-0-t",
+      "id": "tapux-ctrl-detail-reading-t",
       "type": "text",
-      "x": 3987,
-      "y": 415,
-      "width": 130,
+      "x": 3988,
+      "y": 390,
+      "width": 167,
       "height": 16,
       "angle": 0,
-      "strokeColor": "#64748b",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1.5,
@@ -6668,85 +6799,17 @@
       "frameId": "tapux-frame-detail",
       "index": null,
       "roundness": null,
-      "seed": 866842785,
+      "seed": 501048886,
       "version": 1,
-      "versionNonce": 626096060,
+      "versionNonce": 1198810471,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "xíng",
-      "originalText": "xíng",
-      "fontSize": 11.5,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
-      "id": "tapux-ctrl-detail-reading-tab-1",
-      "type": "rectangle",
-      "x": 4120,
-      "y": 409,
-      "width": 136,
-      "height": 32,
-      "angle": 0,
-      "strokeColor": "#cbd5e1",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 6
-      },
-      "seed": 919080543,
-      "version": 1,
-      "versionNonce": 658975220,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false
-    },
-    {
-      "id": "tapux-ctrl-detail-reading-tab-1-t",
-      "type": "text",
-      "x": 4123,
-      "y": 415,
-      "width": 130,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail",
-      "index": null,
-      "roundness": null,
-      "seed": 1909944776,
-      "version": 1,
-      "versionNonce": 1491709015,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "háng",
-      "originalText": "háng",
-      "fontSize": 11.5,
+      "text": "读音：多音字 · xíng / háng",
+      "originalText": "读音：多音字 · xíng / háng",
+      "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -6758,7 +6821,7 @@
       "id": "tapux-ctrl-detail-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 457,
+      "y": 421,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -6799,7 +6862,7 @@
       "id": "tapux-ctrl-detail-star-t",
       "type": "text",
       "x": 3992,
-      "y": 467,
+      "y": 431,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -6836,7 +6899,7 @@
       "id": "tapux-ctrl-detail-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 457,
+      "y": 421,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -6877,7 +6940,7 @@
       "id": "tapux-ctrl-detail-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 467,
+      "y": 431,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -6914,7 +6977,7 @@
       "id": "tapux-ctrl-detail-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 507,
+      "y": 471,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -6955,7 +7018,7 @@
       "id": "tapux-ctrl-detail-play_char-t",
       "type": "text",
       "x": 3987,
-      "y": 517,
+      "y": 481,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -6992,7 +7055,7 @@
       "id": "tapux-ctrl-detail-play_lesson",
       "type": "rectangle",
       "x": 4124,
-      "y": 507,
+      "y": 471,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -7033,7 +7096,7 @@
       "id": "tapux-ctrl-detail-play_lesson-t",
       "type": "text",
       "x": 4131,
-      "y": 517,
+      "y": 481,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -7070,7 +7133,7 @@
       "id": "tapux-ctrl-detail-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 565,
+      "y": 529,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -7118,7 +7181,7 @@
       "id": "tapux-ctrl-detail-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 583,
+      "y": 547,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -7159,7 +7222,7 @@
       "id": "tapux-ctrl-detail-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 593,
+      "y": 557,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -7196,7 +7259,7 @@
       "id": "tapux-ctrl-detail-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 615,
+      "y": 579,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -7233,7 +7296,7 @@
       "id": "tapux-ctrl-detail-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 660,
+      "y": 624,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -7274,7 +7337,7 @@
       "id": "tapux-ctrl-detail-play_sense1-t",
       "type": "text",
       "x": 3987,
-      "y": 670,
+      "y": 634,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -7311,7 +7374,7 @@
       "id": "tapux-ctrl-detail-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 660,
+      "y": 624,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -7352,7 +7415,7 @@
       "id": "tapux-ctrl-detail-tip_ymsh-t",
       "type": "text",
       "x": 4131,
-      "y": 670,
+      "y": 634,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -7389,7 +7452,7 @@
       "id": "tapux-frame-detail-footer",
       "type": "text",
       "x": 3976,
-      "y": 742,
+      "y": 706,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -7426,9 +7489,9 @@
       "id": "tapux-frame-detail:playing",
       "type": "frame",
       "x": 3960,
-      "y": 858,
+      "y": 822,
       "width": 320,
-      "height": 710,
+      "height": 674,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -7506,7 +7569,7 @@
                 "id": "tip_ymsh",
                 "explicitId": true,
                 "type": "button",
-                "label": "一目十行（自动暂停）",
+                "label": "{{idiom | 一目十行}}（自动暂停）",
                 "variant": "secondary",
                 "action": {
                   "steps": [
@@ -7582,8 +7645,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -7592,9 +7654,9 @@
       "id": "tapux-frame-detail:playing-bg",
       "type": "rectangle",
       "x": 3960,
-      "y": 858,
+      "y": 822,
       "width": 320,
-      "height": 710,
+      "height": 674,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -7630,7 +7692,7 @@
       "id": "tapux-frame-detail:playing-hdr",
       "type": "rectangle",
       "x": 3960,
-      "y": 858,
+      "y": 822,
       "width": 320,
       "height": 54,
       "angle": 0,
@@ -7658,7 +7720,7 @@
       "id": "tapux-frame-detail:playing-title",
       "type": "text",
       "x": 3976,
-      "y": 874,
+      "y": 838,
       "width": 224,
       "height": 22,
       "angle": 0,
@@ -7681,8 +7743,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "单字开花 · 伴读与看词义",
-      "originalText": "单字开花 · 伴读与看词义",
+      "text": "单字开花 · 行",
+      "originalText": "单字开花 · 行",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "left",
@@ -7695,7 +7757,7 @@
       "id": "tapux-frame-detail:playing-badge-bg",
       "type": "rectangle",
       "x": 4206,
-      "y": 872,
+      "y": 836,
       "width": 62,
       "height": 22,
       "angle": 0,
@@ -7726,7 +7788,7 @@
       "id": "tapux-frame-detail:playing-badge-txt",
       "type": "text",
       "x": 4210,
-      "y": 876,
+      "y": 840,
       "width": 54,
       "height": 15,
       "angle": 0,
@@ -7763,7 +7825,7 @@
       "id": "tapux-ctrl-detail:playing-heading_1",
       "type": "text",
       "x": 3980,
-      "y": 928,
+      "y": 892,
       "width": 280,
       "height": 25,
       "angle": 0,
@@ -7810,7 +7872,7 @@
       "id": "tapux-ctrl-detail:playing-tianzige",
       "type": "rectangle",
       "x": 3980,
-      "y": 967,
+      "y": 931,
       "width": 280,
       "height": 104,
       "angle": 0,
@@ -7851,7 +7913,7 @@
       "id": "tapux-ctrl-detail:playing-tianzige-t",
       "type": "text",
       "x": 3992,
-      "y": 1010,
+      "y": 974,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -7885,51 +7947,14 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-detail:playing-reading-lbl",
-      "type": "text",
-      "x": 3980,
-      "y": 1083,
-      "width": 280,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#475569",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:playing",
-      "index": null,
-      "roundness": null,
-      "seed": 1617617618,
-      "version": 1,
-      "versionNonce": 924214877,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "多音字读音",
-      "originalText": "多音字读音",
-      "fontSize": 12,
-      "fontFamily": 2,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-detail:playing-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 1103,
-      "width": 280,
-      "height": 40,
+      "y": 1047,
+      "width": 183,
+      "height": 26,
       "angle": 0,
-      "strokeColor": "#cbd5e1",
+      "strokeColor": "#94a3b8",
       "backgroundColor": "#f1f5f9",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -7941,7 +7966,7 @@
       "index": null,
       "roundness": {
         "type": 3,
-        "value": 8
+        "value": 12
       },
       "seed": 469805471,
       "version": 1,
@@ -7957,20 +7982,20 @@
           "role": "control",
           "screenId": "detail:playing",
           "controlId": "reading",
-          "controlType": "tabs",
-          "label": "多音字读音"
+          "controlType": "badge",
+          "label": "读音：多音字 · xíng / háng"
         }
       }
     },
     {
-      "id": "tapux-ctrl-detail:playing-reading-tab-0-t",
+      "id": "tapux-ctrl-detail:playing-reading-t",
       "type": "text",
-      "x": 3987,
-      "y": 1113,
-      "width": 130,
+      "x": 3988,
+      "y": 1052,
+      "width": 167,
       "height": 16,
       "angle": 0,
-      "strokeColor": "#64748b",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1.5,
@@ -7981,85 +8006,17 @@
       "frameId": "tapux-frame-detail:playing",
       "index": null,
       "roundness": null,
-      "seed": 429148437,
+      "seed": 1500850810,
       "version": 1,
-      "versionNonce": 1926272706,
+      "versionNonce": 1475631639,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "xíng",
-      "originalText": "xíng",
-      "fontSize": 11.5,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
-      "id": "tapux-ctrl-detail:playing-reading-tab-1",
-      "type": "rectangle",
-      "x": 4120,
-      "y": 1107,
-      "width": 136,
-      "height": 32,
-      "angle": 0,
-      "strokeColor": "#cbd5e1",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:playing",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 6
-      },
-      "seed": 745967039,
-      "version": 1,
-      "versionNonce": 798571312,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false
-    },
-    {
-      "id": "tapux-ctrl-detail:playing-reading-tab-1-t",
-      "type": "text",
-      "x": 4123,
-      "y": 1113,
-      "width": 130,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:playing",
-      "index": null,
-      "roundness": null,
-      "seed": 1362696086,
-      "version": 1,
-      "versionNonce": 2073500347,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "háng",
-      "originalText": "háng",
-      "fontSize": 11.5,
+      "text": "读音：多音字 · xíng / háng",
+      "originalText": "读音：多音字 · xíng / háng",
+      "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -8071,7 +8028,7 @@
       "id": "tapux-ctrl-detail:playing-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 1155,
+      "y": 1083,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -8112,7 +8069,7 @@
       "id": "tapux-ctrl-detail:playing-star-t",
       "type": "text",
       "x": 3992,
-      "y": 1165,
+      "y": 1093,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -8149,7 +8106,7 @@
       "id": "tapux-ctrl-detail:playing-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 1155,
+      "y": 1083,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -8190,7 +8147,7 @@
       "id": "tapux-ctrl-detail:playing-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 1165,
+      "y": 1093,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -8227,7 +8184,7 @@
       "id": "tapux-ctrl-detail:playing-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 1205,
+      "y": 1133,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -8268,7 +8225,7 @@
       "id": "tapux-ctrl-detail:playing-play_char-t",
       "type": "text",
       "x": 3987,
-      "y": 1215,
+      "y": 1143,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -8305,7 +8262,7 @@
       "id": "tapux-ctrl-detail:playing-play_lesson",
       "type": "rectangle",
       "x": 4124,
-      "y": 1205,
+      "y": 1133,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -8346,7 +8303,7 @@
       "id": "tapux-ctrl-detail:playing-play_lesson-t",
       "type": "text",
       "x": 4131,
-      "y": 1215,
+      "y": 1143,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -8383,7 +8340,7 @@
       "id": "tapux-ctrl-detail:playing-badge_1",
       "type": "rectangle",
       "x": 3980,
-      "y": 1257,
+      "y": 1185,
       "width": 152,
       "height": 26,
       "angle": 0,
@@ -8424,7 +8381,7 @@
       "id": "tapux-ctrl-detail:playing-badge_1-t",
       "type": "text",
       "x": 3988,
-      "y": 1262,
+      "y": 1190,
       "width": 136,
       "height": 16,
       "angle": 0,
@@ -8461,7 +8418,7 @@
       "id": "tapux-ctrl-detail:playing-audio_prog-lbl",
       "type": "text",
       "x": 3980,
-      "y": 1293,
+      "y": 1221,
       "width": 236,
       "height": 16,
       "angle": 0,
@@ -8498,7 +8455,7 @@
       "id": "tapux-ctrl-detail:playing-audio_prog-pct",
       "type": "text",
       "x": 4220,
-      "y": 1293,
+      "y": 1221,
       "width": 40,
       "height": 16,
       "angle": 0,
@@ -8535,7 +8492,7 @@
       "id": "tapux-ctrl-detail:playing-audio_prog",
       "type": "rectangle",
       "x": 3980,
-      "y": 1315,
+      "y": 1243,
       "width": 280,
       "height": 10,
       "angle": 0,
@@ -8576,7 +8533,7 @@
       "id": "tapux-ctrl-detail:playing-audio_prog-fill",
       "type": "rectangle",
       "x": 3980,
-      "y": 1315,
+      "y": 1243,
       "width": 190,
       "height": 10,
       "angle": 0,
@@ -8607,7 +8564,7 @@
       "id": "tapux-ctrl-detail:playing-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 1345,
+      "y": 1273,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -8655,7 +8612,7 @@
       "id": "tapux-ctrl-detail:playing-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 1363,
+      "y": 1291,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -8696,7 +8653,7 @@
       "id": "tapux-ctrl-detail:playing-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 1373,
+      "y": 1301,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -8733,7 +8690,7 @@
       "id": "tapux-ctrl-detail:playing-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 1395,
+      "y": 1323,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -8770,7 +8727,7 @@
       "id": "tapux-ctrl-detail:playing-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 1440,
+      "y": 1368,
       "width": 136,
       "height": 58,
       "angle": 0,
@@ -8811,7 +8768,7 @@
       "id": "tapux-ctrl-detail:playing-play_sense1-t",
       "type": "text",
       "x": 3987,
-      "y": 1459,
+      "y": 1387,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -8848,7 +8805,7 @@
       "id": "tapux-ctrl-detail:playing-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 1440,
+      "y": 1368,
       "width": 136,
       "height": 58,
       "angle": 0,
@@ -8889,7 +8846,7 @@
       "id": "tapux-ctrl-detail:playing-tip_ymsh-t",
       "type": "text",
       "x": 4131,
-      "y": 1449,
+      "y": 1377,
       "width": 122,
       "height": 40,
       "angle": 0,
@@ -8926,7 +8883,7 @@
       "id": "tapux-frame-detail:playing-footer",
       "type": "text",
       "x": 3976,
-      "y": 1540,
+      "y": 1468,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -8963,9 +8920,9 @@
       "id": "tapux-frame-detail:paused",
       "type": "frame",
       "x": 3960,
-      "y": 1656,
+      "y": 1584,
       "width": 320,
-      "height": 698,
+      "height": 662,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -9089,8 +9046,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -9099,9 +9055,9 @@
       "id": "tapux-frame-detail:paused-bg",
       "type": "rectangle",
       "x": 3960,
-      "y": 1656,
+      "y": 1584,
       "width": 320,
-      "height": 698,
+      "height": 662,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -9137,7 +9093,7 @@
       "id": "tapux-frame-detail:paused-hdr",
       "type": "rectangle",
       "x": 3960,
-      "y": 1656,
+      "y": 1584,
       "width": 320,
       "height": 54,
       "angle": 0,
@@ -9165,7 +9121,7 @@
       "id": "tapux-frame-detail:paused-title",
       "type": "text",
       "x": 3976,
-      "y": 1672,
+      "y": 1600,
       "width": 224,
       "height": 22,
       "angle": 0,
@@ -9188,8 +9144,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "单字开花 · 伴读与看词义",
-      "originalText": "单字开花 · 伴读与看词义",
+      "text": "单字开花 · 行",
+      "originalText": "单字开花 · 行",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "left",
@@ -9202,7 +9158,7 @@
       "id": "tapux-frame-detail:paused-badge-bg",
       "type": "rectangle",
       "x": 4206,
-      "y": 1670,
+      "y": 1598,
       "width": 62,
       "height": 22,
       "angle": 0,
@@ -9233,7 +9189,7 @@
       "id": "tapux-frame-detail:paused-badge-txt",
       "type": "text",
       "x": 4210,
-      "y": 1674,
+      "y": 1602,
       "width": 54,
       "height": 15,
       "angle": 0,
@@ -9270,7 +9226,7 @@
       "id": "tapux-ctrl-detail:paused-heading_1",
       "type": "text",
       "x": 3980,
-      "y": 1726,
+      "y": 1654,
       "width": 280,
       "height": 25,
       "angle": 0,
@@ -9317,7 +9273,7 @@
       "id": "tapux-ctrl-detail:paused-tianzige",
       "type": "rectangle",
       "x": 3980,
-      "y": 1765,
+      "y": 1693,
       "width": 280,
       "height": 104,
       "angle": 0,
@@ -9358,7 +9314,7 @@
       "id": "tapux-ctrl-detail:paused-tianzige-t",
       "type": "text",
       "x": 3992,
-      "y": 1808,
+      "y": 1736,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -9392,51 +9348,14 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-detail:paused-reading-lbl",
-      "type": "text",
-      "x": 3980,
-      "y": 1881,
-      "width": 280,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#475569",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:paused",
-      "index": null,
-      "roundness": null,
-      "seed": 434575714,
-      "version": 1,
-      "versionNonce": 1810341551,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "多音字读音",
-      "originalText": "多音字读音",
-      "fontSize": 12,
-      "fontFamily": 2,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-detail:paused-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 1901,
-      "width": 280,
-      "height": 40,
+      "y": 1809,
+      "width": 183,
+      "height": 26,
       "angle": 0,
-      "strokeColor": "#cbd5e1",
+      "strokeColor": "#94a3b8",
       "backgroundColor": "#f1f5f9",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -9448,7 +9367,7 @@
       "index": null,
       "roundness": {
         "type": 3,
-        "value": 8
+        "value": 12
       },
       "seed": 1761889841,
       "version": 1,
@@ -9464,20 +9383,20 @@
           "role": "control",
           "screenId": "detail:paused",
           "controlId": "reading",
-          "controlType": "tabs",
-          "label": "多音字读音"
+          "controlType": "badge",
+          "label": "读音：多音字 · xíng / háng"
         }
       }
     },
     {
-      "id": "tapux-ctrl-detail:paused-reading-tab-0-t",
+      "id": "tapux-ctrl-detail:paused-reading-t",
       "type": "text",
-      "x": 3987,
-      "y": 1911,
-      "width": 130,
+      "x": 3988,
+      "y": 1814,
+      "width": 167,
       "height": 16,
       "angle": 0,
-      "strokeColor": "#64748b",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1.5,
@@ -9488,85 +9407,17 @@
       "frameId": "tapux-frame-detail:paused",
       "index": null,
       "roundness": null,
-      "seed": 81561423,
+      "seed": 1106742456,
       "version": 1,
-      "versionNonce": 1353740162,
+      "versionNonce": 1666609837,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "xíng",
-      "originalText": "xíng",
-      "fontSize": 11.5,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
-      "id": "tapux-ctrl-detail:paused-reading-tab-1",
-      "type": "rectangle",
-      "x": 4120,
-      "y": 1905,
-      "width": 136,
-      "height": 32,
-      "angle": 0,
-      "strokeColor": "#cbd5e1",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:paused",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 6
-      },
-      "seed": 1369819993,
-      "version": 1,
-      "versionNonce": 463319412,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false
-    },
-    {
-      "id": "tapux-ctrl-detail:paused-reading-tab-1-t",
-      "type": "text",
-      "x": 4123,
-      "y": 1911,
-      "width": 130,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:paused",
-      "index": null,
-      "roundness": null,
-      "seed": 1595901376,
-      "version": 1,
-      "versionNonce": 1083217909,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "háng",
-      "originalText": "háng",
-      "fontSize": 11.5,
+      "text": "读音：多音字 · xíng / háng",
+      "originalText": "读音：多音字 · xíng / háng",
+      "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -9578,7 +9429,7 @@
       "id": "tapux-ctrl-detail:paused-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 1953,
+      "y": 1845,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -9619,7 +9470,7 @@
       "id": "tapux-ctrl-detail:paused-star-t",
       "type": "text",
       "x": 3992,
-      "y": 1963,
+      "y": 1855,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -9656,7 +9507,7 @@
       "id": "tapux-ctrl-detail:paused-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 1953,
+      "y": 1845,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -9697,7 +9548,7 @@
       "id": "tapux-ctrl-detail:paused-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 1963,
+      "y": 1855,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -9734,7 +9585,7 @@
       "id": "tapux-ctrl-detail:paused-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2003,
+      "y": 1895,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -9775,7 +9626,7 @@
       "id": "tapux-ctrl-detail:paused-play_char-t",
       "type": "text",
       "x": 3987,
-      "y": 2013,
+      "y": 1905,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -9812,7 +9663,7 @@
       "id": "tapux-ctrl-detail:paused-play_lesson",
       "type": "rectangle",
       "x": 4124,
-      "y": 2003,
+      "y": 1895,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -9853,7 +9704,7 @@
       "id": "tapux-ctrl-detail:paused-play_lesson-t",
       "type": "text",
       "x": 4131,
-      "y": 2013,
+      "y": 1905,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -9890,7 +9741,7 @@
       "id": "tapux-ctrl-detail:paused-badge_1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2055,
+      "y": 1947,
       "width": 72,
       "height": 26,
       "angle": 0,
@@ -9931,7 +9782,7 @@
       "id": "tapux-ctrl-detail:paused-badge_1-t",
       "type": "text",
       "x": 3988,
-      "y": 2060,
+      "y": 1952,
       "width": 56,
       "height": 16,
       "angle": 0,
@@ -9968,7 +9819,7 @@
       "id": "tapux-ctrl-detail:paused-restart_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2091,
+      "y": 1983,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -10009,7 +9860,7 @@
       "id": "tapux-ctrl-detail:paused-restart_char-t",
       "type": "text",
       "x": 3987,
-      "y": 2101,
+      "y": 1993,
       "width": 266,
       "height": 20,
       "angle": 0,
@@ -10046,7 +9897,7 @@
       "id": "tapux-ctrl-detail:paused-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 2149,
+      "y": 2041,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -10094,7 +9945,7 @@
       "id": "tapux-ctrl-detail:paused-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2167,
+      "y": 2059,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -10135,7 +9986,7 @@
       "id": "tapux-ctrl-detail:paused-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 2177,
+      "y": 2069,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -10172,7 +10023,7 @@
       "id": "tapux-ctrl-detail:paused-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 2199,
+      "y": 2091,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -10209,7 +10060,7 @@
       "id": "tapux-ctrl-detail:paused-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2244,
+      "y": 2136,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -10250,7 +10101,7 @@
       "id": "tapux-ctrl-detail:paused-play_sense1-t",
       "type": "text",
       "x": 3987,
-      "y": 2254,
+      "y": 2146,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -10287,7 +10138,7 @@
       "id": "tapux-ctrl-detail:paused-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 2244,
+      "y": 2136,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -10328,7 +10179,7 @@
       "id": "tapux-ctrl-detail:paused-tip_ymsh-t",
       "type": "text",
       "x": 4131,
-      "y": 2254,
+      "y": 2146,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -10365,7 +10216,7 @@
       "id": "tapux-frame-detail:paused-footer",
       "type": "text",
       "x": 3976,
-      "y": 2326,
+      "y": 2218,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -10402,9 +10253,9 @@
       "id": "tapux-frame-detail:paused_tip",
       "type": "frame",
       "x": 3960,
-      "y": 2442,
+      "y": 2334,
       "width": 320,
-      "height": 827,
+      "height": 791,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -10482,8 +10333,8 @@
                 "id": "tip_card",
                 "explicitId": true,
                 "type": "card",
-                "label": "一目十行 · 白话释义",
-                "subtitle": "一眼就能看十行，形容读书非常快。",
+                "label": "{{idiom | 一目十行}} · 白话释义",
+                "subtitle": "{{idiom_tip | 一眼就能看十行，形容读书非常快。}}",
                 "after": "tip_ymsh"
               },
               {
@@ -10537,8 +10388,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -10547,9 +10397,9 @@
       "id": "tapux-frame-detail:paused_tip-bg",
       "type": "rectangle",
       "x": 3960,
-      "y": 2442,
+      "y": 2334,
       "width": 320,
-      "height": 827,
+      "height": 791,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -10585,7 +10435,7 @@
       "id": "tapux-frame-detail:paused_tip-hdr",
       "type": "rectangle",
       "x": 3960,
-      "y": 2442,
+      "y": 2334,
       "width": 320,
       "height": 54,
       "angle": 0,
@@ -10613,7 +10463,7 @@
       "id": "tapux-frame-detail:paused_tip-title",
       "type": "text",
       "x": 3976,
-      "y": 2458,
+      "y": 2350,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -10636,8 +10486,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "单字开花 · 伴读与看词义",
-      "originalText": "单字开花 · 伴读与看词义",
+      "text": "单字开花 · 行",
+      "originalText": "单字开花 · 行",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "left",
@@ -10650,7 +10500,7 @@
       "id": "tapux-frame-detail:paused_tip-badge-bg",
       "type": "rectangle",
       "x": 4196,
-      "y": 2456,
+      "y": 2348,
       "width": 72,
       "height": 22,
       "angle": 0,
@@ -10681,7 +10531,7 @@
       "id": "tapux-frame-detail:paused_tip-badge-txt",
       "type": "text",
       "x": 4200,
-      "y": 2460,
+      "y": 2352,
       "width": 64,
       "height": 15,
       "angle": 0,
@@ -10718,7 +10568,7 @@
       "id": "tapux-ctrl-detail:paused_tip-heading_1",
       "type": "text",
       "x": 3980,
-      "y": 2512,
+      "y": 2404,
       "width": 280,
       "height": 25,
       "angle": 0,
@@ -10765,7 +10615,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tianzige",
       "type": "rectangle",
       "x": 3980,
-      "y": 2551,
+      "y": 2443,
       "width": 280,
       "height": 104,
       "angle": 0,
@@ -10806,7 +10656,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tianzige-t",
       "type": "text",
       "x": 3992,
-      "y": 2594,
+      "y": 2486,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -10840,51 +10690,14 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-detail:paused_tip-reading-lbl",
-      "type": "text",
-      "x": 3980,
-      "y": 2667,
-      "width": 280,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#475569",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:paused_tip",
-      "index": null,
-      "roundness": null,
-      "seed": 1607894936,
-      "version": 1,
-      "versionNonce": 1398826357,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "多音字读音",
-      "originalText": "多音字读音",
-      "fontSize": 12,
-      "fontFamily": 2,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-detail:paused_tip-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 2687,
-      "width": 280,
-      "height": 40,
+      "y": 2559,
+      "width": 183,
+      "height": 26,
       "angle": 0,
-      "strokeColor": "#cbd5e1",
+      "strokeColor": "#94a3b8",
       "backgroundColor": "#f1f5f9",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -10896,7 +10709,7 @@
       "index": null,
       "roundness": {
         "type": 3,
-        "value": 8
+        "value": 12
       },
       "seed": 537967655,
       "version": 1,
@@ -10912,20 +10725,20 @@
           "role": "control",
           "screenId": "detail:paused_tip",
           "controlId": "reading",
-          "controlType": "tabs",
-          "label": "多音字读音"
+          "controlType": "badge",
+          "label": "读音：多音字 · xíng / háng"
         }
       }
     },
     {
-      "id": "tapux-ctrl-detail:paused_tip-reading-tab-0-t",
+      "id": "tapux-ctrl-detail:paused_tip-reading-t",
       "type": "text",
-      "x": 3987,
-      "y": 2697,
-      "width": 130,
+      "x": 3988,
+      "y": 2564,
+      "width": 167,
       "height": 16,
       "angle": 0,
-      "strokeColor": "#64748b",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1.5,
@@ -10936,85 +10749,17 @@
       "frameId": "tapux-frame-detail:paused_tip",
       "index": null,
       "roundness": null,
-      "seed": 180305197,
+      "seed": 244324672,
       "version": 1,
-      "versionNonce": 1358751224,
+      "versionNonce": 525448371,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "xíng",
-      "originalText": "xíng",
-      "fontSize": 11.5,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
-      "id": "tapux-ctrl-detail:paused_tip-reading-tab-1",
-      "type": "rectangle",
-      "x": 4120,
-      "y": 2691,
-      "width": 136,
-      "height": 32,
-      "angle": 0,
-      "strokeColor": "#cbd5e1",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:paused_tip",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 6
-      },
-      "seed": 854507339,
-      "version": 1,
-      "versionNonce": 821728424,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false
-    },
-    {
-      "id": "tapux-ctrl-detail:paused_tip-reading-tab-1-t",
-      "type": "text",
-      "x": 4123,
-      "y": 2697,
-      "width": 130,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:paused_tip",
-      "index": null,
-      "roundness": null,
-      "seed": 1611539326,
-      "version": 1,
-      "versionNonce": 1869393039,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "háng",
-      "originalText": "háng",
-      "fontSize": 11.5,
+      "text": "读音：多音字 · xíng / háng",
+      "originalText": "读音：多音字 · xíng / háng",
+      "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -11026,7 +10771,7 @@
       "id": "tapux-ctrl-detail:paused_tip-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 2739,
+      "y": 2595,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -11067,7 +10812,7 @@
       "id": "tapux-ctrl-detail:paused_tip-star-t",
       "type": "text",
       "x": 3992,
-      "y": 2749,
+      "y": 2605,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -11104,7 +10849,7 @@
       "id": "tapux-ctrl-detail:paused_tip-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 2739,
+      "y": 2595,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -11145,7 +10890,7 @@
       "id": "tapux-ctrl-detail:paused_tip-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 2749,
+      "y": 2605,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -11182,7 +10927,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2789,
+      "y": 2645,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11223,7 +10968,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_char-t",
       "type": "text",
       "x": 3987,
-      "y": 2799,
+      "y": 2655,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -11260,7 +11005,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_lesson",
       "type": "rectangle",
       "x": 4124,
-      "y": 2789,
+      "y": 2645,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11301,7 +11046,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_lesson-t",
       "type": "text",
       "x": 4131,
-      "y": 2799,
+      "y": 2655,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -11338,7 +11083,7 @@
       "id": "tapux-ctrl-detail:paused_tip-badge_1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2841,
+      "y": 2697,
       "width": 150,
       "height": 26,
       "angle": 0,
@@ -11379,7 +11124,7 @@
       "id": "tapux-ctrl-detail:paused_tip-badge_1-t",
       "type": "text",
       "x": 3988,
-      "y": 2846,
+      "y": 2702,
       "width": 134,
       "height": 16,
       "angle": 0,
@@ -11416,7 +11161,7 @@
       "id": "tapux-ctrl-detail:paused_tip-restart_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2877,
+      "y": 2733,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -11457,7 +11202,7 @@
       "id": "tapux-ctrl-detail:paused_tip-restart_char-t",
       "type": "text",
       "x": 3987,
-      "y": 2887,
+      "y": 2743,
       "width": 266,
       "height": 20,
       "angle": 0,
@@ -11494,7 +11239,7 @@
       "id": "tapux-ctrl-detail:paused_tip-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 2935,
+      "y": 2791,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -11542,7 +11287,7 @@
       "id": "tapux-ctrl-detail:paused_tip-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2953,
+      "y": 2809,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -11583,7 +11328,7 @@
       "id": "tapux-ctrl-detail:paused_tip-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 2963,
+      "y": 2819,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -11620,7 +11365,7 @@
       "id": "tapux-ctrl-detail:paused_tip-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 2985,
+      "y": 2841,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -11657,7 +11402,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3030,
+      "y": 2886,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11698,7 +11443,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_sense1-t",
       "type": "text",
       "x": 3987,
-      "y": 3040,
+      "y": 2896,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -11735,7 +11480,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 3030,
+      "y": 2886,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11776,7 +11521,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_ymsh-t",
       "type": "text",
       "x": 4131,
-      "y": 3040,
+      "y": 2896,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -11813,7 +11558,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_card",
       "type": "rectangle",
       "x": 3980,
-      "y": 3082,
+      "y": 2938,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -11854,7 +11599,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_card-t",
       "type": "text",
       "x": 3992,
-      "y": 3092,
+      "y": 2948,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -11891,7 +11636,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_card-sub",
       "type": "text",
       "x": 3992,
-      "y": 3114,
+      "y": 2970,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -11928,7 +11673,7 @@
       "id": "tapux-ctrl-detail:paused_tip-close_tip",
       "type": "rectangle",
       "x": 3980,
-      "y": 3159,
+      "y": 3015,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -11969,7 +11714,7 @@
       "id": "tapux-ctrl-detail:paused_tip-close_tip-t",
       "type": "text",
       "x": 3987,
-      "y": 3169,
+      "y": 3025,
       "width": 266,
       "height": 20,
       "angle": 0,
@@ -12006,7 +11751,7 @@
       "id": "tapux-frame-detail:paused_tip-footer",
       "type": "text",
       "x": 3976,
-      "y": 3241,
+      "y": 3097,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -12043,9 +11788,9 @@
       "id": "tapux-frame-detail:audio_error",
       "type": "frame",
       "x": 3960,
-      "y": 3357,
+      "y": 3213,
       "width": 320,
-      "height": 680,
+      "height": 644,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -12116,8 +11861,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -12126,9 +11870,9 @@
       "id": "tapux-frame-detail:audio_error-bg",
       "type": "rectangle",
       "x": 3960,
-      "y": 3357,
+      "y": 3213,
       "width": 320,
-      "height": 680,
+      "height": 644,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -12164,7 +11908,7 @@
       "id": "tapux-frame-detail:audio_error-hdr",
       "type": "rectangle",
       "x": 3960,
-      "y": 3357,
+      "y": 3213,
       "width": 320,
       "height": 54,
       "angle": 0,
@@ -12192,7 +11936,7 @@
       "id": "tapux-frame-detail:audio_error-title",
       "type": "text",
       "x": 3976,
-      "y": 3373,
+      "y": 3229,
       "width": 208,
       "height": 22,
       "angle": 0,
@@ -12215,8 +11959,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "单字开花 · 伴读与看词义",
-      "originalText": "单字开花 · 伴读与看词义",
+      "text": "单字开花 · 行",
+      "originalText": "单字开花 · 行",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "left",
@@ -12229,7 +11973,7 @@
       "id": "tapux-frame-detail:audio_error-badge-bg",
       "type": "rectangle",
       "x": 4190,
-      "y": 3371,
+      "y": 3227,
       "width": 78,
       "height": 22,
       "angle": 0,
@@ -12260,7 +12004,7 @@
       "id": "tapux-frame-detail:audio_error-badge-txt",
       "type": "text",
       "x": 4194,
-      "y": 3375,
+      "y": 3231,
       "width": 70,
       "height": 15,
       "angle": 0,
@@ -12297,7 +12041,7 @@
       "id": "tapux-ctrl-detail:audio_error-heading_1",
       "type": "text",
       "x": 3980,
-      "y": 3427,
+      "y": 3283,
       "width": 280,
       "height": 25,
       "angle": 0,
@@ -12344,7 +12088,7 @@
       "id": "tapux-ctrl-detail:audio_error-tianzige",
       "type": "rectangle",
       "x": 3980,
-      "y": 3466,
+      "y": 3322,
       "width": 280,
       "height": 104,
       "angle": 0,
@@ -12385,7 +12129,7 @@
       "id": "tapux-ctrl-detail:audio_error-tianzige-t",
       "type": "text",
       "x": 3992,
-      "y": 3509,
+      "y": 3365,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -12419,51 +12163,14 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-detail:audio_error-reading-lbl",
-      "type": "text",
-      "x": 3980,
-      "y": 3582,
-      "width": 280,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#475569",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:audio_error",
-      "index": null,
-      "roundness": null,
-      "seed": 1625126837,
-      "version": 1,
-      "versionNonce": 278272618,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "多音字读音",
-      "originalText": "多音字读音",
-      "fontSize": 12,
-      "fontFamily": 2,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-detail:audio_error-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 3602,
-      "width": 280,
-      "height": 40,
+      "y": 3438,
+      "width": 183,
+      "height": 26,
       "angle": 0,
-      "strokeColor": "#cbd5e1",
+      "strokeColor": "#94a3b8",
       "backgroundColor": "#f1f5f9",
       "fillStyle": "solid",
       "strokeWidth": 1,
@@ -12475,7 +12182,7 @@
       "index": null,
       "roundness": {
         "type": 3,
-        "value": 8
+        "value": 12
       },
       "seed": 29732726,
       "version": 1,
@@ -12491,20 +12198,20 @@
           "role": "control",
           "screenId": "detail:audio_error",
           "controlId": "reading",
-          "controlType": "tabs",
-          "label": "多音字读音"
+          "controlType": "badge",
+          "label": "读音：多音字 · xíng / háng"
         }
       }
     },
     {
-      "id": "tapux-ctrl-detail:audio_error-reading-tab-0-t",
+      "id": "tapux-ctrl-detail:audio_error-reading-t",
       "type": "text",
-      "x": 3987,
-      "y": 3612,
-      "width": 130,
+      "x": 3988,
+      "y": 3443,
+      "width": 167,
       "height": 16,
       "angle": 0,
-      "strokeColor": "#64748b",
+      "strokeColor": "#334155",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1.5,
@@ -12515,85 +12222,17 @@
       "frameId": "tapux-frame-detail:audio_error",
       "index": null,
       "roundness": null,
-      "seed": 1106734812,
+      "seed": 698739411,
       "version": 1,
-      "versionNonce": 794264849,
+      "versionNonce": 394077152,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "xíng",
-      "originalText": "xíng",
-      "fontSize": 11.5,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
-      "id": "tapux-ctrl-detail:audio_error-reading-tab-1",
-      "type": "rectangle",
-      "x": 4120,
-      "y": 3606,
-      "width": 136,
-      "height": 32,
-      "angle": 0,
-      "strokeColor": "#cbd5e1",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:audio_error",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 6
-      },
-      "seed": 1934471232,
-      "version": 1,
-      "versionNonce": 1630631859,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false
-    },
-    {
-      "id": "tapux-ctrl-detail:audio_error-reading-tab-1-t",
-      "type": "text",
-      "x": 4123,
-      "y": 3612,
-      "width": 130,
-      "height": 16,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:audio_error",
-      "index": null,
-      "roundness": null,
-      "seed": 686389639,
-      "version": 1,
-      "versionNonce": 659719094,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "háng",
-      "originalText": "háng",
-      "fontSize": 11.5,
+      "text": "读音：多音字 · xíng / háng",
+      "originalText": "读音：多音字 · xíng / háng",
+      "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -12605,7 +12244,7 @@
       "id": "tapux-ctrl-detail:audio_error-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 3654,
+      "y": 3474,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -12646,7 +12285,7 @@
       "id": "tapux-ctrl-detail:audio_error-star-t",
       "type": "text",
       "x": 3992,
-      "y": 3664,
+      "y": 3484,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -12683,7 +12322,7 @@
       "id": "tapux-ctrl-detail:audio_error-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 3654,
+      "y": 3474,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -12724,7 +12363,7 @@
       "id": "tapux-ctrl-detail:audio_error-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 3664,
+      "y": 3484,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -12761,7 +12400,7 @@
       "id": "tapux-ctrl-detail:audio_error-text_1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3704,
+      "y": 3524,
       "width": 280,
       "height": 58,
       "angle": 0,
@@ -12802,7 +12441,7 @@
       "id": "tapux-ctrl-detail:audio_error-text_1-t",
       "type": "text",
       "x": 3992,
-      "y": 3713,
+      "y": 3533,
       "width": 256,
       "height": 40,
       "angle": 0,
@@ -12839,7 +12478,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 3774,
+      "y": 3594,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -12880,7 +12519,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_char-t",
       "type": "text",
       "x": 3987,
-      "y": 3784,
+      "y": 3604,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -12917,7 +12556,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_lesson",
       "type": "rectangle",
       "x": 4124,
-      "y": 3774,
+      "y": 3594,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -12958,7 +12597,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_lesson-t",
       "type": "text",
       "x": 4131,
-      "y": 3784,
+      "y": 3604,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -12995,7 +12634,7 @@
       "id": "tapux-ctrl-detail:audio_error-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 3832,
+      "y": 3652,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -13043,7 +12682,7 @@
       "id": "tapux-ctrl-detail:audio_error-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3850,
+      "y": 3670,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -13084,7 +12723,7 @@
       "id": "tapux-ctrl-detail:audio_error-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 3860,
+      "y": 3680,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -13121,7 +12760,7 @@
       "id": "tapux-ctrl-detail:audio_error-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 3882,
+      "y": 3702,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -13158,7 +12797,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3927,
+      "y": 3747,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -13199,7 +12838,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_sense1-t",
       "type": "text",
       "x": 3987,
-      "y": 3937,
+      "y": 3757,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -13236,7 +12875,7 @@
       "id": "tapux-ctrl-detail:audio_error-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 3927,
+      "y": 3747,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -13277,7 +12916,7 @@
       "id": "tapux-ctrl-detail:audio_error-tip_ymsh-t",
       "type": "text",
       "x": 4131,
-      "y": 3937,
+      "y": 3757,
       "width": 122,
       "height": 20,
       "angle": 0,
@@ -13314,7 +12953,7 @@
       "id": "tapux-frame-detail:audio_error-footer",
       "type": "text",
       "x": 3976,
-      "y": 4009,
+      "y": 3829,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -13408,7 +13047,7 @@
                 "label": "专项连播",
                 "variant": "primary",
                 "group": {
-                  "id": "row_7",
+                  "id": "row_12",
                   "kind": "row"
                 },
                 "action": {
@@ -13427,7 +13066,7 @@
                 "label": "生成打印单（3）",
                 "variant": "secondary",
                 "group": {
-                  "id": "row_7",
+                  "id": "row_12",
                   "kind": "row"
                 },
                 "action": {
@@ -13445,7 +13084,7 @@
                 "type": "item",
                 "label": "行 · 多音字",
                 "group": {
-                  "id": "grid_8",
+                  "id": "grid_13",
                   "kind": "grid",
                   "cols": 2
                 },
@@ -13453,7 +13092,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "行",
+                        "pinyin": "háng",
+                        "summary": "行列 / 银行",
+                        "strokes": "6",
+                        "reading_note": "多音字 · xíng / háng",
+                        "sense": "排成的横排 / 竖排",
+                        "examples": "一行树、两行字、一目十行",
+                        "idiom": "一目十行",
+                        "idiom_tip": "一眼就能看十行，形容读书非常快。"
+                      }
                     }
                   ]
                 }
@@ -13464,7 +13114,7 @@
                 "type": "item",
                 "label": "霜 · 未学",
                 "group": {
-                  "id": "grid_8",
+                  "id": "grid_13",
                   "kind": "grid",
                   "cols": 2
                 },
@@ -13472,7 +13122,18 @@
                   "steps": [
                     {
                       "type": "navigate",
-                      "target": "detail"
+                      "target": "detail",
+                      "params": {
+                        "char": "霜",
+                        "pinyin": "shuāng",
+                        "summary": "秋霜 / 霜降",
+                        "strokes": "17",
+                        "reading_note": "单音字 · shuāng",
+                        "sense": "秋冬季夜间凝结在地面上的白色冰晶",
+                        "examples": "秋霜、霜降、雪上加霜",
+                        "idiom": "雪上加霜",
+                        "idiom_tip": "下雪之后又结霜，比喻接连遇到困难或打击。"
+                      }
                     }
                   ]
                 }
@@ -13508,7 +13169,18 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "行",
+                      "pinyin": "háng",
+                      "summary": "行列 / 银行",
+                      "strokes": "6",
+                      "reading_note": "多音字 · xíng / háng",
+                      "sense": "排成的横排 / 竖排",
+                      "examples": "一行树、两行字、一目十行",
+                      "idiom": "一目十行",
+                      "idiom_tip": "一眼就能看十行，形容读书非常快。"
+                    }
                   }
                 ]
               },
@@ -13519,7 +13191,30 @@
                 "steps": [
                   {
                     "type": "navigate",
-                    "target": "detail"
+                    "target": "detail",
+                    "params": {
+                      "char": "霜",
+                      "pinyin": "shuāng",
+                      "summary": "秋霜 / 霜降",
+                      "strokes": "17",
+                      "reading_note": "单音字 · shuāng",
+                      "sense": "秋冬季夜间凝结在地面上的白色冰晶",
+                      "examples": "秋霜、霜降、雪上加霜",
+                      "idiom": "雪上加霜",
+                      "idiom_tip": "下雪之后又结霜，比喻接连遇到困难或打击。"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "click:fav_filter:当前分组有收藏字",
+                "trigger": "click",
+                "controlId": "fav_filter",
+                "condition": "当前分组有收藏字",
+                "steps": [
+                  {
+                    "type": "state",
+                    "state": "default"
                   }
                 ]
               },
@@ -13544,8 +13239,7 @@
                 "sharedId": "wx_tabbar",
                 "beforeControlIndex": 5
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -14520,8 +14214,7 @@
             "hide": [
               "fav_xing",
               "fav_shuang"
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -15489,7 +15182,7 @@
                 "label": "含小字田字格",
                 "defaultValue": true,
                 "group": {
-                  "id": "row_9",
+                  "id": "row_14",
                   "kind": "row"
                 }
               },
@@ -15500,7 +15193,7 @@
                 "label": "加分词附白话",
                 "defaultValue": true,
                 "group": {
-                  "id": "row_9",
+                  "id": "row_14",
                   "kind": "row"
                 }
               },
@@ -15518,7 +15211,7 @@
                 "label": "存为长图",
                 "variant": "secondary",
                 "group": {
-                  "id": "row_10",
+                  "id": "row_15",
                   "kind": "row"
                 },
                 "action": {
@@ -15537,7 +15230,7 @@
                 "label": "导出 PDF / 打印",
                 "variant": "primary",
                 "group": {
-                  "id": "row_10",
+                  "id": "row_15",
                   "kind": "row"
                 },
                 "action": {
@@ -15582,8 +15275,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -16355,8 +16047,7 @@
             "disable": [
               "save_img",
               "export_pdf"
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -17220,8 +16911,7 @@
                 "tone": "success"
               }
             ],
-            "rules": [],
-            "isEntry": false
+            "rules": []
           }
         }
       }
@@ -18131,8 +17821,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -19031,7 +18720,7 @@
                 "subtitle": "38 / 2,572",
                 "tone": "success",
                 "group": {
-                  "id": "row_8",
+                  "id": "row_16",
                   "kind": "row"
                 }
               },
@@ -19042,7 +18731,7 @@
                 "label": "已解锁单元",
                 "subtitle": "2 / 64",
                 "group": {
-                  "id": "row_8",
+                  "id": "row_16",
                   "kind": "row"
                 }
               },
@@ -19086,7 +18775,7 @@
                 "label": "立即解锁",
                 "variant": "primary",
                 "group": {
-                  "id": "row_9",
+                  "id": "row_17",
                   "kind": "row"
                 },
                 "action": {
@@ -19105,7 +18794,7 @@
                 "label": "读音纠错留言",
                 "variant": "secondary",
                 "group": {
-                  "id": "row_9",
+                  "id": "row_17",
                   "kind": "row"
                 },
                 "action": {
@@ -19154,8 +18843,7 @@
                 "sharedId": "wx_tabbar",
                 "beforeControlIndex": 8
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -20128,8 +19816,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "条件显示: plan~单册",
-      "originalText": "条件显示: plan~单册",
+      "text": "条件显示: plan~\"单册\"",
+      "originalText": "条件显示: plan~\"单册\"",
       "fontSize": 10,
       "fontFamily": 2,
       "textAlign": "left",
@@ -21234,8 +20922,7 @@
             ],
             "disable": [
               "pay_my"
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -22276,8 +21963,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "条件显示: plan~单册",
-      "originalText": "条件显示: plan~单册",
+      "text": "条件显示: plan~\"单册\"",
+      "originalText": "条件显示: plan~\"单册\"",
       "fontSize": 10,
       "fontFamily": 2,
       "textAlign": "left",
@@ -23459,8 +23146,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -24501,8 +24187,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "条件显示: plan~单册",
-      "originalText": "条件显示: plan~单册",
+      "text": "条件显示: plan~\"单册\"",
+      "originalText": "条件显示: plan~\"单册\"",
       "fontSize": 10,
       "fontFamily": 2,
       "textAlign": "left",
@@ -25659,8 +25345,7 @@
                 "tone": "success"
               }
             ],
-            "rules": [],
-            "isEntry": false
+            "rules": []
           }
         }
       }
@@ -26779,8 +26464,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "条件显示: plan~单册",
-      "originalText": "条件显示: plan~单册",
+      "text": "条件显示: plan~\"单册\"",
+      "originalText": "条件显示: plan~\"单册\"",
       "fontSize": 10,
       "fontFamily": 2,
       "textAlign": "left",
@@ -27864,7 +27549,7 @@
                 "variant": "secondary",
                 "dock": "footer",
                 "group": {
-                  "id": "row_1",
+                  "id": "row_18",
                   "kind": "row"
                 },
                 "action": {
@@ -27884,7 +27569,7 @@
                 "variant": "primary",
                 "dock": "footer",
                 "group": {
-                  "id": "row_1",
+                  "id": "row_18",
                   "kind": "row"
                 },
                 "action": {
@@ -27898,16 +27583,6 @@
               }
             ],
             "rules": [
-              {
-                "id": "back",
-                "trigger": "back",
-                "steps": [
-                  {
-                    "type": "close",
-                    "all": false
-                  }
-                ]
-              },
               {
                 "id": "click:cancel_unlock",
                 "trigger": "click",
@@ -27927,6 +27602,16 @@
                   {
                     "type": "state",
                     "state": "paying"
+                  }
+                ]
+              },
+              {
+                "id": "back",
+                "trigger": "back",
+                "steps": [
+                  {
+                    "type": "close",
+                    "all": false
                   }
                 ]
               }
@@ -28601,8 +28286,7 @@
             "disable": [
               "pay_sheet",
               "cancel_unlock"
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -29309,8 +28993,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -30030,7 +29713,7 @@
                 "label": "取消",
                 "variant": "secondary",
                 "group": {
-                  "id": "row_14",
+                  "id": "row_19",
                   "kind": "row"
                 },
                 "action": {
@@ -30049,7 +29732,7 @@
                 "label": "提交留言",
                 "variant": "primary",
                 "group": {
-                  "id": "row_14",
+                  "id": "row_19",
                   "kind": "row"
                 },
                 "action": {
@@ -30135,8 +29818,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -30670,8 +30352,7 @@
                 "tone": "error"
               }
             ],
-            "rules": [],
-            "isEntry": false
+            "rules": []
           }
         }
       }
@@ -31321,8 +31002,7 @@
             "disable": [
               "submit_fb",
               "cancel_fb"
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -31930,8 +31610,7 @@
                   }
                 ]
               }
-            ],
-            "isEntry": false
+            ]
           }
         }
       }
@@ -33203,7 +32882,7 @@
       "x": 400,
       "y": 545,
       "width": 3560,
-      "height": 926,
+      "height": 890,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -33243,11 +32922,11 @@
         ],
         [
           3506,
-          357
+          321
         ],
         [
           3560,
-          357
+          321
         ]
       ],
       "startBinding": null,
@@ -33274,7 +32953,7 @@
     {
       "id": "tapux-edge-edge_home_click:unit1_play_5-lbl-bg",
       "type": "rectangle",
-      "x": 2250,
+      "x": 2232,
       "y": -35,
       "width": 218,
       "height": 22,
@@ -33322,7 +33001,7 @@
     {
       "id": "tapux-edge-edge_home_click:unit1_play_5-lbl-t",
       "type": "text",
-      "x": 2256,
+      "x": 2238,
       "y": -31,
       "width": 206,
       "height": 15,
@@ -34574,7 +34253,7 @@
       "id": "tapux-edge-edge_detail_click:play_char_25",
       "type": "arrow",
       "x": 4120,
-      "y": 770,
+      "y": 734,
       "width": 1,
       "height": 88,
       "angle": 0,
@@ -34634,7 +34313,7 @@
       "id": "tapux-edge-edge_detail_click:play_char_25-lbl-bg",
       "type": "rectangle",
       "x": 4039,
-      "y": 803,
+      "y": 767,
       "width": 163,
       "height": 22,
       "angle": 0,
@@ -34684,7 +34363,7 @@
       "id": "tapux-edge-edge_detail_click:play_char_25-lbl-t",
       "type": "text",
       "x": 4045,
-      "y": 807,
+      "y": 771,
       "width": 151,
       "height": 15,
       "angle": 0,
@@ -34740,9 +34419,9 @@
       "id": "tapux-edge-edge_detail_click:tip_ymsh_28",
       "type": "arrow",
       "x": 4280,
-      "y": 680,
+      "y": 644,
       "width": 48,
-      "height": 2027,
+      "height": 1943,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -34774,11 +34453,11 @@
         ],
         [
           48,
-          2026.6399999999999
+          1943.12
         ],
         [
           0,
-          2026.6399999999999
+          1943.12
         ]
       ],
       "startBinding": null,
@@ -34806,7 +34485,7 @@
       "id": "tapux-edge-edge_detail_click:tip_ymsh_28-lbl-bg",
       "type": "rectangle",
       "x": 4221,
-      "y": 1682,
+      "y": 1605,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -34854,7 +34533,7 @@
       "id": "tapux-edge-edge_detail_click:tip_ymsh_28-lbl-t",
       "type": "text",
       "x": 4227,
-      "y": 1686,
+      "y": 1609,
       "width": 202,
       "height": 15,
       "angle": 0,
@@ -34908,7 +34587,7 @@
       "id": "tapux-edge-edge_detail:playing_click:play_char_30",
       "type": "arrow",
       "x": 4120,
-      "y": 1568,
+      "y": 1496,
       "width": 1,
       "height": 88,
       "angle": 0,
@@ -34967,7 +34646,7 @@
       "id": "tapux-edge-edge_detail:playing_click:play_char_30-lbl-bg",
       "type": "rectangle",
       "x": 4033,
-      "y": 1601,
+      "y": 1529,
       "width": 175,
       "height": 22,
       "angle": 0,
@@ -35016,7 +34695,7 @@
       "id": "tapux-edge-edge_detail:playing_click:play_char_30-lbl-t",
       "type": "text",
       "x": 4039,
-      "y": 1605,
+      "y": 1533,
       "width": 163,
       "height": 15,
       "angle": 0,
@@ -35071,9 +34750,9 @@
       "id": "tapux-edge-edge_detail:playing_click:tip_ymsh_32",
       "type": "arrow",
       "x": 4280,
-      "y": 1469,
+      "y": 1397,
       "width": 68,
-      "height": 1238,
+      "height": 1190,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -35105,11 +34784,11 @@
         ],
         [
           68,
-          1237.6399999999999
+          1190.12
         ],
         [
           0,
-          1237.6399999999999
+          1190.12
         ]
       ],
       "startBinding": null,
@@ -35137,7 +34816,7 @@
       "id": "tapux-edge-edge_detail:playing_click:tip_ymsh_32-lbl-bg",
       "type": "rectangle",
       "x": 4241,
-      "y": 2077,
+      "y": 1981,
       "width": 215,
       "height": 22,
       "angle": 0,
@@ -35185,7 +34864,7 @@
       "id": "tapux-edge-edge_detail:playing_click:tip_ymsh_32-lbl-t",
       "type": "text",
       "x": 4247,
-      "y": 2081,
+      "y": 1985,
       "width": 203,
       "height": 15,
       "angle": 0,
@@ -35239,9 +34918,9 @@
       "id": "tapux-edge-edge_detail:playing_result:failure_33",
       "type": "arrow",
       "x": 4280,
-      "y": 1369,
+      "y": 1307,
       "width": 88,
-      "height": 2205,
+      "height": 2112,
       "angle": 0,
       "strokeColor": "#dc2626",
       "backgroundColor": "transparent",
@@ -35273,11 +34952,11 @@
         ],
         [
           88,
-          2205.3999999999996
+          2111.8
         ],
         [
           0,
-          2205.3999999999996
+          2111.8
         ]
       ],
       "startBinding": null,
@@ -35301,7 +34980,7 @@
       "id": "tapux-edge-edge_detail:playing_result:failure_33-lbl-bg",
       "type": "rectangle",
       "x": 4293,
-      "y": 2461,
+      "y": 2352,
       "width": 150,
       "height": 22,
       "angle": 0,
@@ -35345,7 +35024,7 @@
       "id": "tapux-edge-edge_detail:playing_result:failure_33-lbl-t",
       "type": "text",
       "x": 4299,
-      "y": 2465,
+      "y": 2356,
       "width": 138,
       "height": 15,
       "angle": 0,
@@ -35395,9 +35074,9 @@
       "id": "tapux-edge-edge_detail:playing_result:success_34",
       "type": "arrow",
       "x": 4280,
-      "y": 1249,
+      "y": 1193,
       "width": 108,
-      "height": 710,
+      "height": 677,
       "angle": 0,
       "strokeColor": "#16a34a",
       "backgroundColor": "transparent",
@@ -35429,11 +35108,11 @@
         ],
         [
           108,
-          -710.3
+          -676.82
         ],
         [
           0,
-          -710.3
+          -676.82
         ]
       ],
       "startBinding": null,
@@ -35457,7 +35136,7 @@
       "id": "tapux-edge-edge_detail:playing_result:success_34-lbl-bg",
       "type": "rectangle",
       "x": 4326,
-      "y": 882,
+      "y": 843,
       "width": 125,
       "height": 22,
       "angle": 0,
@@ -35501,7 +35180,7 @@
       "id": "tapux-edge-edge_detail:playing_result:success_34-lbl-t",
       "type": "text",
       "x": 4332,
-      "y": 886,
+      "y": 847,
       "width": 113,
       "height": 15,
       "angle": 0,
@@ -35551,9 +35230,9 @@
       "id": "tapux-edge-edge_detail:paused_click:play_lesson_35",
       "type": "arrow",
       "x": 4280,
-      "y": 2023,
+      "y": 1915,
       "width": 128,
-      "height": 725,
+      "height": 675,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -35585,11 +35264,11 @@
         ],
         [
           128,
-          -724.8
+          -675.1199999999999
         ],
         [
           0,
-          -724.8
+          -675.1199999999999
         ]
       ],
       "startBinding": null,
@@ -35620,7 +35299,7 @@
       "id": "tapux-edge-edge_detail:paused_click:play_lesson_35-lbl-bg",
       "type": "rectangle",
       "x": 4327,
-      "y": 1650,
+      "y": 1566,
       "width": 163,
       "height": 22,
       "angle": 0,
@@ -35671,7 +35350,7 @@
       "id": "tapux-edge-edge_detail:paused_click:play_lesson_35-lbl-t",
       "type": "text",
       "x": 4333,
-      "y": 1654,
+      "y": 1570,
       "width": 151,
       "height": 15,
       "angle": 0,
@@ -35728,7 +35407,7 @@
       "id": "tapux-edge-edge_detail:paused_click:tip_ymsh_36",
       "type": "arrow",
       "x": 4120,
-      "y": 2354,
+      "y": 2246,
       "width": 1,
       "height": 88,
       "angle": 0,
@@ -35786,7 +35465,7 @@
       "id": "tapux-edge-edge_detail:paused_click:tip_ymsh_36-lbl-bg",
       "type": "rectangle",
       "x": 4013,
-      "y": 2387,
+      "y": 2279,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -35834,7 +35513,7 @@
       "id": "tapux-edge-edge_detail:paused_click:tip_ymsh_36-lbl-t",
       "type": "text",
       "x": 4019,
-      "y": 2391,
+      "y": 2283,
       "width": 202,
       "height": 15,
       "angle": 0,
@@ -35888,9 +35567,9 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:play_lesson_40",
       "type": "arrow",
       "x": 4280,
-      "y": 2809,
+      "y": 2665,
       "width": 48,
-      "height": 1511,
+      "height": 1425,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -35922,11 +35601,11 @@
         ],
         [
           48,
-          -1510.8
+          -1425.12
         ],
         [
           0,
-          -1510.8
+          -1425.12
         ]
       ],
       "startBinding": null,
@@ -35957,7 +35636,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:play_lesson_40-lbl-bg",
       "type": "rectangle",
       "x": 4247,
-      "y": 2043,
+      "y": 1941,
       "width": 163,
       "height": 22,
       "angle": 0,
@@ -36008,7 +35687,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:play_lesson_40-lbl-t",
       "type": "text",
       "x": 4253,
-      "y": 2047,
+      "y": 1945,
       "width": 151,
       "height": 15,
       "angle": 0,
@@ -36065,9 +35744,9 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:close_tip_45",
       "type": "arrow",
       "x": 4280,
-      "y": 3179,
+      "y": 3035,
       "width": 68,
-      "height": 1090,
+      "height": 1041,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -36099,11 +35778,11 @@
         ],
         [
           68,
-          -1090.2399999999998
+          -1040.56
         ],
         [
           0,
-          -1090.2399999999998
+          -1040.56
         ]
       ],
       "startBinding": null,
@@ -36131,7 +35810,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:close_tip_45-lbl-bg",
       "type": "rectangle",
       "x": 4255,
-      "y": 2623,
+      "y": 2504,
       "width": 187,
       "height": 22,
       "angle": 0,
@@ -36179,7 +35858,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:close_tip_45-lbl-t",
       "type": "text",
       "x": 4261,
-      "y": 2627,
+      "y": 2508,
       "width": 175,
       "height": 15,
       "angle": 0,
@@ -36233,9 +35912,9 @@
       "id": "tapux-edge-edge_detail:audio_error_click:play_lesson_46",
       "type": "arrow",
       "x": 4280,
-      "y": 3794,
+      "y": 3614,
       "width": 88,
-      "height": 2496,
+      "height": 2374,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -36267,11 +35946,11 @@
         ],
         [
           88,
-          -2495.8
+          -2374.12
         ],
         [
           0,
-          -2495.8
+          -2374.12
         ]
       ],
       "startBinding": null,
@@ -36301,7 +35980,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:play_lesson_46-lbl-bg",
       "type": "rectangle",
       "x": 4287,
-      "y": 2535,
+      "y": 2416,
       "width": 163,
       "height": 22,
       "angle": 0,
@@ -36351,7 +36030,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:play_lesson_46-lbl-t",
       "type": "text",
       "x": 4293,
-      "y": 2539,
+      "y": 2420,
       "width": 151,
       "height": 15,
       "angle": 0,
@@ -36407,9 +36086,9 @@
       "id": "tapux-edge-edge_detail:audio_error_click:tip_ymsh_48",
       "type": "arrow",
       "x": 4280,
-      "y": 3947,
+      "y": 3767,
       "width": 108,
-      "height": 992,
+      "height": 943,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -36441,11 +36120,11 @@
         ],
         [
           108,
-          -992.2600000000002
+          -942.5799999999999
         ],
         [
           0,
-          -992.2600000000002
+          -942.5799999999999
         ]
       ],
       "startBinding": null,
@@ -36473,7 +36152,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:tip_ymsh_48-lbl-bg",
       "type": "rectangle",
       "x": 4281,
-      "y": 3440,
+      "y": 3285,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -36521,7 +36200,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:tip_ymsh_48-lbl-t",
       "type": "text",
       "x": 4287,
-      "y": 3444,
+      "y": 3289,
       "width": 202,
       "height": 15,
       "angle": 0,
@@ -36921,7 +36600,7 @@
       "x": 1500,
       "y": 320,
       "width": 2460,
-      "height": 988,
+      "height": 952,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -36961,11 +36640,11 @@
         ],
         [
           2406,
-          630
+          594
         ],
         [
           2460,
-          630
+          594
         ]
       ],
       "startBinding": null,
@@ -36992,7 +36671,7 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_play_52-lbl-bg",
       "type": "rectangle",
-      "x": 2938,
+      "x": 2920,
       "y": -49,
       "width": 215,
       "height": 22,
@@ -37040,7 +36719,7 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_play_52-lbl-t",
       "type": "text",
-      "x": 2944,
+      "x": 2926,
       "y": -45,
       "width": 203,
       "height": 15,
@@ -37447,7 +37126,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_favorites_click:fav_filter:当前分组无收藏字_56",
+      "id": "tapux-edge-edge_favorites_click:fav_filter:当前分组无收藏字_57",
       "type": "arrow",
       "x": 1340,
       "y": 580,
@@ -37465,9 +37144,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1362650095,
+      "seed": 1345872476,
       "version": 1,
-      "versionNonce": 915690850,
+      "versionNonce": 1952359537,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37491,7 +37170,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_favorites_click:fav_filter:当前分组无收藏字_56",
+          "edgeId": "edge_favorites_click:fav_filter:当前分组无收藏字_57",
           "fromScreenId": "favorites",
           "fromControlId": "fav_filter",
           "fromControlIds": [
@@ -37505,7 +37184,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_favorites_click:fav_filter:当前分组无收藏字_56-lbl-bg",
+      "id": "tapux-edge-edge_favorites_click:fav_filter:当前分组无收藏字_57-lbl-bg",
       "type": "rectangle",
       "x": 1231,
       "y": 613,
@@ -37526,9 +37205,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 884450564,
+      "seed": 1859544735,
       "version": 1,
-      "versionNonce": 1799974671,
+      "versionNonce": 392078670,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37538,7 +37217,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_favorites_click:fav_filter:当前分组无收藏字_56",
+          "edgeId": "edge_favorites_click:fav_filter:当前分组无收藏字_57",
           "fromScreenId": "favorites",
           "fromControlId": "fav_filter",
           "fromControlIds": [
@@ -37553,7 +37232,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_favorites_click:fav_filter:当前分组无收藏字_56-lbl-t",
+      "id": "tapux-edge-edge_favorites_click:fav_filter:当前分组无收藏字_57-lbl-t",
       "type": "text",
       "x": 1237,
       "y": 617,
@@ -37571,9 +37250,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 774267221,
+      "seed": 928642860,
       "version": 1,
-      "versionNonce": 1327237514,
+      "versionNonce": 289372283,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37592,7 +37271,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_favorites_click:fav_filter:当前分组无收藏字_56",
+          "edgeId": "edge_favorites_click:fav_filter:当前分组无收藏字_57",
           "fromScreenId": "favorites",
           "fromControlId": "fav_filter",
           "fromControlIds": [
@@ -37607,7 +37286,175 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print_click:save_img_61",
+      "id": "tapux-edge-edge_favorites:empty_click:fav_filter:当前分组有收藏字_61",
+      "type": "arrow",
+      "x": 1500,
+      "y": 766,
+      "width": 48,
+      "height": 346,
+      "angle": 0,
+      "strokeColor": "#2563eb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 90,
+      "groupIds": [],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 357886635,
+      "version": 1,
+      "versionNonce": 1383703354,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          48,
+          0
+        ],
+        [
+          48,
+          -345.6
+        ],
+        [
+          0,
+          -345.6
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "edge",
+          "edgeId": "edge_favorites:empty_click:fav_filter:当前分组有收藏字_61",
+          "fromScreenId": "favorites:empty",
+          "fromControlId": "fav_filter",
+          "fromControlIds": [
+            "fav_filter"
+          ],
+          "toScreenId": "favorites",
+          "trigger": "click",
+          "label": "点「筛选分组」 [当前分组有收藏字] → 切态 default",
+          "tier": "primary"
+        }
+      }
+    },
+    {
+      "id": "tapux-edge-edge_favorites:empty_click:fav_filter:当前分组有收藏字_61-lbl-bg",
+      "type": "rectangle",
+      "x": 1439,
+      "y": 552,
+      "width": 218,
+      "height": 22,
+      "angle": 0,
+      "strokeColor": "#2563eb",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 96,
+      "groupIds": [],
+      "frameId": null,
+      "index": null,
+      "roundness": {
+        "type": 3,
+        "value": 10
+      },
+      "seed": 2139975222,
+      "version": 1,
+      "versionNonce": 731823463,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "edge",
+          "edgeId": "edge_favorites:empty_click:fav_filter:当前分组有收藏字_61",
+          "fromScreenId": "favorites:empty",
+          "fromControlId": "fav_filter",
+          "fromControlIds": [
+            "fav_filter"
+          ],
+          "toScreenId": "favorites",
+          "trigger": "click",
+          "label": "点「筛选分组」 [当前分组有收藏字] → 切态 default",
+          "tier": "primary",
+          "subrole": "edge-label"
+        }
+      }
+    },
+    {
+      "id": "tapux-edge-edge_favorites:empty_click:fav_filter:当前分组有收藏字_61-lbl-t",
+      "type": "text",
+      "x": 1445,
+      "y": 556,
+      "width": 206,
+      "height": 15,
+      "angle": 0,
+      "strokeColor": "#2563eb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": null,
+      "roundness": null,
+      "seed": 80485253,
+      "version": 1,
+      "versionNonce": 1840348528,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "点「筛选分组」 [当前分组有收藏字] …",
+      "originalText": "点「筛选分组」 [当前分组有收藏字] …",
+      "fontSize": 11,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "edge",
+          "edgeId": "edge_favorites:empty_click:fav_filter:当前分组有收藏字_61",
+          "fromScreenId": "favorites:empty",
+          "fromControlId": "fav_filter",
+          "fromControlIds": [
+            "fav_filter"
+          ],
+          "toScreenId": "favorites",
+          "trigger": "click",
+          "label": "点「筛选分组」 [当前分组有收藏字] → 切态 default",
+          "tier": "primary",
+          "subrole": "edge-label"
+        }
+      }
+    },
+    {
+      "id": "tapux-edge-edge_print_click:save_img_63",
       "type": "arrow",
       "x": 3560,
       "y": 596,
@@ -37625,9 +37472,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 534639652,
+      "seed": 568194890,
       "version": 1,
-      "versionNonce": 548936249,
+      "versionNonce": 1048363911,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37651,7 +37498,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print_click:save_img_61",
+          "edgeId": "edge_print_click:save_img_63",
           "fromScreenId": "print",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -37666,7 +37513,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print_click:save_img_61-lbl-bg",
+      "id": "tapux-edge-edge_print_click:save_img_63-lbl-bg",
       "type": "rectangle",
       "x": 3457,
       "y": 629,
@@ -37687,9 +37534,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 582390651,
+      "seed": 1818273209,
       "version": 1,
-      "versionNonce": 1750578358,
+      "versionNonce": 1874973102,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37699,7 +37546,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print_click:save_img_61",
+          "edgeId": "edge_print_click:save_img_63",
           "fromScreenId": "print",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -37715,7 +37562,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print_click:save_img_61-lbl-t",
+      "id": "tapux-edge-edge_print_click:save_img_63-lbl-t",
       "type": "text",
       "x": 3463,
       "y": 633,
@@ -37733,9 +37580,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1710251268,
+      "seed": 1286150586,
       "version": 1,
-      "versionNonce": 117671695,
+      "versionNonce": 1421234429,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37754,7 +37601,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print_click:save_img_61",
+          "edgeId": "edge_print_click:save_img_63",
           "fromScreenId": "print",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -37770,7 +37617,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exporting_result:failure_63",
+      "id": "tapux-edge-edge_print:exporting_result:failure_65",
       "type": "arrow",
       "x": 3720,
       "y": 1025,
@@ -37788,9 +37635,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 817442700,
+      "seed": 918108414,
       "version": 1,
-      "versionNonce": 387707265,
+      "versionNonce": 1150581007,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37822,7 +37669,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exporting_result:failure_63",
+          "edgeId": "edge_print:exporting_result:failure_65",
           "fromScreenId": "print:exporting",
           "toScreenId": "print:limit_error",
           "trigger": "result",
@@ -37832,7 +37679,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exporting_result:failure_63-lbl-bg",
+      "id": "tapux-edge-edge_print:exporting_result:failure_65-lbl-bg",
       "type": "rectangle",
       "x": 3660,
       "y": 1503,
@@ -37853,9 +37700,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1069998927,
+      "seed": 677302285,
       "version": 1,
-      "versionNonce": 666360388,
+      "versionNonce": 1956056992,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37865,7 +37712,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exporting_result:failure_63",
+          "edgeId": "edge_print:exporting_result:failure_65",
           "fromScreenId": "print:exporting",
           "toScreenId": "print:limit_error",
           "trigger": "result",
@@ -37876,7 +37723,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exporting_result:failure_63-lbl-t",
+      "id": "tapux-edge-edge_print:exporting_result:failure_65-lbl-t",
       "type": "text",
       "x": 3666,
       "y": 1507,
@@ -37894,9 +37741,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 626288668,
+      "seed": 302303518,
       "version": 1,
-      "versionNonce": 975115051,
+      "versionNonce": 1924406521,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37915,7 +37762,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exporting_result:failure_63",
+          "edgeId": "edge_print:exporting_result:failure_65",
           "fromScreenId": "print:exporting",
           "toScreenId": "print:limit_error",
           "trigger": "result",
@@ -37926,7 +37773,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exporting_result:success_64",
+      "id": "tapux-edge-edge_print:exporting_result:success_66",
       "type": "arrow",
       "x": 3560,
       "y": 1158,
@@ -37944,9 +37791,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1197694576,
+      "seed": 1231249814,
       "version": 1,
-      "versionNonce": 1178156991,
+      "versionNonce": 1149931553,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -37970,7 +37817,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exporting_result:success_64",
+          "edgeId": "edge_print:exporting_result:success_66",
           "fromScreenId": "print:exporting",
           "toScreenId": "print:exported",
           "trigger": "result",
@@ -37980,7 +37827,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exporting_result:success_64-lbl-bg",
+      "id": "tapux-edge-edge_print:exporting_result:success_66-lbl-bg",
       "type": "rectangle",
       "x": 3453,
       "y": 1191,
@@ -38001,9 +37848,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 281587937,
+      "seed": 1703160431,
       "version": 1,
-      "versionNonce": 1962243974,
+      "versionNonce": 1810598494,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38013,7 +37860,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exporting_result:success_64",
+          "edgeId": "edge_print:exporting_result:success_66",
           "fromScreenId": "print:exporting",
           "toScreenId": "print:exported",
           "trigger": "result",
@@ -38024,7 +37871,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exporting_result:success_64-lbl-t",
+      "id": "tapux-edge-edge_print:exporting_result:success_66-lbl-t",
       "type": "text",
       "x": 3459,
       "y": 1195,
@@ -38042,9 +37889,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1291930546,
+      "seed": 1028847804,
       "version": 1,
-      "versionNonce": 1297276229,
+      "versionNonce": 2025974091,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38063,7 +37910,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exporting_result:success_64",
+          "edgeId": "edge_print:exporting_result:success_66",
           "fromScreenId": "print:exporting",
           "toScreenId": "print:exported",
           "trigger": "result",
@@ -38074,7 +37921,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exported_click:save_img_65",
+      "id": "tapux-edge-edge_print:exported_click:save_img_67",
       "type": "arrow",
       "x": 3720,
       "y": 1662,
@@ -38092,9 +37939,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1799510587,
+      "seed": 1765955349,
       "version": 1,
-      "versionNonce": 1669535626,
+      "versionNonce": 754418496,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38126,7 +37973,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exported_click:save_img_65",
+          "edgeId": "edge_print:exported_click:save_img_67",
           "fromScreenId": "print:exported",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -38141,7 +37988,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exported_click:save_img_65-lbl-bg",
+      "id": "tapux-edge-edge_print:exported_click:save_img_67-lbl-bg",
       "type": "rectangle",
       "x": 3685,
       "y": 1309,
@@ -38162,9 +38009,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 2061506044,
+      "seed": 1103281606,
       "version": 1,
-      "versionNonce": 221247863,
+      "versionNonce": 432665841,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38174,7 +38021,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exported_click:save_img_65",
+          "edgeId": "edge_print:exported_click:save_img_67",
           "fromScreenId": "print:exported",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -38190,7 +38037,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:exported_click:save_img_65-lbl-t",
+      "id": "tapux-edge-edge_print:exported_click:save_img_67-lbl-t",
       "type": "text",
       "x": 3691,
       "y": 1313,
@@ -38208,9 +38055,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1501042421,
+      "seed": 240999619,
       "version": 1,
-      "versionNonce": 1276230816,
+      "versionNonce": 395052976,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38229,7 +38076,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:exported_click:save_img_65",
+          "edgeId": "edge_print:exported_click:save_img_67",
           "fromScreenId": "print:exported",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -38245,7 +38092,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:limit_error_click:save_img_67",
+      "id": "tapux-edge-edge_print:limit_error_click:save_img_69",
       "type": "arrow",
       "x": 3720,
       "y": 2256,
@@ -38263,9 +38110,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 689374956,
+      "seed": 655819718,
       "version": 1,
-      "versionNonce": 1117550023,
+      "versionNonce": 422015729,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38297,7 +38144,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:limit_error_click:save_img_67",
+          "edgeId": "edge_print:limit_error_click:save_img_69",
           "fromScreenId": "print:limit_error",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -38312,7 +38159,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:limit_error_click:save_img_67-lbl-bg",
+      "id": "tapux-edge-edge_print:limit_error_click:save_img_69-lbl-bg",
       "type": "rectangle",
       "x": 3711,
       "y": 1606,
@@ -38333,9 +38180,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 426595149,
+      "seed": 774449855,
       "version": 1,
-      "versionNonce": 1900306072,
+      "versionNonce": 30051732,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38345,7 +38192,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:limit_error_click:save_img_67",
+          "edgeId": "edge_print:limit_error_click:save_img_69",
           "fromScreenId": "print:limit_error",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -38361,7 +38208,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_print:limit_error_click:save_img_67-lbl-t",
+      "id": "tapux-edge-edge_print:limit_error_click:save_img_69-lbl-t",
       "type": "text",
       "x": 3717,
       "y": 1610,
@@ -38379,9 +38226,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 475951196,
+      "seed": 772749004,
       "version": 1,
-      "versionNonce": 1970178673,
+      "versionNonce": 1990498715,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38400,7 +38247,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_print:limit_error_click:save_img_67",
+          "edgeId": "edge_print:limit_error_click:save_img_69",
           "fromScreenId": "print:limit_error",
           "fromControlId": "save_img",
           "fromControlIds": [
@@ -38416,7 +38263,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:nav_home_69",
+      "id": "tapux-edge-edge_my_click:nav_home_71",
       "type": "arrow",
       "x": 1740,
       "y": 791,
@@ -38434,9 +38281,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1221564153,
+      "seed": 590565796,
       "version": 1,
-      "versionNonce": 172922990,
+      "versionNonce": 870646089,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38476,7 +38323,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:nav_home_69",
+          "edgeId": "edge_my_click:nav_home_71",
           "fromScreenId": "my",
           "fromControlId": "nav_home",
           "fromControlIds": [
@@ -38490,7 +38337,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:nav_home_69-lbl-bg",
+      "id": "tapux-edge-edge_my_click:nav_home_71-lbl-bg",
       "type": "rectangle",
       "x": 1287,
       "y": 9,
@@ -38511,9 +38358,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1119986888,
+      "seed": 545472507,
       "version": 1,
-      "versionNonce": 590323837,
+      "versionNonce": 171726028,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38523,7 +38370,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:nav_home_69",
+          "edgeId": "edge_my_click:nav_home_71",
           "fromScreenId": "my",
           "fromControlId": "nav_home",
           "fromControlIds": [
@@ -38538,7 +38385,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:nav_home_69-lbl-t",
+      "id": "tapux-edge-edge_my_click:nav_home_71-lbl-t",
       "type": "text",
       "x": 1293,
       "y": 13,
@@ -38556,9 +38403,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1766296083,
+      "seed": 1087247486,
       "version": 1,
-      "versionNonce": 1007167710,
+      "versionNonce": 53168015,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38577,7 +38424,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:nav_home_69",
+          "edgeId": "edge_my_click:nav_home_71",
           "fromScreenId": "my",
           "fromControlId": "nav_home",
           "fromControlIds": [
@@ -38592,7 +38439,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:nav_fav_70",
+      "id": "tapux-edge-edge_my_click:nav_fav_72",
       "type": "arrow",
       "x": 1740,
       "y": 791,
@@ -38610,9 +38457,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 921158251,
+      "seed": 954713489,
       "version": 1,
-      "versionNonce": 311717894,
+      "versionNonce": 456294412,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38644,7 +38491,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:nav_fav_70",
+          "edgeId": "edge_my_click:nav_fav_72",
           "fromScreenId": "my",
           "fromControlId": "nav_fav",
           "fromControlIds": [
@@ -38658,10 +38505,10 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:nav_fav_70-lbl-bg",
+      "id": "tapux-edge-edge_my_click:nav_fav_72-lbl-bg",
       "type": "rectangle",
       "x": 1554,
-      "y": 573,
+      "y": 603,
       "width": 161,
       "height": 22,
       "angle": 0,
@@ -38679,9 +38526,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 459789050,
+      "seed": 1241430432,
       "version": 1,
-      "versionNonce": 1997241495,
+      "versionNonce": 154832173,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38691,7 +38538,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:nav_fav_70",
+          "edgeId": "edge_my_click:nav_fav_72",
           "fromScreenId": "my",
           "fromControlId": "nav_fav",
           "fromControlIds": [
@@ -38706,10 +38553,10 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:nav_fav_70-lbl-t",
+      "id": "tapux-edge-edge_my_click:nav_fav_72-lbl-t",
       "type": "text",
       "x": 1560,
-      "y": 577,
+      "y": 607,
       "width": 149,
       "height": 15,
       "angle": 0,
@@ -38724,9 +38571,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1587741513,
+      "seed": 1871922311,
       "version": 1,
-      "versionNonce": 1325356206,
+      "versionNonce": 167641932,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38745,7 +38592,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:nav_fav_70",
+          "edgeId": "edge_my_click:nav_fav_72",
           "fromScreenId": "my",
           "fromControlId": "nav_fav",
           "fromControlIds": [
@@ -38760,7 +38607,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:pay_my_71",
+      "id": "tapux-edge-edge_my_click:pay_my_73",
       "type": "arrow",
       "x": 1900,
       "y": 844,
@@ -38778,9 +38625,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1964925572,
+      "seed": 1998480810,
       "version": 1,
-      "versionNonce": 1940875113,
+      "versionNonce": 927495643,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38804,7 +38651,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:pay_my_71",
+          "edgeId": "edge_my_click:pay_my_73",
           "fromScreenId": "my",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -38818,7 +38665,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:pay_my_71-lbl-bg",
+      "id": "tapux-edge-edge_my_click:pay_my_73-lbl-bg",
       "type": "rectangle",
       "x": 1812,
       "y": 877,
@@ -38839,9 +38686,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1188541351,
+      "seed": 622964441,
       "version": 1,
-      "versionNonce": 2142325718,
+      "versionNonce": 368826356,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38851,7 +38698,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:pay_my_71",
+          "edgeId": "edge_my_click:pay_my_73",
           "fromScreenId": "my",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -38866,7 +38713,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:pay_my_71-lbl-t",
+      "id": "tapux-edge-edge_my_click:pay_my_73-lbl-t",
       "type": "text",
       "x": 1818,
       "y": 881,
@@ -38884,9 +38731,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 293203364,
+      "seed": 1619648424,
       "version": 1,
-      "versionNonce": 534687635,
+      "versionNonce": 171289693,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38905,7 +38752,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:pay_my_71",
+          "edgeId": "edge_my_click:pay_my_73",
           "fromScreenId": "my",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -38920,7 +38767,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:open_fb_72",
+      "id": "tapux-edge-edge_my_click:open_fb_74",
       "type": "arrow",
       "x": 2060,
       "y": 738,
@@ -38938,9 +38785,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 784077063,
+      "seed": 884742777,
       "version": 1,
-      "versionNonce": 2076264632,
+      "versionNonce": 763680356,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -38972,7 +38819,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:open_fb_72",
+          "edgeId": "edge_my_click:open_fb_74",
           "fromScreenId": "my",
           "fromControlId": "open_fb",
           "fromControlIds": [
@@ -38986,7 +38833,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:open_fb_72-lbl-bg",
+      "id": "tapux-edge-edge_my_click:open_fb_74-lbl-bg",
       "type": "rectangle",
       "x": 2060,
       "y": 470,
@@ -39007,9 +38854,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1939995718,
+      "seed": 1917739032,
       "version": 1,
-      "versionNonce": 1001333323,
+      "versionNonce": 1696434189,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39019,7 +38866,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:open_fb_72",
+          "edgeId": "edge_my_click:open_fb_74",
           "fromScreenId": "my",
           "fromControlId": "open_fb",
           "fromControlIds": [
@@ -39034,7 +38881,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my_click:open_fb_72-lbl-t",
+      "id": "tapux-edge-edge_my_click:open_fb_74-lbl-t",
       "type": "text",
       "x": 2066,
       "y": 474,
@@ -39052,9 +38899,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 81660597,
+      "seed": 1778279907,
       "version": 1,
-      "versionNonce": 1276942944,
+      "versionNonce": 185154510,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39073,7 +38920,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my_click:open_fb_72",
+          "edgeId": "edge_my_click:open_fb_74",
           "fromScreenId": "my",
           "fromControlId": "open_fb",
           "fromControlIds": [
@@ -39088,7 +38935,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:paying_result:failure_76",
+      "id": "tapux-edge-edge_my:paying_result:failure_78",
       "type": "arrow",
       "x": 1900,
       "y": 1688,
@@ -39106,9 +38953,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 633078831,
+      "seed": 532413117,
       "version": 1,
-      "versionNonce": 355704548,
+      "versionNonce": 546425672,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39132,7 +38979,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:paying_result:failure_76",
+          "edgeId": "edge_my:paying_result:failure_78",
           "fromScreenId": "my:paying",
           "toScreenId": "my:pay_error",
           "trigger": "result",
@@ -39142,7 +38989,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:paying_result:failure_76-lbl-bg",
+      "id": "tapux-edge-edge_my:paying_result:failure_78-lbl-bg",
       "type": "rectangle",
       "x": 1792,
       "y": 1721,
@@ -39163,9 +39010,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 91719602,
+      "seed": 316768126,
       "version": 1,
-      "versionNonce": 1397012963,
+      "versionNonce": 1118608745,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39175,7 +39022,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:paying_result:failure_76",
+          "edgeId": "edge_my:paying_result:failure_78",
           "fromScreenId": "my:paying",
           "toScreenId": "my:pay_error",
           "trigger": "result",
@@ -39186,7 +39033,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:paying_result:failure_76-lbl-t",
+      "id": "tapux-edge-edge_my:paying_result:failure_78-lbl-t",
       "type": "text",
       "x": 1798,
       "y": 1725,
@@ -39204,9 +39051,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1514544273,
+      "seed": 611232503,
       "version": 1,
-      "versionNonce": 867828492,
+      "versionNonce": 249970920,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39225,7 +39072,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:paying_result:failure_76",
+          "edgeId": "edge_my:paying_result:failure_78",
           "fromScreenId": "my:paying",
           "toScreenId": "my:pay_error",
           "trigger": "result",
@@ -39236,7 +39083,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:paying_result:success_77",
+      "id": "tapux-edge-edge_my:paying_result:success_79",
       "type": "arrow",
       "x": 2060,
       "y": 1476,
@@ -39254,9 +39101,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1677574791,
+      "seed": 1845350981,
       "version": 1,
-      "versionNonce": 995026614,
+      "versionNonce": 1320348882,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39288,7 +39135,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:paying_result:success_77",
+          "edgeId": "edge_my:paying_result:success_79",
           "fromScreenId": "my:paying",
           "toScreenId": "my:unlocked",
           "trigger": "result",
@@ -39298,7 +39145,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:paying_result:success_77-lbl-bg",
+      "id": "tapux-edge-edge_my:paying_result:success_79-lbl-bg",
       "type": "rectangle",
       "x": 2004,
       "y": 2147,
@@ -39319,9 +39166,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 907621144,
+      "seed": 1571084524,
       "version": 1,
-      "versionNonce": 588404199,
+      "versionNonce": 87682209,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39331,7 +39178,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:paying_result:success_77",
+          "edgeId": "edge_my:paying_result:success_79",
           "fromScreenId": "my:paying",
           "toScreenId": "my:unlocked",
           "trigger": "result",
@@ -39342,7 +39189,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:paying_result:success_77-lbl-t",
+      "id": "tapux-edge-edge_my:paying_result:success_79-lbl-t",
       "type": "text",
       "x": 2010,
       "y": 2151,
@@ -39360,9 +39207,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1641552457,
+      "seed": 1554108911,
       "version": 1,
-      "versionNonce": 820685278,
+      "versionNonce": 1388780386,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39381,7 +39228,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:paying_result:success_77",
+          "edgeId": "edge_my:paying_result:success_79",
           "fromScreenId": "my:paying",
           "toScreenId": "my:unlocked",
           "trigger": "result",
@@ -39392,7 +39239,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:pay_error_click:pay_my_81",
+      "id": "tapux-edge-edge_my:pay_error_click:pay_my_83",
       "type": "arrow",
       "x": 2060,
       "y": 2404,
@@ -39410,9 +39257,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 172766788,
+      "seed": 206322026,
       "version": 1,
-      "versionNonce": 118467123,
+      "versionNonce": 1266552717,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39444,7 +39291,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:pay_error_click:pay_my_81",
+          "edgeId": "edge_my:pay_error_click:pay_my_83",
           "fromScreenId": "my:pay_error",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -39458,7 +39305,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:pay_error_click:pay_my_81-lbl-bg",
+      "id": "tapux-edge-edge_my:pay_error_click:pay_my_83-lbl-bg",
       "type": "rectangle",
       "x": 2040,
       "y": 1891,
@@ -39479,9 +39326,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1710135093,
+      "seed": 79795843,
       "version": 1,
-      "versionNonce": 1993128994,
+      "versionNonce": 1880139760,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39491,7 +39338,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:pay_error_click:pay_my_81",
+          "edgeId": "edge_my:pay_error_click:pay_my_83",
           "fromScreenId": "my:pay_error",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -39506,7 +39353,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:pay_error_click:pay_my_81-lbl-t",
+      "id": "tapux-edge-edge_my:pay_error_click:pay_my_83-lbl-t",
       "type": "text",
       "x": 2046,
       "y": 1895,
@@ -39524,9 +39371,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 179352484,
+      "seed": 6866216,
       "version": 1,
-      "versionNonce": 1432138937,
+      "versionNonce": 369400395,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39545,7 +39392,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:pay_error_click:pay_my_81",
+          "edgeId": "edge_my:pay_error_click:pay_my_83",
           "fromScreenId": "my:pay_error",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -39560,7 +39407,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:unlocked_click:pay_my_84",
+      "id": "tapux-edge-edge_my:unlocked_click:pay_my_86",
       "type": "arrow",
       "x": 2060,
       "y": 3246,
@@ -39578,9 +39425,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1419637615,
+      "seed": 1453192853,
       "version": 1,
-      "versionNonce": 1199360738,
+      "versionNonce": 1614657482,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39612,7 +39459,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:unlocked_click:pay_my_84",
+          "edgeId": "edge_my:unlocked_click:pay_my_86",
           "fromScreenId": "my:unlocked",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -39626,7 +39473,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:unlocked_click:pay_my_84-lbl-bg",
+      "id": "tapux-edge-edge_my:unlocked_click:pay_my_86-lbl-bg",
       "type": "rectangle",
       "x": 2060,
       "y": 2312,
@@ -39647,9 +39494,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1156451710,
+      "seed": 1810447118,
       "version": 1,
-      "versionNonce": 1235499663,
+      "versionNonce": 622382665,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39659,7 +39506,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:unlocked_click:pay_my_84",
+          "edgeId": "edge_my:unlocked_click:pay_my_86",
           "fromScreenId": "my:unlocked",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -39674,7 +39521,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_my:unlocked_click:pay_my_84-lbl-t",
+      "id": "tapux-edge-edge_my:unlocked_click:pay_my_86-lbl-t",
       "type": "text",
       "x": 2066,
       "y": 2316,
@@ -39692,9 +39539,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 518223061,
+      "seed": 215111515,
       "version": 1,
-      "versionNonce": 1876738040,
+      "versionNonce": 1971489880,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39713,7 +39560,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_my:unlocked_click:pay_my_84",
+          "edgeId": "edge_my:unlocked_click:pay_my_86",
           "fromScreenId": "my:unlocked",
           "fromControlId": "pay_my",
           "fromControlIds": [
@@ -39728,7 +39575,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock_click:pay_sheet_86",
+      "id": "tapux-edge-edge_unlock_click:pay_sheet_88",
       "type": "arrow",
       "x": 790,
       "y": 500,
@@ -39746,9 +39593,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 87546895,
+      "seed": 53991657,
       "version": 1,
-      "versionNonce": 1276172608,
+      "versionNonce": 882050868,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39772,7 +39619,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock_click:pay_sheet_86",
+          "edgeId": "edge_unlock_click:pay_sheet_88",
           "fromScreenId": "unlock",
           "fromControlId": "pay_sheet",
           "fromControlIds": [
@@ -39786,7 +39633,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock_click:pay_sheet_86-lbl-bg",
+      "id": "tapux-edge-edge_unlock_click:pay_sheet_88-lbl-bg",
       "type": "rectangle",
       "x": 690,
       "y": 533,
@@ -39807,9 +39654,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1131150948,
+      "seed": 652248538,
       "version": 1,
-      "versionNonce": 1858270127,
+      "versionNonce": 938381349,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39819,7 +39666,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock_click:pay_sheet_86",
+          "edgeId": "edge_unlock_click:pay_sheet_88",
           "fromScreenId": "unlock",
           "fromControlId": "pay_sheet",
           "fromControlIds": [
@@ -39834,7 +39681,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock_click:pay_sheet_86-lbl-t",
+      "id": "tapux-edge-edge_unlock_click:pay_sheet_88-lbl-t",
       "type": "text",
       "x": 696,
       "y": 537,
@@ -39852,9 +39699,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 146195573,
+      "seed": 1195719667,
       "version": 1,
-      "versionNonce": 1590910424,
+      "versionNonce": 958663038,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39873,7 +39720,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock_click:pay_sheet_86",
+          "edgeId": "edge_unlock_click:pay_sheet_88",
           "fromScreenId": "unlock",
           "fromControlId": "pay_sheet",
           "fromControlIds": [
@@ -39888,7 +39735,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:paying_result:failure_87",
+      "id": "tapux-edge-edge_unlock:paying_result:failure_89",
       "type": "arrow",
       "x": 790,
       "y": 928,
@@ -39906,9 +39753,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1846278893,
+      "seed": 1946944607,
       "version": 1,
-      "versionNonce": 174622904,
+      "versionNonce": 1420027918,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39932,7 +39779,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:paying_result:failure_87",
+          "edgeId": "edge_unlock:paying_result:failure_89",
           "fromScreenId": "unlock:paying",
           "toScreenId": "unlock:pay_error",
           "trigger": "result",
@@ -39942,7 +39789,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:paying_result:failure_87-lbl-bg",
+      "id": "tapux-edge-edge_unlock:paying_result:failure_89-lbl-bg",
       "type": "rectangle",
       "x": 682,
       "y": 961,
@@ -39963,9 +39810,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 2133654644,
+      "seed": 1753442786,
       "version": 1,
-      "versionNonce": 1785303241,
+      "versionNonce": 992835283,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -39975,7 +39822,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:paying_result:failure_87",
+          "edgeId": "edge_unlock:paying_result:failure_89",
           "fromScreenId": "unlock:paying",
           "toScreenId": "unlock:pay_error",
           "trigger": "result",
@@ -39986,7 +39833,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:paying_result:failure_87-lbl-t",
+      "id": "tapux-edge-edge_unlock:paying_result:failure_89-lbl-t",
       "type": "text",
       "x": 688,
       "y": 965,
@@ -40004,9 +39851,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 2107686107,
+      "seed": 1607270913,
       "version": 1,
-      "versionNonce": 418230314,
+      "versionNonce": 1214747558,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40025,7 +39872,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:paying_result:failure_87",
+          "edgeId": "edge_unlock:paying_result:failure_89",
           "fromScreenId": "unlock:paying",
           "toScreenId": "unlock:pay_error",
           "trigger": "result",
@@ -40036,7 +39883,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:paying_result:success_88",
+      "id": "tapux-edge-edge_unlock:paying_result:success_90",
       "type": "arrow",
       "x": 640,
       "y": 774,
@@ -40054,9 +39901,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 829627431,
+      "seed": 863035574,
       "version": 1,
-      "versionNonce": 144564952,
+      "versionNonce": 951007003,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40088,7 +39935,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:paying_result:success_88",
+          "edgeId": "edge_unlock:paying_result:success_90",
           "fromScreenId": "unlock:paying",
           "toScreenId": "home",
           "trigger": "result",
@@ -40098,7 +39945,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:paying_result:success_88-lbl-bg",
+      "id": "tapux-edge-edge_unlock:paying_result:success_90-lbl-bg",
       "type": "rectangle",
       "x": 430,
       "y": 565,
@@ -40119,9 +39966,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1087305244,
+      "seed": 2019038253,
       "version": 1,
-      "versionNonce": 1940869847,
+      "versionNonce": 1964565240,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40131,7 +39978,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:paying_result:success_88",
+          "edgeId": "edge_unlock:paying_result:success_90",
           "fromScreenId": "unlock:paying",
           "toScreenId": "home",
           "trigger": "result",
@@ -40142,7 +39989,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:paying_result:success_88-lbl-t",
+      "id": "tapux-edge-edge_unlock:paying_result:success_90-lbl-t",
       "type": "text",
       "x": 436,
       "y": 569,
@@ -40160,9 +40007,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 668841325,
+      "seed": 1619011836,
       "version": 1,
-      "versionNonce": 81156544,
+      "versionNonce": 972987057,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40181,7 +40028,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:paying_result:success_88",
+          "edgeId": "edge_unlock:paying_result:success_90",
           "fromScreenId": "unlock:paying",
           "toScreenId": "home",
           "trigger": "result",
@@ -40192,7 +40039,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_89",
+      "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_91",
       "type": "arrow",
       "x": 940,
       "y": 1268,
@@ -40210,9 +40057,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1352614829,
+      "seed": 1419578210,
       "version": 1,
-      "versionNonce": 1160400248,
+      "versionNonce": 1771848749,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40244,7 +40091,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:pay_error_click:pay_sheet_89",
+          "edgeId": "edge_unlock:pay_error_click:pay_sheet_91",
           "fromScreenId": "unlock:pay_error",
           "fromControlId": "pay_sheet",
           "fromControlIds": [
@@ -40258,7 +40105,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_89-lbl-bg",
+      "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_91-lbl-bg",
       "type": "rectangle",
       "x": 900,
       "y": 1022,
@@ -40279,9 +40126,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 693763406,
+      "seed": 1272146123,
       "version": 1,
-      "versionNonce": 923117049,
+      "versionNonce": 1166513114,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40291,7 +40138,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:pay_error_click:pay_sheet_89",
+          "edgeId": "edge_unlock:pay_error_click:pay_sheet_91",
           "fromScreenId": "unlock:pay_error",
           "fromControlId": "pay_sheet",
           "fromControlIds": [
@@ -40306,7 +40153,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_89-lbl-t",
+      "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_91-lbl-t",
       "type": "text",
       "x": 906,
       "y": 1026,
@@ -40324,9 +40171,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1387328667,
+      "seed": 1343355874,
       "version": 1,
-      "versionNonce": 1894519018,
+      "versionNonce": 301450031,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40345,7 +40192,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_unlock:pay_error_click:pay_sheet_89",
+          "edgeId": "edge_unlock:pay_error_click:pay_sheet_91",
           "fromScreenId": "unlock:pay_error",
           "fromControlId": "pay_sheet",
           "fromControlIds": [
@@ -40360,7 +40207,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback_click:submit_fb_b90",
+      "id": "tapux-edge-edge_feedback_click:submit_fb_b92",
       "type": "arrow",
       "x": 2450,
       "y": 500,
@@ -40378,9 +40225,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 211728906,
+      "seed": 178173668,
       "version": 1,
-      "versionNonce": 949266887,
+      "versionNonce": 689609977,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40404,7 +40251,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback_click:submit_fb_b90",
+          "edgeId": "edge_feedback_click:submit_fb_b92",
           "fromScreenId": "feedback",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40418,7 +40265,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback_click:submit_fb_b90-lbl-bg",
+      "id": "tapux-edge-edge_feedback_click:submit_fb_b92-lbl-bg",
       "type": "rectangle",
       "x": 2343,
       "y": 533,
@@ -40439,9 +40286,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1810255625,
+      "seed": 1445894971,
       "version": 1,
-      "versionNonce": 815072660,
+      "versionNonce": 243309580,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40451,7 +40298,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback_click:submit_fb_b90",
+          "edgeId": "edge_feedback_click:submit_fb_b92",
           "fromScreenId": "feedback",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40466,7 +40313,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback_click:submit_fb_b90-lbl-t",
+      "id": "tapux-edge-edge_feedback_click:submit_fb_b92-lbl-t",
       "type": "text",
       "x": 2349,
       "y": 537,
@@ -40484,9 +40331,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1682970120,
+      "seed": 516641982,
       "version": 1,
-      "versionNonce": 774389061,
+      "versionNonce": 1527189199,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40505,7 +40352,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback_click:submit_fb_b90",
+          "edgeId": "edge_feedback_click:submit_fb_b92",
           "fromScreenId": "feedback",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40520,7 +40367,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback_click:submit_fb_b91",
+      "id": "tapux-edge-edge_feedback_click:submit_fb_b93",
       "type": "arrow",
       "x": 2600,
       "y": 350,
@@ -40538,9 +40385,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 228506525,
+      "seed": 194951287,
       "version": 1,
-      "versionNonce": 776990514,
+      "versionNonce": 2073381530,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40572,7 +40419,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback_click:submit_fb_b91",
+          "edgeId": "edge_feedback_click:submit_fb_b93",
           "fromScreenId": "feedback",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40586,7 +40433,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback_click:submit_fb_b91-lbl-bg",
+      "id": "tapux-edge-edge_feedback_click:submit_fb_b93-lbl-bg",
       "type": "rectangle",
       "x": 2541,
       "y": 726,
@@ -40607,9 +40454,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 557544524,
+      "seed": 828252374,
       "version": 1,
-      "versionNonce": 426041025,
+      "versionNonce": 445149307,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40619,7 +40466,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback_click:submit_fb_b91",
+          "edgeId": "edge_feedback_click:submit_fb_b93",
           "fromScreenId": "feedback",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40634,7 +40481,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback_click:submit_fb_b91-lbl-t",
+      "id": "tapux-edge-edge_feedback_click:submit_fb_b93-lbl-t",
       "type": "text",
       "x": 2547,
       "y": 730,
@@ -40652,9 +40499,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1486316751,
+      "seed": 226658973,
       "version": 1,
-      "versionNonce": 521210626,
+      "versionNonce": 1774883890,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40673,7 +40520,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback_click:submit_fb_b91",
+          "edgeId": "edge_feedback_click:submit_fb_b93",
           "fromScreenId": "feedback",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40688,7 +40535,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:validation_error_click:submit_fb_b93",
+      "id": "tapux-edge-edge_feedback:validation_error_click:submit_fb_b95",
       "type": "arrow",
       "x": 2450,
       "y": 928,
@@ -40706,9 +40553,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1783954137,
+      "seed": 1683288423,
       "version": 1,
-      "versionNonce": 1145841796,
+      "versionNonce": 241151722,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40732,7 +40579,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:validation_error_click:submit_fb_b93",
+          "edgeId": "edge_feedback:validation_error_click:submit_fb_b95",
           "fromScreenId": "feedback:validation_error",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40746,7 +40593,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:validation_error_click:submit_fb_b93-lbl-bg",
+      "id": "tapux-edge-edge_feedback:validation_error_click:submit_fb_b95-lbl-bg",
       "type": "rectangle",
       "x": 2343,
       "y": 961,
@@ -40767,9 +40614,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1236668152,
+      "seed": 1460347430,
       "version": 1,
-      "versionNonce": 1677103085,
+      "versionNonce": 1211369195,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40779,7 +40626,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:validation_error_click:submit_fb_b93",
+          "edgeId": "edge_feedback:validation_error_click:submit_fb_b95",
           "fromScreenId": "feedback:validation_error",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40794,7 +40641,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:validation_error_click:submit_fb_b93-lbl-t",
+      "id": "tapux-edge-edge_feedback:validation_error_click:submit_fb_b95-lbl-t",
       "type": "text",
       "x": 2349,
       "y": 965,
@@ -40812,9 +40659,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1354287171,
+      "seed": 240870317,
       "version": 1,
-      "versionNonce": 2095431316,
+      "versionNonce": 1863663234,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40833,7 +40680,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:validation_error_click:submit_fb_b93",
+          "edgeId": "edge_feedback:validation_error_click:submit_fb_b95",
           "fromScreenId": "feedback:validation_error",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -40848,7 +40695,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submitting_result:failure_94",
+      "id": "tapux-edge-edge_feedback:submitting_result:failure_96",
       "type": "arrow",
       "x": 2450,
       "y": 1356,
@@ -40866,9 +40713,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 700223166,
+      "seed": 666667928,
       "version": 1,
-      "versionNonce": 1463880911,
+      "versionNonce": 1446066549,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40892,7 +40739,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submitting_result:failure_94",
+          "edgeId": "edge_feedback:submitting_result:failure_96",
           "fromScreenId": "feedback:submitting",
           "toScreenId": "feedback:submit_error",
           "trigger": "result",
@@ -40902,7 +40749,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submitting_result:failure_94-lbl-bg",
+      "id": "tapux-edge-edge_feedback:submitting_result:failure_96-lbl-bg",
       "type": "rectangle",
       "x": 2342,
       "y": 1389,
@@ -40923,9 +40770,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 779521997,
+      "seed": 1885106051,
       "version": 1,
-      "versionNonce": 1263261408,
+      "versionNonce": 1376250642,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40935,7 +40782,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submitting_result:failure_94",
+          "edgeId": "edge_feedback:submitting_result:failure_96",
           "fromScreenId": "feedback:submitting",
           "toScreenId": "feedback:submit_error",
           "trigger": "result",
@@ -40946,7 +40793,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submitting_result:failure_94-lbl-t",
+      "id": "tapux-edge-edge_feedback:submitting_result:failure_96-lbl-t",
       "type": "text",
       "x": 2348,
       "y": 1393,
@@ -40964,9 +40811,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 2041884510,
+      "seed": 2066864090,
       "version": 1,
-      "versionNonce": 1250970697,
+      "versionNonce": 1981258059,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -40985,7 +40832,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submitting_result:failure_94",
+          "edgeId": "edge_feedback:submitting_result:failure_96",
           "fromScreenId": "feedback:submitting",
           "toScreenId": "feedback:submit_error",
           "trigger": "result",
@@ -40996,7 +40843,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submitting_result:success_95",
+      "id": "tapux-edge-edge_feedback:submitting_result:success_97",
       "type": "arrow",
       "x": 2300,
       "y": 1202,
@@ -41014,9 +40861,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 27483304,
+      "seed": 61038542,
       "version": 1,
-      "versionNonce": 1528055863,
+      "versionNonce": 110821001,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -41048,7 +40895,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submitting_result:success_95",
+          "edgeId": "edge_feedback:submitting_result:success_97",
           "fromScreenId": "feedback:submitting",
           "toScreenId": "my",
           "trigger": "result",
@@ -41058,7 +40905,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submitting_result:success_95-lbl-bg",
+      "id": "tapux-edge-edge_feedback:submitting_result:success_97-lbl-bg",
       "type": "rectangle",
       "x": 2090,
       "y": 779,
@@ -41079,9 +40926,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 606152585,
+      "seed": 1272367595,
       "version": 1,
-      "versionNonce": 930950244,
+      "versionNonce": 290372998,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -41091,7 +40938,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submitting_result:success_95",
+          "edgeId": "edge_feedback:submitting_result:success_97",
           "fromScreenId": "feedback:submitting",
           "toScreenId": "my",
           "trigger": "result",
@@ -41102,7 +40949,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submitting_result:success_95-lbl-t",
+      "id": "tapux-edge-edge_feedback:submitting_result:success_97-lbl-t",
       "type": "text",
       "x": 2096,
       "y": 783,
@@ -41120,9 +40967,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 76339896,
+      "seed": 1958311060,
       "version": 1,
-      "versionNonce": 560051029,
+      "versionNonce": 1193794239,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -41141,7 +40988,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submitting_result:success_95",
+          "edgeId": "edge_feedback:submitting_result:success_97",
           "fromScreenId": "feedback:submitting",
           "toScreenId": "my",
           "trigger": "result",
@@ -41152,7 +40999,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_96",
+      "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_98",
       "type": "arrow",
       "x": 2600,
       "y": 1684,
@@ -41170,9 +41017,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1978026513,
+      "seed": 1743139847,
       "version": 1,
-      "versionNonce": 989605516,
+      "versionNonce": 596806072,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -41204,7 +41051,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submit_error_click:submit_fb_96",
+          "edgeId": "edge_feedback:submit_error_click:submit_fb_98",
           "fromScreenId": "feedback:submit_error",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -41218,7 +41065,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_96-lbl-bg",
+      "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_98-lbl-bg",
       "type": "rectangle",
       "x": 2568,
       "y": 1444,
@@ -41239,9 +41086,9 @@
         "type": 3,
         "value": 10
       },
-      "seed": 1918328034,
+      "seed": 1132875078,
       "version": 1,
-      "versionNonce": 1624333141,
+      "versionNonce": 383228087,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -41251,7 +41098,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submit_error_click:submit_fb_96",
+          "edgeId": "edge_feedback:submit_error_click:submit_fb_98",
           "fromScreenId": "feedback:submit_error",
           "fromControlId": "submit_fb",
           "fromControlIds": [
@@ -41266,7 +41113,7 @@
       }
     },
     {
-      "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_96-lbl-t",
+      "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_98-lbl-t",
       "type": "text",
       "x": 2574,
       "y": 1448,
@@ -41284,9 +41131,9 @@
       "frameId": null,
       "index": null,
       "roundness": null,
-      "seed": 1951603707,
+      "seed": 605880245,
       "version": 1,
-      "versionNonce": 1762277174,
+      "versionNonce": 1763876514,
       "isDeleted": false,
       "boundElements": null,
       "updated": 1700000000000,
@@ -41305,7 +41152,7 @@
         "tapux": {
           "version": 1,
           "role": "edge",
-          "edgeId": "edge_feedback:submit_error_click:submit_fb_96",
+          "edgeId": "edge_feedback:submit_error_click:submit_fb_98",
           "fromScreenId": "feedback:submit_error",
           "fromControlId": "submit_fb",
           "fromControlIds": [

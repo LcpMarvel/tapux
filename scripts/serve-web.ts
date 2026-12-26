@@ -24,7 +24,7 @@ const host = new TapuxDesktopHost(
       console.log(`[TapUX MCP] ${evt.kind}: ${evt.detail ?? ""}`);
     },
   },
-  distWeb,
+  { staticWebDir: distWeb, enableUiRoutes: true },
 );
 
 const actualPort = host.start(port);

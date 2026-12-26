@@ -13,8 +13,12 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  buildTableRowParams,
+  evalEnabledWhen,
   evalVisibleWhen,
+  formatFieldCondition,
   getActiveSurface,
+  interpolateTemplate,
   type PlayState,
   type ResolvedControl,
   type ResolvedGraph,
@@ -28,15 +32,20 @@ interface PlayViewProps {
   context: UserContext;
   onFieldChange: (baseScreenId: string, controlId: string, value: string | boolean) => void;
   onScrollChange: (isOverlay: boolean, index: number, scrollTop: number) => void;
-  onTriggerControl: (controlId: string, branchCondition?: string) => void;
-  onSimulateResult: (resultName: string) => void;
+  onTriggerControl: (
+    controlId: string,
+    branchCondition?: string,
+    runtimeParams?: Record<string, string>,
+  ) => void;
+  onSimulateResult: (resultName: string, branchCondition?: string) => void;
   onBack: () => void;
+  onCloseOverlay: () => void;
   onJumpState: (screenId: string) => void;
   onReset: () => void;
   onDismissNotice: () => void;
 }
 
-function isInteractiveControl(ctrl: ResolvedControl): boolean {
+function isInteractiveControl(ctrl: ResolvedControl, hasRule: boolean): boolean {
   return (
     ctrl.type === "button" ||
     ctrl.type === "input" ||
@@ -51,26 +60,34 @@ function isInteractiveControl(ctrl: ResolvedControl): boolean {
     ctrl.type === "item" ||
     ctrl.type === "tile" ||
     ctrl.type === "upload" ||
-    ((ctrl.type === "table" || ctrl.type === "card" || ctrl.type === "avatar") && Boolean(ctrl.action))
+    ((ctrl.type === "table" || ctrl.type === "card" || ctrl.type === "avatar") && hasRule)
   );
 }
 
 interface SurfaceBodyProps {
   screen: ResolvedScreen;
   values: Record<string, string | boolean>;
+  validationErrors: Record<string, string>;
+  params?: Record<string, string>;
   hotspotActive: boolean;
   isTopActive: boolean;
   scrollTop: number;
   selectedBranchByControl: Record<string, string>;
   onScroll: (top: number) => void;
   onFieldChange: (baseScreenId: string, controlId: string, value: string | boolean) => void;
-  onTriggerControl: (controlId: string, branchCondition?: string) => void;
+  onTriggerControl: (
+    controlId: string,
+    branchCondition?: string,
+    runtimeParams?: Record<string, string>,
+  ) => void;
   onBlankClick: () => void;
 }
 
 const SurfaceBody: React.FC<SurfaceBodyProps> = ({
   screen,
   values,
+  validationErrors,
+  params,
   hotspotActive,
   isTopActive,
   scrollTop,
@@ -122,11 +139,23 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
     [screen.controls, values, screen.baseScreenId],
   );
 
-  const renderControl = (ctrl: ResolvedControl): React.ReactNode => {
+  const renderControl = (rawCtrl: ResolvedControl): React.ReactNode => {
+    const ctrl: ResolvedControl = {
+      ...rawCtrl,
+      label: interpolateTemplate(rawCtrl.label, params),
+      ...(rawCtrl.subtitle ? { subtitle: interpolateTemplate(rawCtrl.subtitle, params) } : {}),
+      ...(rawCtrl.placeholder ? { placeholder: interpolateTemplate(rawCtrl.placeholder, params) } : {}),
+      ...(rawCtrl.badge ? { badge: interpolateTemplate(rawCtrl.badge, params) } : {}),
+      ...(rawCtrl.options ? { options: rawCtrl.options.map((o) => interpolateTemplate(o, params)) } : {}),
+    };
     const key = `${screen.baseScreenId}.${ctrl.id}`;
     const val = values[key];
-    const disabled = ctrl.effectiveDisabled;
-    const pulse = hotspotActive && isTopActive && isInteractiveControl(ctrl) && !disabled;
+    const fieldError = validationErrors[key];
+    const waitingDisabled = ctrl.effectiveDisabled;
+    const conditionMet = evalEnabledWhen(ctrl.enabledWhen, values, screen.baseScreenId);
+    const disabled = waitingDisabled || !conditionMet;
+    const hasRule = Boolean(ctrl.action) || screen.rules.some((r) => r.controlId === ctrl.id);
+    const pulse = hotspotActive && isTopActive && isInteractiveControl(ctrl, hasRule) && !disabled;
     const pulseCls = pulse ? "hotspot-pulse" : "";
 
     switch (ctrl.type) {
@@ -168,13 +197,17 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
         const isCompact = ctrl.size === "sm" || ctrl.group?.kind === "bar";
         const variantCls = disabled
           ? "disabled-btn"
-          : ctrl.variant ?? (!isCompact && ctrl.action ? "primary" : "secondary");
+          : ctrl.variant ?? (!isCompact && hasRule ? "primary" : "secondary");
+        const condHint = !waitingDisabled && !conditionMet && ctrl.enabledWhen
+          ? `需满足条件：${formatFieldCondition(ctrl.enabledWhen)}`
+          : undefined;
         return (
           <button
             key={ctrl.id}
             type="button"
             data-interactive="true"
             aria-disabled={disabled}
+            title={condHint}
             className={`wf-btn ${variantCls} ${isCompact ? "sm" : ""} ${pulseCls}`}
             onClick={(e) => {
               e.stopPropagation();
@@ -182,7 +215,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
             }}
           >
             {ctrl.label}
-            {disabled && !isCompact ? "（处理中）" : ""}
+            {waitingDisabled && !isCompact ? "（处理中）" : ""}
           </button>
         );
       }
@@ -214,7 +247,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
                     onClick={(e) => {
                       e.stopPropagation();
                       onFieldChange(screen.baseScreenId, ctrl.id, opt);
-                      if (ctrl.action) {
+                      if (hasRule) {
                         onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
                       }
                     }}
@@ -260,7 +293,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     onFieldChange(screen.baseScreenId, ctrl.id, opt);
-                    if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                    if (hasRule) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
                   }}
                 >
                   {opt}
@@ -282,15 +315,19 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
               type="text"
               disabled={disabled}
               className={`wf-input ${pulseCls}`}
+              style={fieldError ? { borderColor: "var(--danger)" } : undefined}
               value={typeof val === "string" ? val : ""}
               placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
               onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && ctrl.action) {
+                if (e.key === "Enter" && hasRule) {
                   onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
                 }
               }}
             />
+            {fieldError && (
+              <span style={{ fontSize: 11.5, color: "var(--danger)" }}>{fieldError}</span>
+            )}
           </label>
         );
 
@@ -334,7 +371,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
               placeholder={ctrl.placeholder ?? ctrl.label ?? "搜索..."}
               onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && ctrl.action) {
+                if (e.key === "Enter" && hasRule) {
                   onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
                 }
               }}
@@ -354,7 +391,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
               disabled={disabled}
               className="wf-searchbar-go"
               onClick={() => {
-                if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                if (hasRule) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
               }}
             >
               搜索
@@ -374,10 +411,14 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
               rows={3}
               disabled={disabled}
               className={`wf-textarea ${pulseCls}`}
+              style={fieldError ? { borderColor: "var(--danger)" } : undefined}
               value={typeof val === "string" ? val : ""}
               placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
               onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
             />
+            {fieldError && (
+              <span style={{ fontSize: 11.5, color: "var(--danger)" }}>{fieldError}</span>
+            )}
           </label>
         );
 
@@ -385,29 +426,36 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
       case "checkbox": {
         const checked = Boolean(val);
         return (
-          <label
-            key={ctrl.id}
-            data-interactive="true"
-            className={`wf-toggle-row ${pulseCls}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span style={{ fontSize: 13.5, fontWeight: 500 }}>{ctrl.label}</span>
-            <input
-              type="checkbox"
-              disabled={disabled}
-              checked={checked}
-              style={{ width: 17, height: 17, accentColor: "#2563eb", cursor: disabled ? "not-allowed" : "pointer" }}
-              onChange={(e) => {
-                onFieldChange(screen.baseScreenId, ctrl.id, e.target.checked);
-                if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
-              }}
-            />
-          </label>
+          <div key={ctrl.id} className="wf-field" data-interactive="true">
+            <label
+              className={`wf-toggle-row ${pulseCls}`}
+              style={fieldError ? { borderColor: "var(--danger)" } : undefined}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span style={{ fontSize: 13.5, fontWeight: 500 }}>
+                {ctrl.label}
+                {ctrl.required ? " *" : ""}
+              </span>
+              <input
+                type="checkbox"
+                disabled={disabled}
+                checked={checked}
+                style={{ width: 17, height: 17, accentColor: "#2563eb", cursor: disabled ? "not-allowed" : "pointer" }}
+                onChange={(e) => {
+                  onFieldChange(screen.baseScreenId, ctrl.id, e.target.checked);
+                  if (hasRule) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                }}
+              />
+            </label>
+            {fieldError && (
+              <span style={{ fontSize: 11.5, color: "var(--danger)" }}>{fieldError}</span>
+            )}
+          </div>
         );
       }
 
       case "card":
-        if (ctrl.action) {
+        if (hasRule) {
           return (
             <button
               key={ctrl.id}
@@ -450,7 +498,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
             className={`wf-tile ${ctrl.tone && ctrl.tone !== "default" ? ctrl.tone : ""} ${pulseCls}`}
             onClick={(e) => {
               e.stopPropagation();
-              if (ctrl.action) {
+              if (hasRule) {
                 onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
               }
             }}
@@ -485,7 +533,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
       case "table": {
         const cols = ctrl.options && ctrl.options.length > 0 ? ctrl.options : ["名称", "状态"];
         const rows = ctrl.rows && ctrl.rows.length > 0 ? ctrl.rows : [cols.map(() => "—")];
-        const clickable = Boolean(ctrl.action) && !disabled;
+        const clickable = hasRule && !disabled;
         return (
           <div key={ctrl.id} className="wf-field" data-interactive={clickable ? "true" : undefined}>
             {ctrl.label && ctrl.label !== ctrl.id && <span className="wf-field-label">{ctrl.label}</span>}
@@ -506,7 +554,11 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
                       onClick={(e) => {
                         if (!clickable) return;
                         e.stopPropagation();
-                        onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                        onTriggerControl(
+                          ctrl.id,
+                          selectedBranchByControl[ctrl.id],
+                          buildTableRowParams(cols, row, rIdx),
+                        );
                       }}
                     >
                       {cols.map((_c, cIdx) => (
@@ -640,7 +692,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
                       } else {
                         onFieldChange(screen.baseScreenId, ctrl.id, opt);
                       }
-                      if (ctrl.action) {
+                      if (hasRule) {
                         onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
                       }
                     }}
@@ -752,7 +804,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
             onClick={(e) => {
               e.stopPropagation();
               onFieldChange(screen.baseScreenId, ctrl.id, pickedName ? "" : "示例文件.pdf");
-              if (ctrl.action) {
+              if (hasRule) {
                 onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
               }
             }}
@@ -791,7 +843,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
             {ctrl.badge && <span className="wf-badge">{ctrl.badge}</span>}
           </>
         );
-        if (ctrl.action) {
+        if (hasRule) {
           return (
             <button
               key={ctrl.id}
@@ -904,7 +956,9 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
         }
         out.push(
           <section key={`${sec.id}_${i}`} className={`wf-section ${sec.tone ?? ""}`}>
-            {sec.title && <div className="wf-section-title">{sec.title}</div>}
+            {sec.title && (
+              <div className="wf-section-title">{interpolateTemplate(sec.title, params)}</div>
+            )}
             {renderFlowItems(batch)}
           </section>,
         );
@@ -988,6 +1042,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
   onTriggerControl,
   onSimulateResult,
   onBack,
+  onCloseOverlay,
   onJumpState,
   onReset,
   onDismissNotice,
@@ -998,7 +1053,10 @@ export const PlayView: React.FC<PlayViewProps> = ({
   const hotspotTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (!playState.toast) return;
+    if (!playState.toast) {
+      setVisibleToast(null);
+      return;
+    }
     setVisibleToast(playState.toast);
     const t = setTimeout(() => setVisibleToast(null), 2600);
     return () => clearTimeout(t);
@@ -1026,21 +1084,39 @@ export const PlayView: React.FC<PlayViewProps> = ({
     hotspotTimer.current = setTimeout(() => setHotspotActive(false), 650);
   };
 
-  // Detect conditional branches on active surface
+  // Detect conditional branches on active surface (both inline `branch` and multiple `on ... when` rules)
   const branchOptions = useMemo(() => {
     if (!activeSurface) return [];
-    const list: Array<{ controlId: string; controlLabel: string; conditions: string[] }> = [];
+    const byCtrl = new Map<string, { controlId: string; controlLabel: string; conditions: string[]; hasInlineBranches: boolean }>();
     for (const rule of activeSurface.rules) {
-      if (rule.controlId && rule.branches && rule.branches.length > 0) {
-        const ctrl = activeSurface.controls.find((c) => c.id === rule.controlId);
-        list.push({
-          controlId: rule.controlId,
-          controlLabel: ctrl?.label ?? rule.controlId,
-          conditions: rule.branches.map((b) => b.condition),
-        });
+      if (!rule.controlId) continue;
+      const ctrl = activeSurface.controls.find((c) => c.id === rule.controlId);
+      const label = ctrl ? interpolateTemplate(ctrl.label) : rule.controlId;
+      const conds: string[] = [];
+      let hasInline = false;
+      if (rule.branches && rule.branches.length > 0) {
+        hasInline = true;
+        conds.push(...rule.branches.map((b) => b.condition));
       }
+      if (rule.condition) {
+        conds.push(rule.condition);
+      }
+      if (conds.length === 0) continue;
+      const entry = byCtrl.get(rule.controlId) ?? {
+        controlId: rule.controlId,
+        controlLabel: label,
+        conditions: [],
+        hasInlineBranches: false,
+      };
+      if (hasInline) entry.hasInlineBranches = true;
+      for (const c of conds) {
+        if (!entry.conditions.includes(c)) entry.conditions.push(c);
+      }
+      byCtrl.set(rule.controlId, entry);
     }
-    return list;
+    return Array.from(byCtrl.values()).filter(
+      (e) => e.conditions.length >= 2 || e.hasInlineBranches,
+    );
   }, [activeSurface]);
 
   // Variants of the current active surface's base screen
@@ -1112,8 +1188,8 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     </button>
                   )}
                 </div>
-                <div className="device-nav-title" title={hostPage.title}>
-                  {hostPage.title}
+                <div className="device-nav-title" title={interpolateTemplate(hostPage.title, topPageEntry?.params)}>
+                  {interpolateTemplate(hostPage.title, topPageEntry?.params)}
                 </div>
                 <span className="device-nav-id mono" title={`#${hostPage.id}`}>
                   #{hostPage.id}
@@ -1124,6 +1200,8 @@ export const PlayView: React.FC<PlayViewProps> = ({
                 key={hostPage.id}
                 screen={hostPage}
                 values={playState.values}
+                validationErrors={playState.validationErrors}
+                params={topPageEntry?.params}
                 hotspotActive={hotspotActive}
                 isTopActive={!isOverlay}
                 scrollTop={topPageEntry?.scrollTop ?? 0}
@@ -1185,6 +1263,10 @@ export const PlayView: React.FC<PlayViewProps> = ({
             const ovScreen = graph.screens.get(ov.activeScreenId);
             if (!ovScreen) return null;
             const isTop = idx === playState.overlays.length - 1;
+            const stackedParams: Record<string, string> = { ...(topPageEntry?.params ?? {}) };
+            for (let k = 0; k <= idx; k++) {
+              if (playState.overlays[k].params) Object.assign(stackedParams, playState.overlays[k].params);
+            }
             const layoutCls =
               ov.kind === "modal"
                 ? "modal"
@@ -1214,11 +1296,13 @@ export const PlayView: React.FC<PlayViewProps> = ({
                       <ArrowLeft size={14} />
                       <span>返回</span>
                     </button>
-                    <div className="device-nav-title">{ovScreen.title}</div>
+                    <div className="device-nav-title">
+                      {interpolateTemplate(ovScreen.title, stackedParams)}
+                    </div>
                     <button
                       type="button"
                       className="device-nav-btn"
-                      onClick={onBack}
+                      onClick={onCloseOverlay}
                       aria-label="关闭"
                     >
                       <X size={15} />
@@ -1229,6 +1313,8 @@ export const PlayView: React.FC<PlayViewProps> = ({
                     key={ovScreen.id}
                     screen={ovScreen}
                     values={playState.values}
+                    validationErrors={playState.validationErrors}
+                    params={stackedParams}
                     hotspotActive={hotspotActive}
                     isTopActive={isTop}
                     scrollTop={ov.scrollTop}
@@ -1278,11 +1364,39 @@ export const PlayView: React.FC<PlayViewProps> = ({
             <div style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)" }}>
               模拟异步结果（当前处于等待态）
             </div>
-            {activeSurface.resultRules.map((r) => {
+            {activeSurface.resultRules.flatMap((r) => {
               const name = r.resultName ?? "result";
               const isSuccess = name === "success" || name === "ok";
               const isFailure = name === "failure" || name === "error" || name === "fail";
-              return (
+              const baseLabel = isSuccess
+                ? "模拟成功"
+                : isFailure
+                  ? "模拟失败"
+                  : `模拟 ${name}`;
+
+              if (r.branches && r.branches.length > 0) {
+                return r.branches.map((b) => (
+                  <button
+                    key={`${r.id}:${b.condition}`}
+                    type="button"
+                    className={`sim-result-btn ${isSuccess ? "success" : isFailure ? "failure" : ""}`}
+                    onClick={() => onSimulateResult(name, b.condition)}
+                  >
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      {isSuccess ? (
+                        <CheckCircle2 size={15} />
+                      ) : isFailure ? (
+                        <XCircle size={15} />
+                      ) : (
+                        <GitBranch size={14} />
+                      )}
+                      <span>{`${baseLabel} · ${b.condition}`}</span>
+                    </span>
+                  </button>
+                ));
+              }
+
+              return [
                 <button
                   key={r.id}
                   type="button"
@@ -1305,8 +1419,8 @@ export const PlayView: React.FC<PlayViewProps> = ({
                           : `模拟 ${name}`}
                     </span>
                   </span>
-                </button>
-              );
+                </button>,
+              ];
             })}
           </div>
         )}

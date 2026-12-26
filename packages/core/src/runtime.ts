@@ -1,6 +1,8 @@
 import type {
   ActionStep,
   DrawerPlacement,
+  FieldCondition,
+  ResolvedControl,
   ResolvedGraph,
   ResolvedScreen,
   SurfaceKind,
@@ -9,11 +11,14 @@ import type {
   VisibleWhenExpr,
 } from "./types.ts";
 import { resolveStateTarget } from "./resolver.ts";
+import { interpolateTemplate } from "./dsl.ts";
+export { interpolateTemplate } from "./dsl.ts";
 
 export interface PageStackEntry {
   baseScreenId: string;
   activeScreenId: string;
   scrollTop: number;
+  params?: Record<string, string>;
 }
 
 export interface OverlayStackEntry {
@@ -22,6 +27,7 @@ export interface OverlayStackEntry {
   kind: SurfaceKind;
   placement?: DrawerPlacement;
   scrollTop: number;
+  params?: Record<string, string>;
 }
 
 export interface SubmitEventRecord {
@@ -36,6 +42,8 @@ export interface PlayState {
   pageStack: PageStackEntry[];
   overlays: OverlayStackEntry[];
   values: Record<string, string | boolean>;
+  recordKeyByScreen: Record<string, string>;
+  validationErrors: Record<string, string>;
   submitCount: number;
   submitEvents: SubmitEventRecord[];
   directStateJump: boolean;
@@ -44,27 +52,139 @@ export interface PlayState {
   lastAction?: string;
 }
 
+function computeParamsKey(params?: Record<string, string>): string | undefined {
+  if (!params) return undefined;
+  const keys = Object.keys(params).sort();
+  if (keys.length === 0) return undefined;
+  return JSON.stringify(keys.map((k) => [k, params[k]]));
+}
+
 /**
- * Evaluates a declarative `visibleWhen` condition against current ephemeral Play field values.
+ * Shared predicate determining whether triggering a control counts as a form submission
+ * that should enforce `required` field validation.
+ * Opening picker/helper overlays, dismissing, or secondary navigation never blocks on form `required`.
  */
-export function evalVisibleWhen(
-  expr: VisibleWhenExpr | undefined,
+export function isFormSubmissionAction(
+  ctrl: Pick<ResolvedControl, "type" | "variant">,
+  trigger: TransitionRule["trigger"],
+  steps: ActionStep[],
+  entersWaiting: boolean,
+  hasBranches: boolean,
+): boolean {
+  if (steps.length === 0) return false;
+  if (steps.every((s) => s.type === "close" || s.type === "back")) return false;
+  if (entersWaiting) return true;
+  if (hasBranches) return false;
+  if (steps.some((s) => s.type === "open")) return false;
+  if (trigger === "submit" && ctrl.type !== "searchbar") return true;
+  if (
+    ctrl.type === "button" &&
+    (ctrl.variant === "primary" || ctrl.variant === "danger") &&
+    steps.some((s) => s.type === "navigate" || s.type === "toast")
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function evalSingleClause(
+  clause: VisibleWhenExpr,
+  values: Record<string, string | boolean>,
+  baseScreenId: string,
+): boolean {
+  const fullKey = clause.field.includes(".") ? clause.field : `${baseScreenId}.${clause.field}`;
+  const rawVal = values[fullKey] ?? values[clause.field];
+  const valStr = rawVal === undefined ? "" : String(rawVal);
+
+  if (clause.op === "truthy") {
+    if (typeof rawVal === "boolean") return rawVal;
+    return valStr.trim().length > 0 && valStr !== "false" && valStr !== "off";
+  }
+  if (clause.op === "falsy") {
+    if (typeof rawVal === "boolean") return !rawVal;
+    return valStr.trim().length === 0 || valStr === "false" || valStr === "off";
+  }
+  const wantTrue = clause.value === "on" || clause.value === "checked" || clause.value === "true";
+  const wantFalse = clause.value === "off" || clause.value === "unchecked" || clause.value === "false";
+  const isTrue = rawVal === true || valStr === "true" || valStr === "on";
+  const isFalse = rawVal === false || valStr === "false" || valStr === "off" || rawVal === undefined;
+
+  if (clause.op === "=") {
+    if (wantTrue) return isTrue;
+    if (wantFalse) return isFalse;
+    return valStr === clause.value;
+  }
+  if (clause.op === "!=") {
+    if (wantTrue) return !isTrue;
+    if (wantFalse) return !isFalse;
+    return valStr !== clause.value;
+  }
+  // Substring match (`~`)
+  return valStr.includes(clause.value);
+}
+
+/**
+ * Evaluates a declarative `visibleWhen` or `enabledWhen` condition against current ephemeral Play values.
+ */
+export function evalFieldCondition(
+  expr: FieldCondition | undefined,
   values: Record<string, string | boolean>,
   baseScreenId: string,
 ): boolean {
   if (!expr) return true;
-  const fullKey = expr.field.includes(".") ? expr.field : `${baseScreenId}.${expr.field}`;
-  const rawVal = values[fullKey] ?? values[expr.field];
-  const valStr = rawVal === undefined ? "" : String(rawVal);
+  if ("clauses" in expr) {
+    return expr.combinator === "or"
+      ? expr.clauses.some((c) => evalSingleClause(c, values, baseScreenId))
+      : expr.clauses.every((c) => evalSingleClause(c, values, baseScreenId));
+  }
+  return evalSingleClause(expr, values, baseScreenId);
+}
 
-  if (expr.op === "=") {
-    return valStr === expr.value || (expr.value === "on" && valStr === "true") || (expr.value === "off" && valStr === "false");
+export function evalVisibleWhen(
+  expr: FieldCondition | undefined,
+  values: Record<string, string | boolean>,
+  baseScreenId: string,
+): boolean {
+  return evalFieldCondition(expr, values, baseScreenId);
+}
+
+export function evalEnabledWhen(
+  expr: FieldCondition | undefined,
+  values: Record<string, string | boolean>,
+  baseScreenId: string,
+): boolean {
+  return evalFieldCondition(expr, values, baseScreenId);
+}
+
+/**
+ * Builds item params for a clicked table row using both header column names and 1-based `colN` keys.
+ */
+export function buildTableRowParams(
+  cols: string[],
+  row: string[],
+  rowIndex: number,
+): Record<string, string> {
+  const params: Record<string, string> = {
+    rowIndex: String(rowIndex + 1),
+    row: row.join(" | "),
+  };
+  for (let i = 0; i < Math.max(cols.length, row.length); i++) {
+    const val = row[i] ?? "";
+    params[`col${i + 1}`] = val;
+    if (cols[i]) {
+      params[cols[i].trim()] = val;
+    }
   }
-  if (expr.op === "!=") {
-    return valStr !== expr.value;
+  return params;
+}
+
+export function getActiveParams(state: PlayState): Record<string, string> {
+  const topPage = state.pageStack[state.pageStack.length - 1];
+  const merged: Record<string, string> = { ...(topPage?.params ?? {}) };
+  for (const ov of state.overlays) {
+    if (ov.params) Object.assign(merged, ov.params);
   }
-  // Substring match (`~`)
-  return valStr.includes(expr.value);
+  return merged;
 }
 
 function initDefaultValues(graph: ResolvedGraph): Record<string, string | boolean> {
@@ -97,6 +217,8 @@ export function createPlayState(graph: ResolvedGraph, startScreenId?: string): P
       pageStack: [],
       overlays: [],
       values,
+      recordKeyByScreen: {},
+      validationErrors: {},
       submitCount: 0,
       submitEvents: [],
       directStateJump: false,
@@ -115,6 +237,8 @@ export function createPlayState(graph: ResolvedGraph, startScreenId?: string): P
       pageStack: [basePage],
       overlays: [],
       values,
+      recordKeyByScreen: {},
+      validationErrors: {},
       submitCount: 0,
       submitEvents: [],
       directStateJump: false,
@@ -127,6 +251,8 @@ export function createPlayState(graph: ResolvedGraph, startScreenId?: string): P
       pageStack: [basePage],
       overlays: [],
       values,
+      recordKeyByScreen: {},
+      validationErrors: {},
       submitCount: 0,
       submitEvents: [],
       directStateJump: false,
@@ -146,6 +272,8 @@ export function createPlayState(graph: ResolvedGraph, startScreenId?: string): P
         },
       ],
       values,
+      recordKeyByScreen: {},
+      validationErrors: {},
       submitCount: 0,
       submitEvents: [],
       directStateJump: Boolean(target.variantOf),
@@ -162,6 +290,8 @@ export function createPlayState(graph: ResolvedGraph, startScreenId?: string): P
     ],
     overlays: [],
     values,
+    recordKeyByScreen: {},
+    validationErrors: {},
     submitCount: 0,
     submitEvents: [],
     directStateJump: Boolean(target.variantOf),
@@ -199,12 +329,16 @@ export function setFieldValue(
   controlId: string,
   value: string | boolean,
 ): PlayState {
+  const key = `${baseScreenId}.${controlId}`;
+  const nextErrors = { ...state.validationErrors };
+  delete nextErrors[key];
   return {
     ...state,
     values: {
       ...state.values,
-      [`${baseScreenId}.${controlId}`]: value,
+      [key]: value,
     },
+    validationErrors: nextErrors,
     notice: undefined,
   };
 }
@@ -227,6 +361,25 @@ function rawScreenMapFromGraph(graph: ResolvedGraph) {
   return new Map(graph.document.screens.map((s) => [s.id, s]));
 }
 
+function resetScreenValuesToDefault(
+  graph: ResolvedGraph,
+  values: Record<string, string | boolean>,
+  baseScreenId: string,
+): void {
+  const defaults = initDefaultValues(graph);
+  const prefix = `${baseScreenId}.`;
+  for (const k of Object.keys(values)) {
+    if (k.startsWith(prefix)) {
+      values[k] = defaults[k] ?? "";
+    }
+  }
+  for (const k of Object.keys(defaults)) {
+    if (k.startsWith(prefix)) {
+      values[k] = defaults[k];
+    }
+  }
+}
+
 function executeSteps(
   graph: ResolvedGraph,
   state: PlayState,
@@ -234,11 +387,29 @@ function executeSteps(
   keep?: string[],
   reset?: string[],
   actionDesc?: string,
+  runtimeParams?: Record<string, string>,
 ): PlayState {
-  let pageStack = state.pageStack.map((p) => ({ ...p }));
-  let overlays = state.overlays.map((o) => ({ ...o }));
+  let pageStack = state.pageStack.map((p) => ({
+    ...p,
+    ...(p.params ? { params: { ...p.params } } : {}),
+  }));
+  let overlays = state.overlays.map((o) => ({
+    ...o,
+    ...(o.params ? { params: { ...o.params } } : {}),
+  }));
   const values = { ...state.values };
+  const recordKeyByScreen = { ...(state.recordKeyByScreen ?? {}) };
   const rawMap = rawScreenMapFromGraph(graph);
+
+  const syncRecordScope = (targetBaseId: string, mergedParams?: Record<string, string>) => {
+    const nextKey = computeParamsKey(mergedParams);
+    if (!nextKey) return;
+    const prevKey = recordKeyByScreen[targetBaseId];
+    if (prevKey !== undefined && prevKey !== nextKey) {
+      resetScreenValuesToDefault(graph, values, targetBaseId);
+    }
+    recordKeyByScreen[targetBaseId] = nextKey;
+  };
 
   // Honor explicit `reset` fields unless protected by `keep`
   const keepSet = new Set(keep ?? []);
@@ -254,10 +425,15 @@ function executeSteps(
   }
 
   let toast: PlayState["toast"] = undefined;
+  const activeParamsBefore = getActiveParams(state);
 
   for (const step of steps) {
     if (step.type === "toast") {
-      toast = { message: step.message, id: Date.now() + Math.floor(Math.random() * 1000) };
+      const mergedForToast = { ...activeParamsBefore, ...(runtimeParams ?? {}) };
+      toast = {
+        message: interpolateTemplate(step.message, mergedForToast),
+        id: Date.now() + Math.floor(Math.random() * 1000),
+      };
       continue;
     }
     if (step.type === "close") {
@@ -275,17 +451,28 @@ function executeSteps(
     } else if (step.type === "open") {
       const target = graph.screens.get(step.target);
       if (target) {
+        const mergedParams =
+          runtimeParams || step.params
+            ? { ...(runtimeParams ?? {}), ...(step.params ?? {}) }
+            : undefined;
+        syncRecordScope(target.baseScreenId, mergedParams);
         overlays.push({
           baseScreenId: target.baseScreenId,
           activeScreenId: target.id,
           kind: target.kind !== "page" ? target.kind : step.kind,
           placement: target.placement ?? step.placement,
           scrollTop: 0,
+          ...(mergedParams ? { params: mergedParams } : {}),
         });
       }
     } else if (step.type === "navigate") {
       const target = graph.screens.get(step.target);
       if (target) {
+        const mergedParams =
+          runtimeParams || step.params
+            ? { ...(runtimeParams ?? {}), ...(step.params ?? {}) }
+            : undefined;
+        syncRecordScope(target.baseScreenId, mergedParams);
         if (target.kind !== "page") {
           overlays.push({
             baseScreenId: target.baseScreenId,
@@ -293,6 +480,7 @@ function executeSteps(
             kind: target.kind,
             placement: target.placement,
             scrollTop: 0,
+            ...(mergedParams ? { params: mergedParams } : {}),
           });
         } else {
           // If navigating back to a page already in the stack (e.g., success -> upgrade), pop to it so scroll & form values stay preserved!
@@ -302,18 +490,20 @@ function executeSteps(
             pageStack[existingIdx] = {
               ...pageStack[existingIdx],
               activeScreenId: target.id,
+              ...(mergedParams ? { params: mergedParams } : {}),
             };
           } else {
             pageStack.push({
               baseScreenId: target.baseScreenId,
               activeScreenId: target.id,
               scrollTop: 0,
+              ...(mergedParams ? { params: mergedParams } : {}),
             });
           }
         }
       }
     } else if (step.type === "state") {
-      // Normal in-screen state switch does NOT push a new back-stack entry!
+      // Normal in-screen state switch does NOT push a new back-stack entry and preserves surface params!
       if (overlays.length > 0) {
         const top = overlays[overlays.length - 1];
         const nextId = resolveStateTarget(
@@ -326,6 +516,9 @@ function executeSteps(
           top.activeScreenId = nextScreen.id;
           top.kind = nextScreen.kind !== "page" ? nextScreen.kind : top.kind;
           top.placement = nextScreen.placement ?? top.placement;
+          if (step.params) {
+            top.params = { ...(top.params ?? {}), ...step.params };
+          }
         }
       } else if (pageStack.length > 0) {
         const top = pageStack[pageStack.length - 1];
@@ -336,6 +529,9 @@ function executeSteps(
         );
         if (graph.screens.has(nextId)) {
           top.activeScreenId = nextId;
+          if (step.params) {
+            top.params = { ...(top.params ?? {}), ...step.params };
+          }
         }
       }
     }
@@ -346,6 +542,8 @@ function executeSteps(
     pageStack,
     overlays,
     values,
+    recordKeyByScreen,
+    validationErrors: {},
     directStateJump: false,
     notice: undefined,
     toast,
@@ -353,11 +551,40 @@ function executeSteps(
   };
 }
 
+function getMissingRequiredControls(
+  surface: ResolvedScreen,
+  values: Record<string, string | boolean>,
+): ResolvedControl[] {
+  const missing: ResolvedControl[] = [];
+  for (const ctrl of surface.controls) {
+    if (!ctrl.required || ctrl.effectiveDisabled) continue;
+    if (!evalVisibleWhen(ctrl.visibleWhen, values, surface.baseScreenId)) continue;
+    const key = `${surface.baseScreenId}.${ctrl.id}`;
+    const val = values[key];
+    if (ctrl.type === "checkbox" || ctrl.type === "switch") {
+      if (val !== true) missing.push(ctrl);
+    } else if (
+      ctrl.type === "input" ||
+      ctrl.type === "textarea" ||
+      ctrl.type === "select" ||
+      ctrl.type === "radio" ||
+      ctrl.type === "chips" ||
+      ctrl.type === "upload"
+    ) {
+      if (typeof val !== "string" || val.trim().length === 0) {
+        missing.push(ctrl);
+      }
+    }
+  }
+  return missing;
+}
+
 export function triggerControl(
   graph: ResolvedGraph,
   state: PlayState,
   controlId: string,
   branchCondition?: string,
+  runtimeParams?: Record<string, string>,
 ): PlayState {
   const { surface } = getActiveSurface(graph, state);
   if (!surface) return state;
@@ -380,6 +607,24 @@ export function triggerControl(
         },
       ],
       lastAction: `忽略已禁用控件「${ctrl.label}」`,
+    };
+  }
+
+  // Conditional enable guard (`enabledWhen`)
+  if (ctrl.enabledWhen && !evalEnabledWhen(ctrl.enabledWhen, state.values, surface.baseScreenId)) {
+    return {
+      ...state,
+      submitEvents: [
+        ...state.submitEvents,
+        {
+          timestamp: Date.now(),
+          screenId: surface.id,
+          controlId,
+          ignored: true,
+          reason: "enabledWhen not satisfied",
+        },
+      ],
+      lastAction: `条件未满足，「${ctrl.label}」暂不可用`,
     };
   }
 
@@ -445,6 +690,44 @@ export function triggerControl(
     return false;
   });
 
+  // Enforce `required` validation ONLY on genuine form submissions (never on picker/helper overlays or secondary nav)
+  const isFormSubmitAction = isFormSubmissionAction(
+    ctrl,
+    chosenRule.trigger,
+    steps,
+    entersWaiting,
+    Boolean(chosenRule.branches && chosenRule.branches.length > 0),
+  );
+
+  if (isFormSubmitAction) {
+    const missing = getMissingRequiredControls(surface, state.values);
+    if (missing.length > 0) {
+      const validationErrors: Record<string, string> = {};
+      for (const mc of missing) {
+        validationErrors[`${surface.baseScreenId}.${mc.id}`] =
+          mc.type === "checkbox" || mc.type === "switch"
+            ? `请先勾选「${mc.label}」`
+            : `请填写「${mc.label}」`;
+      }
+      return {
+        ...state,
+        validationErrors,
+        submitEvents: [
+          ...state.submitEvents,
+          {
+            timestamp: Date.now(),
+            screenId: surface.id,
+            controlId,
+            ignored: true,
+            reason: `missing required: ${missing.map((m) => m.id).join(", ")}`,
+          },
+        ],
+        notice: `请先完成必填项：${missing.map((m) => `「${m.label}」`).join("、")}`,
+        lastAction: `提交被拦截：缺少必填项 ${missing.map((m) => `「${m.label}」`).join("、")}`,
+      };
+    }
+  }
+
   let nextState = state;
   if (entersWaiting || (chosenRule.trigger === "submit" && ctrl.type !== "searchbar")) {
     nextState = {
@@ -462,6 +745,21 @@ export function triggerControl(
     };
   }
 
+  // Merge implicit item fields (for tile/card/item) + runtimeParams (e.g. clicked table row)
+  const implicitParams: Record<string, string> | undefined =
+    ctrl.type === "tile" || ctrl.type === "card" || ctrl.type === "item" || ctrl.type === "avatar"
+      ? {
+          id: ctrl.id,
+          label: ctrl.label,
+          ...(ctrl.subtitle ? { subtitle: ctrl.subtitle } : {}),
+          ...(ctrl.badge ? { badge: ctrl.badge } : {}),
+        }
+      : undefined;
+  const mergedRuntimeParams =
+    implicitParams || runtimeParams
+      ? { ...(implicitParams ?? {}), ...(runtimeParams ?? {}) }
+      : undefined;
+
   return executeSteps(
     graph,
     nextState,
@@ -469,6 +767,7 @@ export function triggerControl(
     keep,
     reset,
     `点击「${ctrl.label}」${branchCondition ? ` [${branchCondition}]` : ""}`,
+    mergedRuntimeParams,
   );
 }
 
@@ -476,12 +775,27 @@ export function simulateResult(
   graph: ResolvedGraph,
   state: PlayState,
   resultName: string,
+  branchCondition?: string,
 ): PlayState {
   const { surface } = getActiveSurface(graph, state);
   if (!surface) return state;
 
   const rule = surface.resultRules.find((r) => r.resultName === resultName);
   if (!rule) return state;
+
+  if (rule.branches && rule.branches.length > 0) {
+    const chosen =
+      (branchCondition ? rule.branches.find((b) => b.condition === branchCondition) : undefined) ??
+      rule.branches[0];
+    return executeSteps(
+      graph,
+      state,
+      chosen.steps,
+      chosen.keep,
+      chosen.reset,
+      `模拟结果：${resultName} [${chosen.condition}]`,
+    );
+  }
 
   return executeSteps(
     graph,
@@ -491,6 +805,21 @@ export function simulateResult(
     rule.reset,
     `模拟结果：${resultName}`,
   );
+}
+
+export function triggerClose(graph: ResolvedGraph, state: PlayState): PlayState {
+  const { surface } = getActiveSurface(graph, state);
+  if (surface?.closeRule) {
+    return executeSteps(
+      graph,
+      state,
+      surface.closeRule.steps,
+      surface.closeRule.keep,
+      surface.closeRule.reset,
+      `关闭（${surface.id}）`,
+    );
+  }
+  return triggerBack(graph, state);
 }
 
 export function triggerBack(graph: ResolvedGraph, state: PlayState): PlayState {
@@ -510,6 +839,7 @@ export function triggerBack(graph: ResolvedGraph, state: PlayState): PlayState {
     return {
       ...state,
       overlays: state.overlays.slice(0, -1),
+      validationErrors: {},
       notice: undefined,
       lastAction: "返回：关闭顶层浮层",
     };
@@ -518,6 +848,7 @@ export function triggerBack(graph: ResolvedGraph, state: PlayState): PlayState {
     return {
       ...state,
       pageStack: state.pageStack.slice(0, -1),
+      validationErrors: {},
       notice: undefined,
       lastAction: "返回：上一页",
     };
@@ -542,6 +873,7 @@ export function jumpToScreenOrState(
       kind: target.kind,
       placement: target.placement,
       scrollTop: existingIdx !== -1 ? overlays[existingIdx].scrollTop : 0,
+      ...(existingIdx !== -1 && overlays[existingIdx].params ? { params: overlays[existingIdx].params } : {}),
     };
     if (existingIdx !== -1) {
       overlays[existingIdx] = nextEntry;
@@ -551,6 +883,7 @@ export function jumpToScreenOrState(
     return {
       ...state,
       overlays,
+      validationErrors: {},
       directStateJump: Boolean(target.variantOf),
       notice: target.variantOf
         ? `已直接切换到状态「${target.id}」（仅用于预览呈现，不证明主路径可达）`
@@ -571,6 +904,7 @@ export function jumpToScreenOrState(
       ...state,
       pageStack,
       overlays: [],
+      validationErrors: {},
       directStateJump: Boolean(target.variantOf),
       notice: target.variantOf
         ? `已直接切换到状态「${target.id}」（仅用于预览呈现，不证明主路径可达）`
@@ -589,6 +923,7 @@ export function jumpToScreenOrState(
       },
     ],
     overlays: [],
+    validationErrors: {},
     directStateJump: Boolean(target.variantOf),
     notice: target.variantOf
       ? `已直接切换到状态「${target.id}」（仅用于预览呈现，不证明主路径可达）`
@@ -621,6 +956,7 @@ export function reconcilePlayState(newGraph: ResolvedGraph, prev: PlayState): Pl
         baseScreenId: sc.baseScreenId,
         activeScreenId: sc.id,
         scrollTop: entry.scrollTop,
+        ...(entry.params ? { params: { ...entry.params } } : {}),
       });
     } else if (newGraph.screens.has(entry.baseScreenId)) {
       notices.push(`当前状态 "${entry.activeScreenId}" 已被移除，已退回「${entry.baseScreenId}」默认态`);
@@ -628,6 +964,7 @@ export function reconcilePlayState(newGraph: ResolvedGraph, prev: PlayState): Pl
         baseScreenId: entry.baseScreenId,
         activeScreenId: entry.baseScreenId,
         scrollTop: entry.scrollTop,
+        ...(entry.params ? { params: { ...entry.params } } : {}),
       });
     } else {
       notices.push(`页面 "${entry.baseScreenId}" 已被移除`);
@@ -660,6 +997,7 @@ export function reconcilePlayState(newGraph: ResolvedGraph, prev: PlayState): Pl
         kind: sc.kind !== "page" ? sc.kind : ov.kind,
         placement: sc.placement,
         scrollTop: ov.scrollTop,
+        ...(ov.params ? { params: { ...ov.params } } : {}),
       });
     } else if (newGraph.screens.has(ov.baseScreenId)) {
       const sc = newGraph.screens.get(ov.baseScreenId)!;
@@ -670,6 +1008,7 @@ export function reconcilePlayState(newGraph: ResolvedGraph, prev: PlayState): Pl
         kind: sc.kind !== "page" ? sc.kind : ov.kind,
         placement: sc.placement,
         scrollTop: ov.scrollTop,
+        ...(ov.params ? { params: { ...ov.params } } : {}),
       });
     } else {
       notices.push(`浮层 "${ov.baseScreenId}" 已被移除`);

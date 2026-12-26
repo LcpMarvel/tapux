@@ -180,7 +180,7 @@ export const McpSetupModal: React.FC<McpSetupModalProps> = ({
                       </span>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      {onInstallAgent && (
+                      {onInstallAgent && selected.available !== false && (
                         <button
                           type="button"
                           className="icon-btn bordered"
@@ -236,6 +236,38 @@ export const McpSetupModal: React.FC<McpSetupModalProps> = ({
                           已自动备份原配置：{installFeedback.backupPath}
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {selected.available === false && (
+                    <div
+                      style={{
+                        marginBottom: 8,
+                        padding: "7px 10px",
+                        borderRadius: 8,
+                        fontSize: 12,
+                        background: "#fef2f2",
+                        border: "1px solid #fecaca",
+                        color: "#b91c1c",
+                      }}
+                    >
+                      {selected.error ?? "未找到可用的 tapux-mcp 可执行文件，请重新安装或构建独立二进制。"}
+                    </div>
+                  )}
+
+                  {!onInstallAgent && selected.available !== false && (
+                    <div
+                      style={{
+                        marginBottom: 8,
+                        padding: "6px 10px",
+                        borderRadius: 8,
+                        fontSize: 11.5,
+                        background: "var(--bg-subtle)",
+                        border: "1px solid var(--border)",
+                        color: "var(--ink-muted)",
+                      }}
+                    >
+                      当前为浏览器预览模式，为保障本机配置安全已隐藏一键写入入口；请复制下方配置或在 TapUX 桌面应用内一键接入。
                     </div>
                   )}
 

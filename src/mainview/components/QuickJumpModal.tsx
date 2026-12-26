@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CornerDownLeft, Layers, Search, SlidersHorizontal, X } from "lucide-react";
-import type { ControlType, ResolvedGraph } from "../../../packages/core/src/types.ts";
+import { interpolateTemplate, type ControlType, type ResolvedGraph } from "../../../packages/core/src/index.ts";
 
 export interface QuickJumpTarget {
   kind: "screen" | "control";
@@ -47,25 +47,27 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
     for (const sId of graph.screenOrder) {
       const sc = graph.screens.get(sId);
       if (!sc) continue;
+      const scTitle = interpolateTemplate(sc.title);
       screenItems.push({
         kind: "screen",
         screenId: sc.id,
-        title: sc.stateName !== "default" ? `${sc.title} · ${sc.stateName}` : sc.title,
+        title: sc.stateName !== "default" ? `${scTitle} · ${sc.stateName}` : scTitle,
         subtitle: `#${sc.id} · ${sc.kind}${sc.isEntry ? " · 入口" : ""}`,
       });
       if (mode === "flow") {
         for (const ctrl of sc.controls) {
           if (ctrl.inherited || ctrl.type === "divider") continue;
+          const ctrlLabel = interpolateTemplate(ctrl.label);
           controlItems.push({
             kind: "control",
             screenId: sc.id,
-            title: ctrl.label || ctrl.id,
+            title: ctrlLabel || ctrl.id,
             subtitle: `${ctrl.type}#${ctrl.id} @ #${sc.id}`,
             control: {
               screenId: sc.id,
               controlId: ctrl.id,
               controlType: ctrl.type,
-              label: ctrl.label,
+              label: ctrlLabel,
             },
           });
         }

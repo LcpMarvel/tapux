@@ -131,7 +131,7 @@ button#delete_btn "删除工作区" danger -> modal confirm_delete
 back -> close
 input#confirm_name "输入工作区名称" placeholder:"tapux-demo" required
 checkbox#ack "我已了解此操作不可撤销"
-button#confirm "永久删除" danger -> state pending
+button#confirm "永久删除" danger enabledWhen:confirm_name="tapux-demo" && ack=on -> state pending
 
 # confirm_delete:pending (variantOf: confirm_delete)
 disable confirm, confirm_name, ack
@@ -370,11 +370,11 @@ hide orders
 empty#no_match "未找到匹配订单" "尝试更换订单号或清空筛选词"
 button#clear_q "清空筛选" secondary -> reset q + state default
 
-# order_drawer (drawer right) "订单详情 #1042"
+# order_drawer (drawer right) "订单详情 {{订单号 | #1042}}"
 back -> close
-breadcrumb [订单管理, 订单 #1042]
+breadcrumb [订单管理, 订单 {{订单号 | #1042}}]
 stepper#st [下单, 已支付, 售后] default:已支付
-card#summary "星火工坊 · 年付 Pro" "实付 ¥299 · 微信支付 · 2026-12-20"
+card#summary "{{团队 | 星火工坊}} · {{套餐 | 年付 Pro}}" "实付 {{金额 | ¥299}} · 当前状态：{{状态 | 已支付}}"
 radio#action_type "处理动作" [仅开具发票, 发起退款] default:仅开具发票
 input#refund_reason "退款原因" placeholder:"填写内部审核备注" visibleWhen:action_type="发起退款"
 footer
