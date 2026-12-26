@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
+  Upload,
   X,
   XCircle,
 } from "lucide-react";
@@ -46,9 +47,11 @@ function isInteractiveControl(ctrl: ResolvedControl): boolean {
     ctrl.type === "switch" ||
     ctrl.type === "checkbox" ||
     ctrl.type === "tabs" ||
+    ctrl.type === "chips" ||
     ctrl.type === "item" ||
     ctrl.type === "tile" ||
-    ((ctrl.type === "table" || ctrl.type === "card") && Boolean(ctrl.action))
+    ctrl.type === "upload" ||
+    ((ctrl.type === "table" || ctrl.type === "card" || ctrl.type === "avatar") && Boolean(ctrl.action))
   );
 }
 
@@ -91,10 +94,30 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
     onBlankClick();
   };
 
+  const topDockControls = useMemo(
+    () =>
+      screen.controls.filter(
+        (c) => c.dock === "top" && evalVisibleWhen(c.visibleWhen, values, screen.baseScreenId),
+      ),
+    [screen.controls, values, screen.baseScreenId],
+  );
+
   const bodyControls = useMemo(
     () =>
       screen.controls.filter(
-        (c) => c.dock !== "bottom" && evalVisibleWhen(c.visibleWhen, values, screen.baseScreenId),
+        (c) =>
+          c.dock !== "bottom" &&
+          c.dock !== "top" &&
+          c.dock !== "footer" &&
+          evalVisibleWhen(c.visibleWhen, values, screen.baseScreenId),
+      ),
+    [screen.controls, values, screen.baseScreenId],
+  );
+
+  const footerDockControls = useMemo(
+    () =>
+      screen.controls.filter(
+        (c) => c.dock === "footer" && evalVisibleWhen(c.visibleWhen, values, screen.baseScreenId),
       ),
     [screen.controls, values, screen.baseScreenId],
   );
@@ -554,13 +577,255 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
               }
             }}
           >
-            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{ctrl.label}</span>
-            <ChevronRight
-              size={15}
-              color={isLeftNavActive ? "#2563eb" : "#94a3b8"}
-              style={{ flexShrink: 0 }}
-            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {ctrl.label}
+              </div>
+              {ctrl.subtitle && (
+                <div
+                  style={{
+                    fontSize: 11.5,
+                    color: "var(--ink-muted)",
+                    marginTop: 2,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {ctrl.subtitle}
+                </div>
+              )}
+            </div>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+              {ctrl.badge && (
+                <span style={{ fontSize: 11.5, color: "var(--ink-muted)", fontWeight: 500 }}>
+                  {ctrl.badge}
+                </span>
+              )}
+              <ChevronRight
+                size={15}
+                color={isLeftNavActive ? "#2563eb" : "#94a3b8"}
+                style={{ flexShrink: 0 }}
+              />
+            </div>
           </button>
+        );
+      }
+
+      case "chips": {
+        const opts = ctrl.options ?? [];
+        const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+        const rawCur = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
+        const selectedSet = new Set(ctrl.multi ? rawCur.split(",").filter(Boolean) : [rawCur]);
+        return (
+          <div key={ctrl.id} className="wf-field" data-interactive="true">
+            {hasCustomLabel && <span className="wf-field-label">{ctrl.label}</span>}
+            <div className={`wf-chips ${pulseCls}`}>
+              {opts.map((opt) => {
+                const selected = selectedSet.has(opt);
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={selected}
+                    className={`wf-chip ${selected ? "selected" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (ctrl.multi) {
+                        const nxt = new Set(selectedSet);
+                        if (nxt.has(opt)) nxt.delete(opt);
+                        else nxt.add(opt);
+                        onFieldChange(screen.baseScreenId, ctrl.id, Array.from(nxt).join(","));
+                      } else {
+                        onFieldChange(screen.baseScreenId, ctrl.id, opt);
+                      }
+                      if (ctrl.action) {
+                        onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                      }
+                    }}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+
+      case "progress": {
+        const pct = Math.max(0, Math.min(100, ctrl.value ?? 50));
+        return (
+          <div key={ctrl.id} className="wf-progress">
+            <div className="wf-progress-head">
+              <span style={{ color: "var(--ink-secondary)", fontWeight: 500 }}>{ctrl.label}</span>
+              <span className={`tabular wf-progress-pct ${ctrl.tone && ctrl.tone !== "default" ? ctrl.tone : ""}`}>
+                {pct}%
+              </span>
+            </div>
+            <div className="wf-progress-track">
+              <div
+                className={`wf-progress-fill ${ctrl.tone && ctrl.tone !== "default" ? ctrl.tone : ""}`}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+        );
+      }
+
+      case "chart": {
+        const kind = ctrl.chartType ?? "line";
+        return (
+          <div key={ctrl.id} className="wf-chart" style={ctrl.height ? { minHeight: ctrl.height } : undefined}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-secondary)" }}>{ctrl.label}</span>
+              <span className="mono" style={{ fontSize: 10.5, color: "var(--ink-muted)" }}>
+                {kind}
+              </span>
+            </div>
+            {kind === "bar" ? (
+              <svg viewBox="0 0 260 88" width="100%" height="88" aria-label={ctrl.label}>
+                <line x1="8" y1="80" x2="252" y2="80" stroke="#e2e8f0" />
+                <rect x="16" y="46" width="26" height="34" rx="4" fill="#cbd5e1" />
+                <rect x="56" y="26" width="26" height="54" rx="4" fill="#cbd5e1" />
+                <rect x="96" y="36" width="26" height="44" rx="4" fill="#cbd5e1" />
+                <rect x="136" y="16" width="26" height="64" rx="4" fill="#cbd5e1" />
+                <rect x="176" y="30" width="26" height="50" rx="4" fill="#cbd5e1" />
+                <rect x="216" y="10" width="26" height="70" rx="4" fill="#2563eb" />
+              </svg>
+            ) : kind === "pie" ? (
+              <svg viewBox="0 0 260 88" width="100%" height="88" aria-label={ctrl.label}>
+                <circle cx="56" cy="44" r="30" fill="none" stroke="#e2e8f0" strokeWidth="11" />
+                <circle
+                  cx="56"
+                  cy="44"
+                  r="30"
+                  fill="none"
+                  stroke="#2563eb"
+                  strokeWidth="11"
+                  strokeDasharray="102 188"
+                  transform="rotate(-90 56 44)"
+                />
+                <text x="112" y="36" fontSize="11.5" fill="#334155">● 主项 54%</text>
+                <text x="112" y="54" fontSize="11.5" fill="#64748b">● 次项 31%</text>
+                <text x="112" y="72" fontSize="11.5" fill="#94a3b8">● 其它 15%</text>
+              </svg>
+            ) : (
+              <svg viewBox="0 0 260 88" width="100%" height="88" aria-label={ctrl.label}>
+                <line x1="8" y1="24" x2="252" y2="24" stroke="#f1f5f9" />
+                <line x1="8" y1="52" x2="252" y2="52" stroke="#f1f5f9" />
+                <line x1="8" y1="80" x2="252" y2="80" stroke="#cbd5e1" />
+                <polyline
+                  points="14,62 60,46 106,52 152,28 198,35 244,14"
+                  fill="none"
+                  stroke="#2563eb"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {[
+                  [14, 62],
+                  [60, 46],
+                  [106, 52],
+                  [152, 28],
+                  [198, 35],
+                  [244, 14],
+                ].map(([cx, cy], idx) => (
+                  <circle key={idx} cx={cx} cy={cy} r="3.2" fill="#ffffff" stroke="#2563eb" strokeWidth="2" />
+                ))}
+              </svg>
+            )}
+          </div>
+        );
+      }
+
+      case "upload": {
+        const pickedName = typeof val === "string" && val.length > 0 ? val : "";
+        return (
+          <button
+            key={ctrl.id}
+            type="button"
+            data-interactive="true"
+            disabled={disabled}
+            className={`wf-upload ${pickedName ? "picked" : ""} ${pulseCls}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onFieldChange(screen.baseScreenId, ctrl.id, pickedName ? "" : "示例文件.pdf");
+              if (ctrl.action) {
+                onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }
+            }}
+          >
+            <Upload size={16} color={pickedName ? "#15803d" : "#64748b"} />
+            <div style={{ fontWeight: 600, fontSize: 13 }}>
+              {pickedName ? `已选择：${pickedName}（点击替换）` : ctrl.label}
+            </div>
+            {ctrl.subtitle && (
+              <div style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>{ctrl.subtitle}</div>
+            )}
+          </button>
+        );
+      }
+
+      case "bubble": {
+        const isUser = ctrl.role === "user";
+        return (
+          <div key={ctrl.id} className={`wf-bubble-row ${isUser ? "user" : "ai"}`}>
+            <div className={`wf-bubble ${isUser ? "user" : "ai"}`}>{ctrl.label}</div>
+          </div>
+        );
+      }
+
+      case "avatar": {
+        const initial = Array.from(ctrl.label.trim())[0] ?? "U";
+        const inner = (
+          <>
+            <span className="wf-avatar-circle">{initial}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 600, fontSize: 13.5, color: "var(--ink-primary)" }}>{ctrl.label}</div>
+              {ctrl.subtitle && (
+                <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 2 }}>{ctrl.subtitle}</div>
+              )}
+            </div>
+            {ctrl.badge && <span className="wf-badge">{ctrl.badge}</span>}
+          </>
+        );
+        if (ctrl.action) {
+          return (
+            <button
+              key={ctrl.id}
+              type="button"
+              data-interactive="true"
+              disabled={disabled}
+              className={`wf-avatar clickable ${pulseCls}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }}
+            >
+              {inner}
+            </button>
+          );
+        }
+        return (
+          <div key={ctrl.id} className="wf-avatar">
+            {inner}
+          </div>
+        );
+      }
+
+      case "breadcrumb": {
+        const crumbs = ctrl.options && ctrl.options.length > 0 ? ctrl.options : [ctrl.label];
+        return (
+          <nav key={ctrl.id} className="wf-breadcrumb" aria-label="面包屑">
+            {crumbs.map((c, idx) => (
+              <React.Fragment key={`${c}-${idx}`}>
+                {idx > 0 && <span style={{ color: "var(--border-strong)" }}>/</span>}
+                <span className={idx === crumbs.length - 1 ? "current" : ""}>{c}</span>
+              </React.Fragment>
+            ))}
+          </nav>
         );
       }
 
@@ -695,14 +960,22 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
   };
 
   return (
-    <div
-      ref={scrollRef}
-      className="device-scroll-body"
-      onScroll={(e) => onScroll(e.currentTarget.scrollTop)}
-      onClick={handleContainerClick}
-    >
-      {renderTopLevel()}
-    </div>
+    <>
+      {topDockControls.length > 0 && (
+        <div className="device-top-dock">{renderFlowItems(topDockControls)}</div>
+      )}
+      <div
+        ref={scrollRef}
+        className="device-scroll-body"
+        onScroll={(e) => onScroll(e.currentTarget.scrollTop)}
+        onClick={handleContainerClick}
+      >
+        {renderTopLevel()}
+      </div>
+      {footerDockControls.length > 0 && (
+        <div className="device-footer-dock">{renderFlowItems(footerDockControls)}</div>
+      )}
+    </>
   );
 };
 

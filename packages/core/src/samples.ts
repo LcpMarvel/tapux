@@ -345,14 +345,14 @@ back -> billing
   },
   {
     id: "11-saas-admin-console",
-    name: "桌面 B 端控制台（Split + Table + Stat）",
-    description: "桌面左右分栏、指标卡行、可点订单表、右侧详情抽屉、条件显隐退款原因与 Toast 提示",
+    name: "桌面 B 端控制台（Split + Table + Chart + Footer）",
+    description: "桌面左右分栏、指标卡行、筛选 Chips、趋势折线图、可点订单表、面包屑与吸底抽屉、进度条与上传区",
     dsl: `flow "SaaS 订单与订阅后台" preset:desktop
 
 # dashboard (entry) "订单管理后台"
 split
   left
-    badge "TapUX Admin"
+    avatar#admin "陈林" "超级管理员" badge:"Admin"
     item#nav_orders "订单列表" -> navigate dashboard
     item#nav_plans "套餐配置" -> navigate plans
   right
@@ -360,6 +360,8 @@ split
       stat#kpi_mrr "本月 MRR" "¥48,920" tone:success
       stat#kpi_active "付费团队" "312"
       stat#kpi_churn "退款待审" "3" tone:warning
+    chart#trend "近 7 天订单营收趋势" line h:120
+    chips#status_filter [全部, 已支付, 退款中, 待处理] default:全部
     searchbar#q "搜索订单号或团队名..." -> branch "有匹配": state default | "无匹配": state empty
     table#orders "最近订单" [订单号, 团队, 套餐, 金额, 状态] rows:["#1042 | 星火工坊 | 年付 Pro | ¥299 | 已支付", "#1041 | 零一实验室 | 月付 Pro | ¥29 | 已支付", "#1040 | 木兰教育 | 年付 Team | ¥899 | 退款中"] -> drawer right order_drawer
 
@@ -370,13 +372,15 @@ button#clear_q "清空筛选" secondary -> reset q + state default
 
 # order_drawer (drawer right) "订单详情 #1042"
 back -> close
+breadcrumb [订单管理, 订单 #1042]
 stepper#st [下单, 已支付, 售后] default:已支付
 card#summary "星火工坊 · 年付 Pro" "实付 ¥299 · 微信支付 · 2026-12-20"
 radio#action_type "处理动作" [仅开具发票, 发起退款] default:仅开具发票
 input#refund_reason "退款原因" placeholder:"填写内部审核备注" visibleWhen:action_type="发起退款"
-row
-  button#cancel "关闭" secondary -> close
-  button#submit "提交处理" primary -> state pending
+footer
+  row
+    button#cancel "关闭" secondary -> close
+    button#submit "提交处理" primary -> state pending
 
 # order_drawer:pending (variantOf: order_drawer)
 disable submit, cancel
@@ -391,14 +395,17 @@ button#submit "重试提交" primary -> state pending
 # plans "套餐配置"
 split
   left
-    badge "TapUX Admin"
+    avatar#admin "陈林" "超级管理员" badge:"Admin"
     item#nav_orders "订单列表" -> navigate dashboard
     item#nav_plans "套餐配置" -> navigate plans
   right
-    heading "订阅方案管理"
+    breadcrumb [系统设置, 套餐配置]
+    heading "订阅方案与席位"
+    progress#seats "团队席位用量 · 18 / 20" 90% tone:warning
     grid cols:2
       card#p1 "月付 Pro · ¥29/月" "无限私有流程与 MCP 同步"
       card#p2 "年付 Pro · ¥299/年" "立省 20% + 离线原型导出"
+    upload#invoice_tpl "上传自定义发票抬头模板" "支持 PDF / PNG，最大 10MB"
     button#save_plan "发布配置" primary -> toast "套餐配置已生效"
 `,
   },

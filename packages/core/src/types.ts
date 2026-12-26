@@ -22,10 +22,17 @@ export type ControlType =
   | "switch"
   | "checkbox"
   | "tabs"
+  | "chips"
   | "table"
   | "searchbar"
   | "stepper"
   | "stat"
+  | "progress"
+  | "chart"
+  | "upload"
+  | "bubble"
+  | "avatar"
+  | "breadcrumb"
   | "empty"
   | "note";
 
@@ -102,8 +109,18 @@ export interface ControlSpec {
   variant?: ControlVariant;
   tone?: ControlTone;
   size?: "sm" | "md";
-  /** Optional corner tag/badge on tile or card controls (e.g. badge:"多" or badge:"✓") */
+  /** Optional corner tag/badge on tile, card, item, or avatar controls (e.g. badge:"多" or badge:"已开启") */
   badge?: string;
+  /** Numeric percentage 0..100 for `progress` controls */
+  value?: number;
+  /** Multi-select mode for `chips` filter controls */
+  multi?: boolean;
+  /** Low-fi wireframe chart variant for `chart` controls */
+  chartType?: "line" | "bar" | "pie";
+  /** Sender role for `bubble` chat message controls */
+  role?: "user" | "ai";
+  /** Sticky dock region (`top` header bar, `footer` action bar, or `bottom` tabbar) */
+  dock?: "top" | "footer" | "bottom";
   required?: boolean;
   disabled?: boolean;
   height?: number;
@@ -195,7 +212,6 @@ export interface ResolvedControl extends ControlSpec {
   effectiveDisabled: boolean;
   sourceScreenId: string;
   inherited: boolean;
-  dock?: "bottom" | "top";
 }
 
 export interface ResolvedScreen {

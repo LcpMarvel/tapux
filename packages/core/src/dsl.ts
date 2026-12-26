@@ -42,10 +42,17 @@ const CONTROL_TYPES = new Set<ControlType>([
   "switch",
   "checkbox",
   "tabs",
+  "chips",
   "table",
   "searchbar",
   "stepper",
   "stat",
+  "progress",
+  "chart",
+  "upload",
+  "bubble",
+  "avatar",
+  "breadcrumb",
   "empty",
   "note",
 ]);
@@ -368,6 +375,7 @@ function parseControlLine(
   autoCounter: Map<string, number>,
   activeGroup?: ControlLayoutGroup,
   activeSection?: ControlSectionGroup,
+  activeDock?: "top" | "footer" | "bottom",
 ): { control: ControlSpec; rule?: TransitionRule } | null {
   const arrowIdx = indexOfOutsideQuotes(line, "->");
   const left = (arrowIdx === -1 ? line : line.slice(0, arrowIdx)).trim();
@@ -404,6 +412,10 @@ function parseControlLine(
   let tone: ControlTone | undefined;
   let size: "sm" | "md" | undefined;
   let badge: string | undefined;
+  let value: number | undefined;
+  let multi: boolean | undefined;
+  let chartType: "line" | "bar" | "pie" | undefined;
+  let role: "user" | "ai" | undefined;
   let required: boolean | undefined;
   let disabled: boolean | undefined;
   let height: number | undefined;
@@ -455,6 +467,23 @@ function parseControlLine(
       size = "sm";
     } else if (tok.startsWith("badge:")) {
       badge = unquote(tok.slice("badge:".length));
+    } else if (tok.startsWith("value:")) {
+      const num = Number(tok.slice("value:".length).replace(/%$/, ""));
+      if (Number.isFinite(num)) value = Math.max(0, Math.min(100, Math.round(num)));
+    } else if (/^\d{1,3}%$/.test(tok)) {
+      value = Math.max(0, Math.min(100, Number(tok.slice(0, -1))));
+    } else if (tok.toLowerCase() === "multi") {
+      multi = true;
+    } else if (
+      normalizedType === "chart" &&
+      (tok.toLowerCase() === "line" || tok.toLowerCase() === "bar" || tok.toLowerCase() === "pie")
+    ) {
+      chartType = tok.toLowerCase() as "line" | "bar" | "pie";
+    } else if (
+      normalizedType === "bubble" &&
+      (tok.toLowerCase() === "user" || tok.toLowerCase() === "ai" || tok.toLowerCase() === "assistant")
+    ) {
+      role = tok.toLowerCase() === "user" ? "user" : "ai";
     } else if (tok.startsWith("h:") || tok.startsWith("height:")) {
       const num = Number(tok.split(":")[1]);
       if (Number.isFinite(num) && num > 0) height = num;
@@ -500,6 +529,11 @@ function parseControlLine(
     ...(tone ? { tone } : {}),
     ...(size ? { size } : {}),
     ...(badge ? { badge } : {}),
+    ...(value !== undefined ? { value } : {}),
+    ...(multi ? { multi } : {}),
+    ...(chartType ? { chartType } : {}),
+    ...(role ? { role } : {}),
+    ...(activeDock ? { dock: activeDock } : {}),
     ...(required ? { required } : {}),
     ...(disabled ? { disabled } : {}),
     ...(height ? { height } : {}),
@@ -518,7 +552,8 @@ function parseControlLine(
       normalizedType === "radio" ||
       normalizedType === "switch" ||
       normalizedType === "checkbox" ||
-      normalizedType === "tabs"
+      normalizedType === "tabs" ||
+      normalizedType === "chips"
         ? "change"
         : normalizedType === "input" || normalizedType === "textarea" || normalizedType === "searchbar"
           ? "submit"
@@ -637,9 +672,10 @@ export function parseTapuxDsl(source: string): ParseResult {
     | { mode: "shared"; layout: SharedLayoutSpec; counter: Map<string, number> }
     | null = null;
 
-  // Indentation-scoped container blocks (`section`, `bar`, `row`, `grid cols:N`, `split` -> `left` / `right`)
+  // Indentation-scoped container blocks (`footer`, `section`, `bar`, `row`, `grid cols:N`, `split` -> `left` / `right`)
   let activeBlock: { indent: number; group: ControlLayoutGroup } | null = null;
   let activeSection: { indent: number; section: ControlSectionGroup } | null = null;
+  let activeFooter: { indent: number } | null = null;
   let activeSplit: { indent: number; id: string; slotIndent: number; slot?: "left" | "right" } | null = null;
   let blockSeq = 0;
 
@@ -659,6 +695,9 @@ export function parseTapuxDsl(source: string): ParseResult {
     if (activeSection && indent <= activeSection.indent) {
       activeSection = null;
     }
+    if (activeFooter && indent <= activeFooter.indent) {
+      activeFooter = null;
+    }
     if (activeSplit && indent <= activeSplit.indent) {
       activeSplit = null;
     }
@@ -667,6 +706,7 @@ export function parseTapuxDsl(source: string): ParseResult {
     if (line.startsWith("flow ")) {
       activeBlock = null;
       activeSection = null;
+      activeFooter = null;
       activeSplit = null;
       const tokens = tokenizeControlArgs(line.slice("flow ".length));
       for (const tok of tokens) {
@@ -727,6 +767,7 @@ export function parseTapuxDsl(source: string): ParseResult {
       activeTarget = { mode: "screen", screen, counter: new Map() };
       activeBlock = null;
       activeSection = null;
+      activeFooter = null;
       activeSplit = null;
       continue;
     }
@@ -737,6 +778,14 @@ export function parseTapuxDsl(source: string): ParseResult {
         severity: "warning",
         message: `第 ${lineIdx + 1} 行：指令不在任何页面或 @shared 块内，已忽略："${line}"`,
       });
+      continue;
+    }
+
+    // Sticky bottom action footer block (`footer`): pins bar/row/buttons to bottom of screen or drawer
+    if (line === "footer") {
+      activeBlock = null;
+      activeSection = null;
+      activeFooter = { indent };
       continue;
     }
 
@@ -983,6 +1032,7 @@ export function parseTapuxDsl(source: string): ParseResult {
       activeTarget.counter,
       effectiveGroup,
       activeSection?.section,
+      activeFooter ? "footer" : undefined,
     );
     if (parsedCtrl) {
       if (activeTarget.mode === "screen") {
@@ -1059,11 +1109,20 @@ export function formatActionSpec(spec: {
 export function serializeControl(ctrl: ControlSpec): string {
   const head = ctrl.explicitId || !ctrl.id.startsWith(`${ctrl.type}_`) ? `${ctrl.type}#${ctrl.id}` : ctrl.type;
   const parts: string[] = [head];
-  if (ctrl.type !== "divider" && ctrl.label) {
+  if (ctrl.type === "bubble" && ctrl.role) {
+    parts.push(ctrl.role);
+  }
+  if (ctrl.type !== "divider" && ctrl.type !== "breadcrumb" && ctrl.label) {
     parts.push(`"${ctrl.label.replace(/"/g, '\\"')}"`);
   }
   if (ctrl.subtitle) {
     parts.push(`"${ctrl.subtitle.replace(/"/g, '\\"')}"`);
+  }
+  if (ctrl.type === "progress" && ctrl.value !== undefined) {
+    parts.push(`${ctrl.value}%`);
+  }
+  if (ctrl.type === "chart" && ctrl.chartType) {
+    parts.push(ctrl.chartType);
   }
   if (ctrl.options && ctrl.options.length > 0) {
     parts.push(`[${ctrl.options.join(", ")}]`);
@@ -1090,6 +1149,7 @@ export function serializeControl(ctrl: ControlSpec): string {
   if (ctrl.tone && ctrl.tone !== "default") parts.push(`tone:${ctrl.tone}`);
   if (ctrl.size === "sm") parts.push("sm");
   if (ctrl.badge) parts.push(`badge:"${ctrl.badge.replace(/"/g, '\\"')}"`);
+  if (ctrl.multi) parts.push("multi");
   if (ctrl.required) parts.push("required");
   if (ctrl.disabled) parts.push("disabled");
   if (ctrl.height) parts.push(`h:${ctrl.height}`);
@@ -1142,6 +1202,7 @@ export function serializeScreenDsl(screen: ScreenSpec): string {
 
   let openGroupId: string | null = null;
   let openSectionId: string | null = null;
+  let openFooter = false;
   let openSplitId: string | null = null;
   let openSplitSlot: "left" | "right" | null = null;
 
@@ -1150,6 +1211,7 @@ export function serializeScreenDsl(screen: ScreenSpec): string {
     if (slotIds && slotIds.length > 0) {
       openGroupId = null;
       openSectionId = null;
+      openFooter = false;
       openSplitId = null;
       openSplitSlot = null;
       lines.push(`use ${slotIds.join(", ")}`);
@@ -1157,6 +1219,38 @@ export function serializeScreenDsl(screen: ScreenSpec): string {
     const ctrl = screen.controls[i];
     const g = ctrl.group;
     const sec = ctrl.section;
+    const isFooter = ctrl.dock === "footer";
+
+    if (isFooter) {
+      openSplitId = null;
+      openSplitSlot = null;
+      openSectionId = null;
+      if (!openFooter) {
+        lines.push("footer");
+        openFooter = true;
+        openGroupId = null;
+      }
+      if (g && g.kind !== "split") {
+        if (openGroupId !== g.id) {
+          const gHeader =
+            g.kind === "grid"
+              ? `grid cols:${g.cols ?? 2}`
+              : g.kind === "bar"
+                ? "bar"
+                : "row";
+          lines.push(`  ${gHeader}`);
+          openGroupId = g.id;
+        }
+        lines.push(`    ${serializeControl(ctrl)}`);
+      } else {
+        openGroupId = null;
+        lines.push(`  ${serializeControl(ctrl)}`);
+      }
+      continue;
+    } else if (openFooter) {
+      openFooter = false;
+      openGroupId = null;
+    }
 
     // Handle split slot header if needed
     const inSlot = g?.slot ?? null;

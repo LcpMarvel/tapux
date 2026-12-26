@@ -302,7 +302,46 @@ export function measureControlHeight(
       break;
     }
     case "item":
-      base = 40;
+      base = ctrl.subtitle ? 56 : 40;
+      break;
+    case "chips": {
+      const opts = ctrl.options ?? [];
+      const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      // Estimate wrapped chip rows accurately so Flow frames never clip multi-row chip strips
+      let lineW = 0;
+      let rows = 1;
+      for (const opt of opts) {
+        const w = Math.ceil(measurer(opt, 11.5) + 20);
+        if (lineW > 0 && lineW + 6 + w > innerWidth) {
+          rows++;
+          lineW = w;
+        } else {
+          lineW = lineW > 0 ? lineW + 6 + w : w;
+        }
+      }
+      base = (hasCustomLabel ? 20 : 0) + rows * 28 + Math.max(0, rows - 1) * 6;
+      break;
+    }
+    case "progress":
+      base = 34;
+      break;
+    case "chart":
+      base = ctrl.height ?? 136;
+      break;
+    case "upload":
+      base = ctrl.height ?? 86;
+      break;
+    case "bubble": {
+      const bubbleW = Math.max(80, Math.round(innerWidth * 0.82) - 24);
+      const m = wrapText(ctrl.label, bubbleW, 13, measurer);
+      base = Math.max(38, m.height + 20);
+      break;
+    }
+    case "avatar":
+      base = 48;
+      break;
+    case "breadcrumb":
+      base = 22;
       break;
     case "table": {
       const hasLbl = Boolean(ctrl.label && ctrl.label !== ctrl.id);
@@ -545,7 +584,11 @@ function layoutScreenControls(
   measurer: TextWidthMeasurer,
 ): { offsets: PlacedControlOffset[]; sections: PlacedSectionOffset[]; endY: number } {
   const innerWidth = dims.width - dims.paddingX * 2;
-  const bodyControls = screen.controls.filter((c) => c.dock !== "bottom");
+  const topControls = screen.controls.filter((c) => c.dock === "top");
+  const bodyControls = screen.controls.filter(
+    (c) => c.dock !== "bottom" && c.dock !== "top" && c.dock !== "footer",
+  );
+  const footerControls = screen.controls.filter((c) => c.dock === "footer");
   const bottomControls = screen.controls.filter(
     (c) => c.dock === "bottom" && (c.type === "button" || c.type === "item"),
   );
@@ -554,6 +597,35 @@ function layoutScreenControls(
   const sections: PlacedSectionOffset[] = [];
   let cursorY = dims.headerHeight + 12;
   const isDesktopWide = dims.width >= 500;
+
+  // Render docked top bar (`@shared <id> (top)`) horizontally as a compact header bar
+  if (topControls.length > 0) {
+    const gapX = 8;
+    const totalGap = gapX * Math.max(0, topControls.length - 1);
+    const fixedW = topControls.map((c) =>
+      c.type === "badge" || c.type === "button" || c.type === "item"
+        ? Math.min(innerWidth * 0.35, Math.max(52, Math.ceil(measurer(c.label, 12) + 20)))
+        : null,
+    );
+    let fixedSum = fixedW.reduce<number>((a, b) => a + (b ?? 0), 0);
+    const flexN = fixedW.filter((w) => w === null).length;
+    if (fixedSum + totalGap > innerWidth - flexN * 50) {
+      const sc = Math.max(40, innerWidth - totalGap - flexN * 50) / Math.max(1, fixedSum);
+      for (let k = 0; k < fixedW.length; k++) {
+        if (fixedW[k] !== null) fixedW[k] = Math.max(36, Math.floor(fixedW[k]! * sc));
+      }
+      fixedSum = fixedW.reduce<number>((a, b) => a + (b ?? 0), 0);
+    }
+    const flexW = flexN > 0 ? Math.max(44, (innerWidth - totalGap - fixedSum) / flexN) : 0;
+    const topH = 34;
+    let cx = dims.paddingX;
+    topControls.forEach((c, idx) => {
+      const w = fixedW[idx] ?? flexW;
+      offsets.push({ ctrl: c, x: cx, y: cursorY, w, h: topH });
+      cx += w + gapX;
+    });
+    cursorY += topH + dims.controlGap;
+  }
 
   let i = 0;
   while (i < bodyControls.length) {
@@ -617,6 +689,14 @@ function layoutScreenControls(
     sections.push(...res.sections);
     cursorY = res.endY;
     i = j;
+  }
+
+  // Render docked sticky footer action bar (`footer`) above any bottom tabbar
+  if (footerControls.length > 0) {
+    cursorY += 4;
+    const fRes = layoutFlowItems(footerControls, dims.paddingX, cursorY, innerWidth, 8, measurer);
+    offsets.push(...fRes.offsets);
+    cursorY = fRes.endY;
   }
 
   // Render docked bottom tabbar horizontally in 1 compact row!

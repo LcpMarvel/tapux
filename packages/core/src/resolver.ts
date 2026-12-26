@@ -306,11 +306,16 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
         const prevCtrl = controls[existingIdx];
         controls[existingIdx] = {
           ...ctrl,
-          // Preserve parent layout group, section, size, badge & visibleWhen unless explicitly overridden
+          // Preserve parent layout group, section, dock, size, badge & visibleWhen unless explicitly overridden
           ...(ctrl.group ? { group: ctrl.group } : prevCtrl.group ? { group: prevCtrl.group } : {}),
           ...(ctrl.section ? { section: ctrl.section } : prevCtrl.section ? { section: prevCtrl.section } : {}),
+          ...(ctrl.dock ? { dock: ctrl.dock } : prevCtrl.dock ? { dock: prevCtrl.dock } : {}),
           ...(ctrl.size ? { size: ctrl.size } : prevCtrl.size ? { size: prevCtrl.size } : {}),
           ...(ctrl.badge ? { badge: ctrl.badge } : prevCtrl.badge ? { badge: prevCtrl.badge } : {}),
+          ...(ctrl.value !== undefined ? { value: ctrl.value } : prevCtrl.value !== undefined ? { value: prevCtrl.value } : {}),
+          ...(ctrl.multi !== undefined ? { multi: ctrl.multi } : prevCtrl.multi !== undefined ? { multi: prevCtrl.multi } : {}),
+          ...(ctrl.chartType ? { chartType: ctrl.chartType } : prevCtrl.chartType ? { chartType: prevCtrl.chartType } : {}),
+          ...(ctrl.role ? { role: ctrl.role } : prevCtrl.role ? { role: prevCtrl.role } : {}),
           ...(ctrl.visibleWhen
             ? { visibleWhen: ctrl.visibleWhen }
             : prevCtrl.visibleWhen

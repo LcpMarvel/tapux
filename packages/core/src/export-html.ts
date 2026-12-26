@@ -92,6 +92,15 @@ export function exportStandaloneHtmlPrototype(
   .wf-sec{padding:12px;border-radius:12px;border:1px solid var(--border-s);background:#fff;display:flex;flex-direction:column;gap:10px}.wf-sec.muted{background:var(--subtle)}.wf-sec.dashed{background:var(--subtle);border-style:dashed}.wf-sec-t{font-size:12px;font-weight:600;color:var(--ink2)}
   .wf-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;padding:8px 4px;border-radius:10px;border:1px solid var(--border-s);background:#fff;cursor:pointer;color:var(--ink)}.wf-tile:hover{border-color:var(--accent);background:var(--accent-s)}.wf-tile.success{background:var(--ok-s);border-color:#86efac}.wf-tile.muted{background:var(--subtle);color:var(--muted)}.wf-tile-sub{font-size:10.5px;color:var(--muted)}.wf-tile-main{font-size:20px;font-weight:700;line-height:1.15}.wf-tile-bdg{position:absolute;top:4px;right:6px;font-size:10px;font-weight:700;color:var(--accent)}.wf-tile.success .wf-tile-bdg{color:var(--ok)}
   .wf-sb-trig{width:100%;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;border:1px solid var(--border-s);background:var(--hover);color:var(--muted);font-size:13px;cursor:pointer;text-align:left}
+  .wf-chips{display:flex;flex-wrap:wrap;gap:6px}.wf-chip{padding:4px 11px;border-radius:999px;border:1px solid var(--border-s);background:var(--subtle);color:var(--ink2);font-size:12px;cursor:pointer}.wf-chip.sel{border-color:var(--accent);background:var(--accent-s);color:var(--accent);font-weight:600}
+  .wf-prog-track{height:8px;border-radius:999px;background:var(--hover);overflow:hidden}.wf-prog-fill{height:100%;border-radius:999px;background:var(--accent)}.wf-prog-fill.success{background:var(--ok)}.wf-prog-fill.warning{background:var(--warn)}.wf-prog-fill.error{background:var(--err)}
+  .wf-chart{padding:10px 12px;border-radius:10px;border:1px solid var(--border-s);background:var(--subtle);display:flex;flex-direction:column;gap:8px}
+  .wf-upload{padding:18px 14px;border-radius:10px;border:1.5px dashed var(--border-s);background:var(--subtle);text-align:center;cursor:pointer;width:100%;color:var(--ink2)}
+  .wf-bub-row{display:flex}.wf-bub-row.user{justify-content:flex-end}.wf-bub{max-width:84%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:var(--hover);border:1px solid var(--border);color:var(--ink)}.wf-bub-row.user .wf-bub{background:var(--ink);border-color:var(--ink);color:#fff}
+  .wf-avatar{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:#fff;width:100%;text-align:left}.wf-av-c{width:34px;height:34px;border-radius:999px;background:var(--accent-s);border:1px solid var(--accent-b);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .wf-bc{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .dock-top{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--border);background:var(--subtle)}
+  .dock-footer{flex-shrink:0;padding:10px 14px;border-top:1px solid var(--border);background:#fff;display:flex;flex-direction:column;gap:8px}
   .wf-field{display:flex;flex-direction:column;gap:5px}.wf-lbl{font-size:12px;font-weight:600;color:var(--ink2)}
   .wf-in{width:100%;padding:8px 10px;border:1.5px solid var(--border-s);border-radius:8px;font-size:13.5px;outline:none}
   .wf-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
@@ -316,7 +325,7 @@ function renderCtrl(screen, c, isTop) {
   const key = screen.baseScreenId + "." + c.id;
   const val = state.values[key];
   const dis = c.effectiveDisabled;
-  const interactive = ["button","input","textarea","searchbar","select","radio","switch","checkbox","tabs","item","tile"].includes(c.type) || ((c.type === "table" || c.type === "card") && c.action);
+  const interactive = ["button","input","textarea","searchbar","select","radio","switch","checkbox","tabs","chips","item","tile","upload"].includes(c.type) || ((c.type === "table" || c.type === "card" || c.type === "avatar") && c.action);
   const pulse = state.hotspot && isTop && interactive && !dis ? " pulse" : "";
 
   if (c.type === "heading") return el("h2", { class: "wf-h", style: c.size === "sm" || c.group?.kind === "bar" ? "font-size:14.5px" : "" }, c.label);
@@ -419,7 +428,64 @@ function renderCtrl(screen, c, isTop) {
   if (c.type === "item") {
     const navStep = c.action?.steps?.find((s) => s.type === "navigate");
     const isLeftNavActive = c.group?.slot === "left" && navStep && navStep.target === screen.baseScreenId;
-    return el("button", { class: "wf-item" + (isLeftNavActive ? " nav-active" : "") + pulse, "data-i": "1", onClick: (e) => { e.stopPropagation(); if (!isLeftNavActive) triggerCtrl(c.id); } }, [el("span", null, c.label), el("span", { style: isLeftNavActive ? "color:var(--accent)" : "color:#94a3b8" }, "›")]);
+    return el("button", { class: "wf-item" + (isLeftNavActive ? " nav-active" : "") + pulse, "data-i": "1", onClick: (e) => { e.stopPropagation(); if (!isLeftNavActive) triggerCtrl(c.id); } }, [
+      el("div", { style: "min-width:0;flex:1" }, [el("div", null, c.label), c.subtitle ? el("div", { style: "font-size:11.5px;color:var(--muted);margin-top:2px" }, c.subtitle) : null]),
+      el("div", { style: "display:inline-flex;align-items:center;gap:6px;flex-shrink:0" }, [c.badge ? el("span", { style: "font-size:11.5px;color:var(--muted)" }, c.badge) : null, el("span", { style: isLeftNavActive ? "color:var(--accent)" : "color:#94a3b8" }, "›")])
+    ]);
+  }
+  if (c.type === "chips") {
+    const curRaw = String(val ?? c.defaultValue ?? (c.options?.[0] ?? ""));
+    const curSet = new Set(c.multi ? curRaw.split(",").filter(Boolean) : [curRaw]);
+    return el("div", { class: "wf-field" }, [
+      c.label && c.label !== c.id ? el("span", { class: "wf-lbl" }, c.label) : null,
+      el("div", { class: "wf-chips" + pulse }, (c.options || []).map((o) => el("button", {
+        class: "wf-chip" + (curSet.has(o) ? " sel" : ""), "data-i": "1",
+        onClick: (e) => {
+          e.stopPropagation(); if (dis) return;
+          if (c.multi) { const nxt = new Set(curSet); if (nxt.has(o)) nxt.delete(o); else nxt.add(o); state.values[key] = Array.from(nxt).join(","); }
+          else state.values[key] = o;
+          if (c.action) triggerCtrl(c.id); else render();
+        }
+      }, o)))
+    ]);
+  }
+  if (c.type === "progress") {
+    const pct = Math.max(0, Math.min(100, c.value ?? 50));
+    return el("div", { class: "wf-field" }, [
+      el("div", { style: "display:flex;justify-content:space-between;font-size:12px" }, [el("span", { style: "color:var(--ink2);font-weight:500" }, c.label), el("strong", null, pct + "%")]),
+      el("div", { class: "wf-prog-track" }, el("div", { class: "wf-prog-fill " + (c.tone || ""), style: "width:" + pct + "%" }))
+    ]);
+  }
+  if (c.type === "chart") {
+    const k = c.chartType || "line";
+    const svg = k === "bar"
+      ? '<svg viewBox="0 0 240 80" width="100%" height="84"><rect x="12" y="42" width="24" height="34" rx="3" fill="#cbd5e1"/><rect x="50" y="24" width="24" height="52" rx="3" fill="#cbd5e1"/><rect x="88" y="34" width="24" height="42" rx="3" fill="#cbd5e1"/><rect x="126" y="14" width="24" height="62" rx="3" fill="#cbd5e1"/><rect x="164" y="28" width="24" height="48" rx="3" fill="#cbd5e1"/><rect x="202" y="8" width="24" height="68" rx="3" fill="#2563eb"/></svg>'
+      : (k === "pie"
+        ? '<svg viewBox="0 0 240 80" width="100%" height="84"><circle cx="52" cy="40" r="28" fill="none" stroke="#e2e8f0" stroke-width="10"/><circle cx="52" cy="40" r="28" fill="none" stroke="#2563eb" stroke-width="10" stroke-dasharray="96 176"/><text x="104" y="36" font-size="11" fill="#334155">● 主项 54%</text><text x="104" y="54" font-size="11" fill="#64748b">● 其它 46%</text></svg>'
+        : '<svg viewBox="0 0 240 80" width="100%" height="84"><line x1="8" y1="74" x2="232" y2="74" stroke="#cbd5e1"/><polyline points="12,58 56,42 100,48 144,26 188,32 228,12" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    const box = el("div", { class: "wf-chart" }, [el("div", { style: "font-size:12px;font-weight:600;color:var(--ink2)" }, c.label)]);
+    const wrap = document.createElement("div"); wrap.innerHTML = svg; box.appendChild(wrap);
+    return box;
+  }
+  if (c.type === "upload") {
+    const picked = state.values[key];
+    return el("button", { class: "wf-upload" + pulse, "data-i": "1", onClick: (e) => { e.stopPropagation(); state.values[key] = picked ? "" : "示例文件.pdf"; if (c.action) triggerCtrl(c.id); else render(); } }, [
+      el("div", { style: "font-weight:600;font-size:13px" }, picked ? "✓ 已选择：" + picked : "↑ " + c.label),
+      c.subtitle ? el("div", { style: "font-size:11.5px;color:var(--muted);margin-top:4px" }, c.subtitle) : null
+    ]);
+  }
+  if (c.type === "bubble") return el("div", { class: "wf-bub-row " + (c.role || "ai") }, el("div", { class: "wf-bub" }, c.label));
+  if (c.type === "avatar") {
+    const init = Array.from((c.label || "U").trim())[0] || "U";
+    const children = [el("div", { class: "wf-av-c" }, init), el("div", { style: "flex:1;min-width:0" }, [el("div", { style: "font-weight:600" }, c.label), c.subtitle ? el("div", { style: "font-size:11.5px;color:var(--muted)" }, c.subtitle) : null]), c.badge ? el("span", { class: "wf-badge" }, c.badge) : null];
+    if (c.action) return el("button", { class: "wf-avatar" + pulse, style: "cursor:pointer", "data-i": "1", onClick: (e) => { e.stopPropagation(); triggerCtrl(c.id); } }, children);
+    return el("div", { class: "wf-avatar" }, children);
+  }
+  if (c.type === "breadcrumb") {
+    const parts = (c.options && c.options.length ? c.options : [c.label]);
+    const nodes = [];
+    parts.forEach((p, idx) => { if (idx) nodes.push(el("span", null, "/")); nodes.push(el("span", { style: idx === parts.length - 1 ? "color:var(--ink);font-weight:600" : "" }, p)); });
+    return el("div", { class: "wf-bc" }, nodes);
   }
   if (c.type === "image") return el("div", { class: "wf-img", style: "height:" + (c.height || 108) + "px" }, "[占位图] " + c.label);
   return el("div", { class: "wf-card", style: "background:#fefce8;border-style:dashed;color:#854d0e;font-size:12px" }, "备注：" + c.label);
@@ -463,7 +529,7 @@ function renderLinear(screen, list, isTop) {
 }
 
 function renderBody(screen, isTop) {
-  const vis = screen.controls.filter((c) => c.dock !== "bottom" && evalVis(c.visibleWhen, screen.baseScreenId));
+  const vis = screen.controls.filter((c) => c.dock !== "bottom" && c.dock !== "top" && c.dock !== "footer" && evalVis(c.visibleWhen, screen.baseScreenId));
   const nodes = [];
   for (let i = 0; i < vis.length; ) {
     if (vis[i].group?.slot || vis[i].group?.kind === "split") {
@@ -502,7 +568,11 @@ function render() {
       el("div", { class: "nav-title" }, host.title),
       el("span", { class: "nav-id", title: "#" + host.id }, "#" + host.id)
     ]));
+    const topDock = host.controls.filter((c) => c.dock === "top" && evalVis(c.visibleWhen, host.baseScreenId));
+    if (topDock.length) dev.appendChild(el("div", { class: "dock-top" }, topDock.map((c) => renderCtrl(host, c, !isOverlay))));
     dev.appendChild(renderBody(host, !isOverlay));
+    const footDock = host.controls.filter((c) => c.dock === "footer" && evalVis(c.visibleWhen, host.baseScreenId));
+    if (footDock.length) dev.appendChild(el("div", { class: "dock-footer" }, renderFlowItems(host, footDock, !isOverlay)));
     const tabs = host.controls.filter((c) => c.dock === "bottom" && (c.type === "button" || c.type === "item"));
     if (tabs.length) {
       dev.appendChild(el("nav", { class: "tabbar" }, tabs.map((t) => {
@@ -524,7 +594,11 @@ function render() {
           el("div", { class: "nav-title" }, ovSc.title),
           el("button", { class: "btn", style: "border:none", onClick: triggerBack }, "✕")
         ]),
-        renderBody(ovSc, isTop)
+        renderBody(ovSc, isTop),
+        (() => {
+          const ovFoot = ovSc.controls.filter((c) => c.dock === "footer" && evalVis(c.visibleWhen, ovSc.baseScreenId));
+          return ovFoot.length ? el("div", { class: "dock-footer" }, renderFlowItems(ovSc, ovFoot, isTop)) : null;
+        })()
       ])
     ));
   });

@@ -820,11 +820,374 @@ function buildControlElements(
           customData,
         }),
       );
+      const badgeW = ctrl.badge ? Math.min(84, Math.max(36, estimateTextWidth(ctrl.badge, 11) + 14)) : 0;
+      const textMaxW = Math.max(40, box.width - 32 - (badgeW ? badgeW + 6 : 0));
       els.push(
-        makeTextEl(`${baseId}-t`, box.x + 12, box.y + 12, box.width - 36, 18, `${ctrl.label}  ›`, {
-          fontSize: 13,
-          color: "#1e293b",
+        makeTextEl(
+          `${baseId}-t`,
+          box.x + 12,
+          box.y + (ctrl.subtitle ? 10 : 12),
+          textMaxW,
+          17,
+          truncateText(ctrl.label, textMaxW, 13),
+          { fontSize: 13, color: "#0f172a", frameId },
+        ),
+      );
+      if (ctrl.subtitle) {
+        els.push(
+          makeTextEl(
+            `${baseId}-sub`,
+            box.x + 12,
+            box.y + 30,
+            textMaxW,
+            15,
+            truncateText(ctrl.subtitle, textMaxW, 11.5),
+            { fontSize: 11.5, color: "#64748b", frameId },
+          ),
+        );
+      }
+      if (ctrl.badge) {
+        els.push(
+          makeTextEl(
+            `${baseId}-bdg`,
+            box.x + box.width - 22 - badgeW,
+            box.y + Math.round((box.height - 15) / 2),
+            badgeW,
+            15,
+            truncateText(ctrl.badge, badgeW, 11),
+            { fontSize: 11, color: "#64748b", align: "right", frameId },
+          ),
+        );
+      }
+      els.push(
+        makeTextEl(
+          `${baseId}-chev`,
+          box.x + box.width - 20,
+          box.y + Math.round((box.height - 16) / 2),
+          12,
+          16,
+          "›",
+          { fontSize: 14, color: "#94a3b8", align: "right", frameId },
+        ),
+      );
+      break;
+    }
+
+    case "chips": {
+      const opts = ctrl.options ?? [];
+      const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      let topY = box.y;
+      if (hasCustomLabel) {
+        els.push(
+          makeTextEl(`${baseId}-lbl`, box.x, box.y, box.width, 16, ctrl.label, {
+            fontSize: 11.5,
+            color: "#475569",
+            frameId,
+          }),
+        );
+        topY += 20;
+      }
+      // Transparent container hitbox for Flow control selection
+      els.push(
+        baseElement(baseId, "rectangle", box.x, topY, box.width, Math.max(26, box.height - (topY - box.y)), {
           frameId,
+          strokeColor: "transparent",
+          backgroundColor: "transparent",
+          strokeWidth: 0,
+          opacity: 0,
+          customData,
+        }),
+      );
+      let cx = box.x;
+      let cy = topY;
+      opts.forEach((opt, idx) => {
+        const cw = Math.min(box.width, Math.ceil(estimateTextWidth(opt, 11.5) + 20));
+        if (cx > box.x && cx + cw > box.x + box.width + 1) {
+          cx = box.x;
+          cy += 34;
+        }
+        const selected = ctrl.defaultValue === opt || (ctrl.defaultValue === undefined && idx === 0);
+        els.push(
+          baseElement(`${baseId}-c-${idx}`, "rectangle", cx, cy, cw, 26, {
+            frameId,
+            strokeColor: selected ? "#2563eb" : "#cbd5e1",
+            backgroundColor: selected ? "#eff6ff" : "#f8fafc",
+            strokeWidth: selected ? 1.5 : 1,
+            roundness: { type: 3, value: 13 },
+          }),
+          makeTextEl(`${baseId}-ct-${idx}`, cx + 4, cy + 5, cw - 8, 15, truncateText(opt, cw - 8, 11.5), {
+            fontSize: 11.5,
+            color: selected ? "#1d4ed8" : "#334155",
+            align: "center",
+            frameId,
+          }),
+        );
+        cx += cw + 6;
+      });
+      break;
+    }
+
+    case "progress": {
+      const pct = Math.max(0, Math.min(100, ctrl.value ?? 50));
+      const fillCol =
+        ctrl.tone === "success"
+          ? "#16a34a"
+          : ctrl.tone === "warning"
+            ? "#d97706"
+            : ctrl.tone === "error"
+              ? "#dc2626"
+              : "#2563eb";
+      els.push(
+        makeTextEl(`${baseId}-lbl`, box.x, box.y, box.width - 44, 16, truncateText(ctrl.label, box.width - 44, 12), {
+          fontSize: 12,
+          color: "#334155",
+          frameId,
+        }),
+        makeTextEl(`${baseId}-pct`, box.x + box.width - 40, box.y, 40, 16, `${pct}%`, {
+          fontSize: 11.5,
+          color: fillCol,
+          align: "right",
+          frameId,
+        }),
+        baseElement(baseId, "rectangle", box.x, box.y + 22, box.width, 10, {
+          frameId,
+          strokeColor: "#e2e8f0",
+          backgroundColor: "#e2e8f0",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 5 },
+          customData,
+        }),
+      );
+      if (pct > 0) {
+        els.push(
+          baseElement(`${baseId}-fill`, "rectangle", box.x, box.y + 22, Math.max(8, (box.width * pct) / 100), 10, {
+            frameId,
+            strokeColor: fillCol,
+            backgroundColor: fillCol,
+            strokeWidth: 1,
+            roundness: { type: 3, value: 5 },
+          }),
+        );
+      }
+      break;
+    }
+
+    case "chart": {
+      const kind = ctrl.chartType ?? "line";
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f8fafc",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+        makeTextEl(
+          `${baseId}-lbl`,
+          box.x + 12,
+          box.y + 8,
+          box.width - 24,
+          16,
+          truncateText(`${ctrl.label} (${kind})`, box.width - 24, 11.5),
+          { fontSize: 11.5, color: "#475569", frameId },
+        ),
+      );
+      const gx = box.x + 14;
+      const gy = box.y + 32;
+      const gw = Math.max(40, box.width - 28);
+      const gh = Math.max(32, box.height - 46);
+      if (kind === "bar") {
+        const heights = [0.45, 0.72, 0.56, 0.88, 0.65, 0.94];
+        const gap = 8;
+        const bw = Math.max(8, (gw - gap * (heights.length - 1)) / heights.length);
+        heights.forEach((r, idx) => {
+          const bh = Math.max(8, Math.round(gh * r));
+          els.push(
+            baseElement(`${baseId}-b-${idx}`, "rectangle", gx + idx * (bw + gap), gy + gh - bh, bw, bh, {
+              frameId,
+              strokeColor: idx === heights.length - 1 ? "#2563eb" : "#94a3b8",
+              backgroundColor: idx === heights.length - 1 ? "#bfdbfe" : "#cbd5e1",
+              strokeWidth: 1,
+              roundness: { type: 3, value: 3 },
+            }),
+          );
+        });
+      } else if (kind === "pie") {
+        const dia = Math.min(gh, gw * 0.48, 78);
+        els.push(
+          baseElement(`${baseId}-pie`, "ellipse", gx + 10, gy + (gh - dia) / 2, dia, dia, {
+            frameId,
+            strokeColor: "#2563eb",
+            backgroundColor: "#dbeafe",
+            strokeWidth: 2,
+          }),
+          makeTextEl(
+            `${baseId}-leg`,
+            gx + dia + 24,
+            gy + Math.max(4, (gh - 42) / 2),
+            Math.max(40, gw - dia - 28),
+            42,
+            "● 主项 54%\n● 次项 31%\n● 其它 15%",
+            { fontSize: 11, color: "#64748b", frameId },
+          ),
+        );
+      } else {
+        // Line trend polyline
+        const ratios = [0.72, 0.55, 0.62, 0.34, 0.42, 0.14];
+        const pts: Array<[number, number]> = ratios.map((r, idx) => [
+          (gw * idx) / (ratios.length - 1),
+          Math.round(gh * r),
+        ]);
+        els.push(
+          baseElement(`${baseId}-axis`, "line", gx, gy + gh, gw, 0, {
+            frameId,
+            strokeColor: "#cbd5e1",
+            strokeWidth: 1,
+            points: [
+              [0, 0],
+              [gw, 0],
+            ],
+          }),
+          baseElement(`${baseId}-line`, "line", gx, gy, gw, gh, {
+            frameId,
+            strokeColor: "#2563eb",
+            strokeWidth: 2,
+            points: pts,
+          }),
+        );
+      }
+      break;
+    }
+
+    case "upload": {
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#94a3b8",
+          backgroundColor: "#f8fafc",
+          strokeWidth: 1.5,
+          strokeStyle: "dashed",
+          roundness: { type: 3, value: 10 },
+          customData,
+        }),
+        makeTextEl(
+          `${baseId}-t`,
+          box.x + 12,
+          box.y + Math.max(16, box.height / 2 - (ctrl.subtitle ? 18 : 9)),
+          box.width - 24,
+          18,
+          `↑ ${truncateText(ctrl.label, box.width - 40, 13)}`,
+          { fontSize: 13, color: "#334155", align: "center", frameId },
+        ),
+      );
+      if (ctrl.subtitle) {
+        els.push(
+          makeTextEl(
+            `${baseId}-sub`,
+            box.x + 12,
+            box.y + Math.max(38, box.height / 2 + 4),
+            box.width - 24,
+            16,
+            truncateText(ctrl.subtitle, box.width - 24, 11),
+            { fontSize: 11, color: "#94a3b8", align: "center", frameId },
+          ),
+        );
+      }
+      break;
+    }
+
+    case "bubble": {
+      const isUser = ctrl.role === "user";
+      const bw = Math.min(box.width, Math.max(96, Math.round(box.width * 0.82)));
+      const bx = isUser ? box.x + box.width - bw : box.x;
+      const m = wrapText(ctrl.label, bw - 22, 13);
+      els.push(
+        baseElement(baseId, "rectangle", bx, box.y, bw, box.height, {
+          frameId,
+          strokeColor: isUser ? "#1e293b" : "#cbd5e1",
+          backgroundColor: isUser ? "#1e293b" : "#f1f5f9",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 12 },
+          customData,
+        }),
+        makeTextEl(`${baseId}-t`, bx + 11, box.y + 10, bw - 22, m.height, m.lines.join("\n"), {
+          fontSize: 13,
+          color: isUser ? "#ffffff" : "#0f172a",
+          frameId,
+        }),
+      );
+      break;
+    }
+
+    case "avatar": {
+      const initial = Array.from(ctrl.label.trim())[0] ?? "U";
+      const badgeW = ctrl.badge ? Math.min(72, Math.max(36, estimateTextWidth(ctrl.badge, 11) + 14)) : 0;
+      const txtW = Math.max(40, box.width - 56 - (badgeW ? badgeW + 8 : 0));
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#e2e8f0",
+          backgroundColor: "#ffffff",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 10 },
+          customData,
+        }),
+        baseElement(`${baseId}-circ`, "ellipse", box.x + 8, box.y + 8, 32, 32, {
+          frameId,
+          strokeColor: "#93c5fd",
+          backgroundColor: "#eff6ff",
+          strokeWidth: 1.25,
+        }),
+        makeTextEl(`${baseId}-init`, box.x + 8, box.y + 15, 32, 18, initial, {
+          fontSize: 13,
+          color: "#1d4ed8",
+          align: "center",
+          frameId,
+        }),
+        makeTextEl(`${baseId}-name`, box.x + 48, box.y + (ctrl.subtitle ? 8 : 15), txtW, 17, truncateText(ctrl.label, txtW, 13.5), {
+          fontSize: 13.5,
+          color: "#0f172a",
+          frameId,
+        }),
+      );
+      if (ctrl.subtitle) {
+        els.push(
+          makeTextEl(`${baseId}-sub`, box.x + 48, box.y + 27, txtW, 14, truncateText(ctrl.subtitle, txtW, 11), {
+            fontSize: 11,
+            color: "#64748b",
+            frameId,
+          }),
+        );
+      }
+      if (ctrl.badge) {
+        els.push(
+          baseElement(`${baseId}-bdg-bg`, "rectangle", box.x + box.width - badgeW - 8, box.y + 13, badgeW, 22, {
+            frameId,
+            strokeColor: "#cbd5e1",
+            backgroundColor: "#f1f5f9",
+            strokeWidth: 1,
+            roundness: { type: 3, value: 11 },
+          }),
+          makeTextEl(`${baseId}-bdg`, box.x + box.width - badgeW - 4, box.y + 17, badgeW - 8, 14, truncateText(ctrl.badge, badgeW - 8, 10.5), {
+            fontSize: 10.5,
+            color: "#334155",
+            align: "center",
+            frameId,
+          }),
+        );
+      }
+      break;
+    }
+
+    case "breadcrumb": {
+      const trail = (ctrl.options && ctrl.options.length > 0 ? ctrl.options : [ctrl.label]).join("  /  ");
+      els.push(
+        makeTextEl(baseId, box.x, box.y + 3, box.width, 16, truncateText(trail, box.width, 11.5), {
+          fontSize: 11.5,
+          color: "#64748b",
+          frameId,
+          customData,
         }),
       );
       break;

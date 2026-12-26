@@ -212,10 +212,135 @@ function renderControlSvg(ctrl: ResolvedControl, box: ControlBox): string {
       break;
     }
     case "item": {
+      const badgeW = ctrl.badge ? Math.min(84, Math.max(36, estimateTextWidth(ctrl.badge, 11) + 14)) : 0;
+      const textMaxW = Math.max(40, box.width - 32 - (badgeW ? badgeW + 6 : 0));
       parts.push(
         `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="6" fill="#ffffff" stroke="#e2e8f0"/>`,
-        `<text x="${box.x + 12}" y="${box.y + 26}" font-size="13" fill="#1e293b">${escXml(ctrl.label)}</text>`,
-        `<text x="${box.x + box.width - 14}" y="${box.y + 26}" font-size="15" text-anchor="end" fill="#94a3b8">›</text>`,
+        `<text x="${box.x + 12}" y="${box.y + (ctrl.subtitle ? 22 : 25)}" font-size="13" fill="#0f172a">${escXml(truncateText(ctrl.label, textMaxW, 13))}</text>`,
+        ctrl.subtitle
+          ? `<text x="${box.x + 12}" y="${box.y + 42}" font-size="11.5" fill="#64748b">${escXml(truncateText(ctrl.subtitle, textMaxW, 11.5))}</text>`
+          : "",
+        ctrl.badge
+          ? `<text x="${box.x + box.width - 24}" y="${box.y + Math.round(box.height / 2 + 4)}" font-size="11" text-anchor="end" fill="#64748b">${escXml(ctrl.badge)}</text>`
+          : "",
+        `<text x="${box.x + box.width - 12}" y="${box.y + Math.round(box.height / 2 + 5)}" font-size="15" text-anchor="end" fill="#94a3b8">›</text>`,
+      );
+      break;
+    }
+    case "chips": {
+      const opts = ctrl.options ?? [];
+      const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      let topY = box.y;
+      if (hasCustomLabel) {
+        parts.push(`<text x="${box.x}" y="${box.y + 13}" font-size="11.5" fill="#475569">${escXml(ctrl.label)}</text>`);
+        topY += 20;
+      }
+      let cx = box.x;
+      let cy = topY;
+      opts.forEach((opt, idx) => {
+        const cw = Math.min(box.width, Math.ceil(estimateTextWidth(opt, 11.5) + 20));
+        if (cx > box.x && cx + cw > box.x + box.width + 1) {
+          cx = box.x;
+          cy += 34;
+        }
+        const sel = ctrl.defaultValue === opt || (ctrl.defaultValue === undefined && idx === 0);
+        parts.push(
+          `<rect x="${cx}" y="${cy}" width="${cw}" height="26" rx="13" fill="${sel ? "#eff6ff" : "#f8fafc"}" stroke="${sel ? "#2563eb" : "#cbd5e1"}" stroke-width="${sel ? "1.5" : "1"}"/>`,
+          `<text x="${cx + cw / 2}" y="${cy + 17}" font-size="11.5" font-weight="${sel ? "600" : "400"}" text-anchor="middle" fill="${sel ? "#1d4ed8" : "#334155"}">${escXml(truncateText(opt, cw - 8, 11.5))}</text>`,
+        );
+        cx += cw + 6;
+      });
+      break;
+    }
+    case "progress": {
+      const pct = Math.max(0, Math.min(100, ctrl.value ?? 50));
+      const fillCol =
+        ctrl.tone === "success" ? "#16a34a" : ctrl.tone === "warning" ? "#d97706" : ctrl.tone === "error" ? "#dc2626" : "#2563eb";
+      parts.push(
+        `<text x="${box.x}" y="${box.y + 13}" font-size="12" fill="#334155">${escXml(truncateText(ctrl.label, box.width - 44, 12))}</text>`,
+        `<text x="${box.x + box.width}" y="${box.y + 13}" font-size="11.5" font-weight="600" text-anchor="end" fill="${fillCol}">${pct}%</text>`,
+        `<rect x="${box.x}" y="${box.y + 22}" width="${box.width}" height="10" rx="5" fill="#e2e8f0"/>`,
+        pct > 0 ? `<rect x="${box.x}" y="${box.y + 22}" width="${Math.max(8, (box.width * pct) / 100)}" height="10" rx="5" fill="${fillCol}"/>` : "",
+      );
+      break;
+    }
+    case "chart": {
+      const kind = ctrl.chartType ?? "line";
+      const gx = box.x + 14;
+      const gy = box.y + 32;
+      const gw = Math.max(40, box.width - 28);
+      const gh = Math.max(32, box.height - 46);
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>`,
+        `<text x="${box.x + 12}" y="${box.y + 20}" font-size="11.5" font-weight="600" fill="#475569">${escXml(truncateText(ctrl.label, box.width - 24, 11.5))}</text>`,
+      );
+      if (kind === "bar") {
+        const hs = [0.45, 0.72, 0.56, 0.88, 0.65, 0.94];
+        const gap = 8;
+        const bw = Math.max(8, (gw - gap * (hs.length - 1)) / hs.length);
+        hs.forEach((r, idx) => {
+          const bh = Math.max(8, Math.round(gh * r));
+          parts.push(`<rect x="${gx + idx * (bw + gap)}" y="${gy + gh - bh}" width="${bw}" height="${bh}" rx="3" fill="${idx === hs.length - 1 ? "#2563eb" : "#cbd5e1"}"/>`);
+        });
+      } else if (kind === "pie") {
+        const r = Math.min(gh / 2 - 4, gw * 0.22, 34);
+        parts.push(
+          `<circle cx="${gx + r + 10}" cy="${gy + gh / 2}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="10"/>`,
+          `<circle cx="${gx + r + 10}" cy="${gy + gh / 2}" r="${r}" fill="none" stroke="#2563eb" stroke-width="10" stroke-dasharray="${Math.round(r * 3.4)} ${Math.round(r * 6.3)}"/>`,
+          `<text x="${gx + r * 2 + 28}" y="${gy + gh / 2 - 6}" font-size="11" fill="#334155">● 主项 54%</text>`,
+          `<text x="${gx + r * 2 + 28}" y="${gy + gh / 2 + 12}" font-size="11" fill="#64748b">● 其它 46%</text>`,
+        );
+      } else {
+        const rs = [0.72, 0.55, 0.62, 0.34, 0.42, 0.14];
+        const pts = rs.map((r, idx) => `${gx + (gw * idx) / (rs.length - 1)},${gy + Math.round(gh * r)}`).join(" ");
+        parts.push(
+          `<line x1="${gx}" y1="${gy + gh}" x2="${gx + gw}" y2="${gy + gh}" stroke="#cbd5e1"/>`,
+          `<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+        );
+      }
+      break;
+    }
+    case "upload": {
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>`,
+        `<text x="${box.x + box.width / 2}" y="${box.y + Math.round(box.height / 2 - (ctrl.subtitle ? 4 : -4))}" font-size="13" text-anchor="middle" fill="#334155">↑ ${escXml(truncateText(ctrl.label, box.width - 36, 13))}</text>`,
+        ctrl.subtitle
+          ? `<text x="${box.x + box.width / 2}" y="${box.y + Math.round(box.height / 2 + 16)}" font-size="11" text-anchor="middle" fill="#94a3b8">${escXml(truncateText(ctrl.subtitle, box.width - 24, 11))}</text>`
+          : "",
+      );
+      break;
+    }
+    case "bubble": {
+      const isUser = ctrl.role === "user";
+      const bw = Math.min(box.width, Math.max(96, Math.round(box.width * 0.82)));
+      const bx = isUser ? box.x + box.width - bw : box.x;
+      const m = wrapText(ctrl.label, bw - 22, 13);
+      parts.push(
+        `<rect x="${bx}" y="${box.y}" width="${bw}" height="${box.height}" rx="12" fill="${isUser ? "#0f172a" : "#f1f5f9"}" stroke="${isUser ? "#0f172a" : "#cbd5e1"}"/>`,
+        ...m.lines.map(
+          (l, idx) =>
+            `<text x="${bx + 11}" y="${box.y + 22 + idx * 18}" font-size="13" fill="${isUser ? "#ffffff" : "#0f172a"}">${escXml(l)}</text>`,
+        ),
+      );
+      break;
+    }
+    case "avatar": {
+      const init = Array.from(ctrl.label.trim())[0] ?? "U";
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="10" fill="#ffffff" stroke="#e2e8f0"/>`,
+        `<circle cx="${box.x + 24}" cy="${box.y + 24}" r="16" fill="#eff6ff" stroke="#93c5fd"/>`,
+        `<text x="${box.x + 24}" y="${box.y + 29}" font-size="13" font-weight="600" text-anchor="middle" fill="#1d4ed8">${escXml(init)}</text>`,
+        `<text x="${box.x + 48}" y="${box.y + (ctrl.subtitle ? 21 : 28)}" font-size="13.5" font-weight="600" fill="#0f172a">${escXml(truncateText(ctrl.label, box.width - 64, 13.5))}</text>`,
+        ctrl.subtitle
+          ? `<text x="${box.x + 48}" y="${box.y + 38}" font-size="11" fill="#64748b">${escXml(truncateText(ctrl.subtitle, box.width - 64, 11))}</text>`
+          : "",
+      );
+      break;
+    }
+    case "breadcrumb": {
+      const trail = (ctrl.options && ctrl.options.length > 0 ? ctrl.options : [ctrl.label]).join(" / ");
+      parts.push(
+        `<text x="${box.x}" y="${box.y + 15}" font-size="11.5" fill="#64748b">${escXml(truncateText(trail, box.width, 11.5))}</text>`,
       );
       break;
     }

@@ -477,4 +477,83 @@ button#restart "↺ 重听" secondary after:#play_char -> state playing
     expect(reDsl).toContain(" sm");
     expect(parseTapuxDsl(reDsl).errors).toEqual([]);
   });
+
+  test("Tier 1 & Tier 2 primitives (footer, @shared top, item subtitle+badge, chips, progress, chart, upload, bubble, avatar, breadcrumb)", () => {
+    const dsl = `flow "全原语综合校验" preset:desktop
+
+@shared top_nav (top)
+  heading "TapUX Cloud" sm
+  badge "Beta"
+  button#help "帮助文档" ghost sm -> navigate chat
+
+# overview (entry) "工作台"
+use top_nav
+breadcrumb [首页, 工作台, 概览]
+avatar#me "林小满" "产品负责人" badge:"Pro" -> navigate chat
+progress#quota "本月额度 · 78 / 100 GB" 78% tone:warning
+chips#tags "筛选标签" [全部, 活跃, 风险, 归档] default:活跃 multi
+row
+  chart#c1 "每日趋势" line h:120
+  chart#c2 "柱状分布" bar h:120
+  chart#c3 "占比环形" pie h:120
+item#set_notify "通知提醒" "接收审核与异常通知" badge:"已开启" -> navigate chat
+upload#doc "拖拽或点击上传原型文档" "支持 PDF / PNG"
+footer
+  bar
+    text "共 3 项待确认" tone:muted
+    button#go_chat "打开 AI 助手" primary sm -> navigate chat
+
+# chat "AI 助手对话"
+back -> overview
+bubble#m1 user "帮我把这个抽屉改成吸底操作栏"
+bubble#m2 ai "已完成改造，按钮现已固定在抽屉底部，滚动正文不会顶走操作栏。"
+footer
+  bar
+    input#prompt "输入修改指令..."
+    button#send "发送" primary sm -> toast "指令已发送"
+`;
+    const parsed = parseTapuxDsl(dsl);
+    expect(parsed.errors).toEqual([]);
+
+    const graph = resolveTapuxGraph(parsed.document);
+    expect(graph.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+
+    const layout = computeFlowLayout(graph);
+    const audit = auditLayout(layout);
+    expect(audit.ok).toBe(true);
+
+    // Verify parsed properties
+    const ov = graph.screens.get("overview")!;
+    expect(ov.controls.find((c) => c.id === "quota")?.value).toBe(78);
+    expect(ov.controls.find((c) => c.id === "tags")?.multi).toBe(true);
+    expect(ov.controls.find((c) => c.id === "c2")?.chartType).toBe("bar");
+    expect(ov.controls.find((c) => c.id === "c3")?.chartType).toBe("pie");
+    expect(ov.controls.find((c) => c.id === "set_notify")?.subtitle).toBe("接收审核与异常通知");
+    expect(ov.controls.find((c) => c.id === "set_notify")?.badge).toBe("已开启");
+    expect(ov.controls.find((c) => c.id === "go_chat")?.dock).toBe("footer");
+    expect(ov.controls.find((c) => c.id === "help")?.dock).toBe("top");
+
+    const chat = graph.screens.get("chat")!;
+    expect(chat.controls.find((c) => c.id === "m1")?.role).toBe("user");
+    expect(chat.controls.find((c) => c.id === "m2")?.role).toBe("ai");
+
+    // Round-trip DSL + Excalidraw + SVG + standalone HTML all succeed cleanly
+    const reDsl = serializeTapuxDsl(parsed.document);
+    expect(reDsl).toContain("footer");
+    expect(reDsl).toContain("78%");
+    expect(reDsl).toContain("multi");
+    expect(reDsl).toContain("bubble#m1 user");
+    expect(reDsl).toContain("breadcrumb [首页, 工作台, 概览]");
+    expect(parseTapuxDsl(reDsl).errors).toEqual([]);
+
+    const { file } = serializeToExcalidraw(graph);
+    expect(file.elements.length).toBeGreaterThan(20);
+    const svg = renderScreenToSvg(graph, "overview").svg;
+    expect(svg).toContain("<polyline");
+    expect(svg).toContain("78%");
+    const html = exportStandaloneHtmlPrototype(graph);
+    expect(html).toContain("wf-chips");
+    expect(html).toContain("dock-footer");
+    expect(html).toContain("dock-top");
+  });
 });
