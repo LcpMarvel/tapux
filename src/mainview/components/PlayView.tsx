@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  evalVisibleWhen,
   getActiveSurface,
   type PlayState,
   type ResolvedControl,
@@ -38,12 +39,14 @@ function isInteractiveControl(ctrl: ResolvedControl): boolean {
     ctrl.type === "button" ||
     ctrl.type === "input" ||
     ctrl.type === "textarea" ||
+    ctrl.type === "searchbar" ||
     ctrl.type === "select" ||
     ctrl.type === "radio" ||
     ctrl.type === "switch" ||
     ctrl.type === "checkbox" ||
     ctrl.type === "tabs" ||
-    ctrl.type === "item"
+    ctrl.type === "item" ||
+    (ctrl.type === "table" && Boolean(ctrl.action))
   );
 }
 
@@ -87,9 +90,477 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
   };
 
   const bodyControls = useMemo(
-    () => screen.controls.filter((c) => c.dock !== "bottom"),
-    [screen.controls],
+    () =>
+      screen.controls.filter(
+        (c) => c.dock !== "bottom" && evalVisibleWhen(c.visibleWhen, values, screen.baseScreenId),
+      ),
+    [screen.controls, values, screen.baseScreenId],
   );
+
+  const renderControl = (ctrl: ResolvedControl): React.ReactNode => {
+    const key = `${screen.baseScreenId}.${ctrl.id}`;
+    const val = values[key];
+    const disabled = ctrl.effectiveDisabled;
+    const pulse = hotspotActive && isTopActive && isInteractiveControl(ctrl) && !disabled;
+    const pulseCls = pulse ? "hotspot-pulse" : "";
+
+    switch (ctrl.type) {
+      case "heading":
+        return (
+          <h2 key={ctrl.id} className="wf-heading">
+            {ctrl.label}
+          </h2>
+        );
+
+      case "text":
+        if (ctrl.tone === "error" || ctrl.tone === "warning" || ctrl.tone === "success") {
+          return (
+            <div key={ctrl.id} className={`wf-callout ${ctrl.tone}`}>
+              {ctrl.label}
+            </div>
+          );
+        }
+        return (
+          <p key={ctrl.id} className={`wf-text ${ctrl.tone === "muted" ? "muted" : ""}`}>
+            {ctrl.label}
+          </p>
+        );
+
+      case "badge":
+        return (
+          <span key={ctrl.id} className="wf-badge">
+            {ctrl.label}
+          </span>
+        );
+
+      case "divider":
+        return <hr key={ctrl.id} style={{ border: "none", borderTop: "1px solid var(--border)", margin: "2px 0" }} />;
+
+      case "button": {
+        const variantCls = disabled
+          ? "disabled-btn"
+          : ctrl.variant ?? (ctrl.action ? "primary" : "secondary");
+        return (
+          <button
+            key={ctrl.id}
+            type="button"
+            data-interactive="true"
+            aria-disabled={disabled}
+            className={`wf-btn ${variantCls} ${pulseCls}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+            }}
+          >
+            {ctrl.label}
+            {disabled ? "（处理中）" : ""}
+          </button>
+        );
+      }
+
+      case "select":
+      case "radio": {
+        const opts = ctrl.options ?? [];
+        const currentVal = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
+        return (
+          <div key={ctrl.id} className="wf-field" data-interactive="true">
+            <span className="wf-field-label">{ctrl.label}</span>
+            <div className={`wf-options-grid ${pulseCls}`} style={{ borderRadius: 8 }}>
+              {opts.map((opt) => {
+                const selected = currentVal === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={selected}
+                    className={`wf-option-pill ${selected ? "selected" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onFieldChange(screen.baseScreenId, ctrl.id, opt);
+                      if (ctrl.action) {
+                        onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                      }
+                    }}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+
+      case "tabs": {
+        const opts = ctrl.options ?? [];
+        const currentVal = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
+        const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+        const isMultiRow = opts.length > 4;
+        return (
+          <div key={ctrl.id} className="wf-field" data-interactive="true">
+            {hasCustomLabel && <span className="wf-field-label">{ctrl.label}</span>}
+            <div
+              className={`segmented ${pulseCls}`}
+              style={
+                isMultiRow
+                  ? {
+                      width: "100%",
+                      display: "grid",
+                      gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                      gap: 3,
+                    }
+                  : { width: "100%", justifyContent: "space-between" }
+              }
+            >
+              {opts.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={currentVal === opt}
+                  className={`segmented-btn ${currentVal === opt ? "active" : ""}`}
+                  style={{ flex: 1, justifyContent: "center", padding: "0 6px" }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onFieldChange(screen.baseScreenId, ctrl.id, opt);
+                    if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                  }}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      case "input":
+        return (
+          <label key={ctrl.id} className="wf-field" data-interactive="true">
+            <span className="wf-field-label">
+              {ctrl.label}
+              {ctrl.required ? " *" : ""}
+            </span>
+            <input
+              type="text"
+              disabled={disabled}
+              className={`wf-input ${pulseCls}`}
+              value={typeof val === "string" ? val : ""}
+              placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
+              onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && ctrl.action) {
+                  onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                }
+              }}
+            />
+          </label>
+        );
+
+      case "searchbar": {
+        const strVal = typeof val === "string" ? val : "";
+        return (
+          <div
+            key={ctrl.id}
+            data-interactive="true"
+            className={`wf-searchbar ${pulseCls}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              type="text"
+              disabled={disabled}
+              value={strVal}
+              placeholder={ctrl.placeholder ?? ctrl.label ?? "搜索..."}
+              onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && ctrl.action) {
+                  onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                }
+              }}
+            />
+            {strVal && (
+              <button
+                type="button"
+                aria-label="清空搜索"
+                onClick={() => onFieldChange(screen.baseScreenId, ctrl.id, "")}
+                style={{ border: "none", background: "transparent", color: "#94a3b8", cursor: "pointer", padding: 4 }}
+              >
+                <X size={13} />
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={disabled}
+              className="wf-searchbar-go"
+              onClick={() => {
+                if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }}
+            >
+              搜索
+            </button>
+          </div>
+        );
+      }
+
+      case "textarea":
+        return (
+          <label key={ctrl.id} className="wf-field" data-interactive="true">
+            <span className="wf-field-label">
+              {ctrl.label}
+              {ctrl.required ? " *" : ""}
+            </span>
+            <textarea
+              rows={3}
+              disabled={disabled}
+              className={`wf-textarea ${pulseCls}`}
+              value={typeof val === "string" ? val : ""}
+              placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
+              onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
+            />
+          </label>
+        );
+
+      case "switch":
+      case "checkbox": {
+        const checked = Boolean(val);
+        return (
+          <label
+            key={ctrl.id}
+            data-interactive="true"
+            className={`wf-toggle-row ${pulseCls}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span style={{ fontSize: 13.5, fontWeight: 500 }}>{ctrl.label}</span>
+            <input
+              type="checkbox"
+              disabled={disabled}
+              checked={checked}
+              style={{ width: 17, height: 17, accentColor: "#2563eb", cursor: disabled ? "not-allowed" : "pointer" }}
+              onChange={(e) => {
+                onFieldChange(screen.baseScreenId, ctrl.id, e.target.checked);
+                if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }}
+            />
+          </label>
+        );
+      }
+
+      case "card":
+        return (
+          <div key={ctrl.id} className="wf-card">
+            <div style={{ fontWeight: 600, fontSize: 14 }}>{ctrl.label}</div>
+            {ctrl.subtitle && (
+              <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginTop: 4 }}>
+                {ctrl.subtitle}
+              </div>
+            )}
+          </div>
+        );
+
+      case "list":
+        return (
+          <div key={ctrl.id} className="wf-field">
+            <span className="wf-field-label">{ctrl.label}</span>
+            <div className="wf-card" style={{ padding: 0, overflow: "hidden" }}>
+              {(ctrl.options ?? []).map((item, idx) => (
+                <div
+                  key={item}
+                  style={{
+                    padding: "10px 12px",
+                    fontSize: 13,
+                    borderTop: idx > 0 ? "1px solid var(--border)" : "none",
+                  }}
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "table": {
+        const cols = ctrl.options && ctrl.options.length > 0 ? ctrl.options : ["名称", "状态"];
+        const rows = ctrl.rows && ctrl.rows.length > 0 ? ctrl.rows : [cols.map(() => "—")];
+        const clickable = Boolean(ctrl.action) && !disabled;
+        return (
+          <div key={ctrl.id} className="wf-field" data-interactive={clickable ? "true" : undefined}>
+            {ctrl.label && ctrl.label !== ctrl.id && <span className="wf-field-label">{ctrl.label}</span>}
+            <div className={`wf-table-wrap ${pulseCls}`}>
+              <table className="wf-table">
+                <thead>
+                  <tr>
+                    {cols.map((col, idx) => (
+                      <th key={idx}>{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, rIdx) => (
+                    <tr
+                      key={rIdx}
+                      className={clickable ? "clickable" : ""}
+                      onClick={(e) => {
+                        if (!clickable) return;
+                        e.stopPropagation();
+                        onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                      }}
+                    >
+                      {cols.map((_c, cIdx) => (
+                        <td key={cIdx}>{row[cIdx] ?? ""}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      }
+
+      case "stepper": {
+        const steps = ctrl.options ?? [];
+        const activeIdx = Math.max(0, steps.indexOf(String(ctrl.defaultValue ?? steps[0] ?? "")));
+        return (
+          <div key={ctrl.id} className="wf-stepper">
+            {steps.map((st, idx) => (
+              <span key={st} className={`wf-step-item ${idx <= activeIdx ? "active" : ""}`}>
+                <span className="wf-step-num">{idx + 1}</span>
+                <span>{st}</span>
+              </span>
+            ))}
+          </div>
+        );
+      }
+
+      case "stat":
+        return (
+          <div key={ctrl.id} className="wf-stat">
+            <div className="wf-stat-label">{ctrl.label}</div>
+            <div className={`wf-stat-value ${ctrl.tone && ctrl.tone !== "default" ? ctrl.tone : ""}`}>
+              {ctrl.subtitle ?? "—"}
+            </div>
+          </div>
+        );
+
+      case "empty":
+        return (
+          <div key={ctrl.id} className="wf-empty">
+            <div style={{ fontWeight: 600, fontSize: 14, color: "var(--ink-secondary)" }}>{ctrl.label}</div>
+            {ctrl.subtitle && (
+              <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginTop: 4 }}>{ctrl.subtitle}</div>
+            )}
+          </div>
+        );
+
+      case "item":
+        return (
+          <button
+            key={ctrl.id}
+            type="button"
+            data-interactive="true"
+            disabled={disabled}
+            className={`wf-item-btn ${pulseCls}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+            }}
+          >
+            <span>{ctrl.label}</span>
+            <ChevronRight size={15} color="#94a3b8" />
+          </button>
+        );
+
+      case "image":
+        return (
+          <div key={ctrl.id} className="wf-image" style={{ height: ctrl.height ?? 116 }}>
+            [占位图] {ctrl.label}
+          </div>
+        );
+
+      case "note":
+        return (
+          <div key={ctrl.id} className="wf-note">
+            备注：{ctrl.label}
+          </div>
+        );
+    }
+  };
+
+  const renderLinearControls = (list: ResolvedControl[]): React.ReactNode[] => {
+    const out: React.ReactNode[] = [];
+    let i = 0;
+    while (i < list.length) {
+      const c = list[i];
+      const g = c.group;
+      if (g && (g.kind === "row" || g.kind === "grid")) {
+        const batch: ResolvedControl[] = [c];
+        let j = i + 1;
+        while (j < list.length && list[j].group?.id === g.id) {
+          batch.push(list[j]);
+          j++;
+        }
+        if (g.kind === "row") {
+          out.push(
+            <div key={g.id} className="wf-row">
+              {batch.map(renderControl)}
+            </div>,
+          );
+        } else {
+          out.push(
+            <div
+              key={g.id}
+              className="wf-grid"
+              style={{ gridTemplateColumns: `repeat(${g.cols ?? 2}, minmax(0, 1fr))` }}
+            >
+              {batch.map(renderControl)}
+            </div>,
+          );
+        }
+        i = j;
+        continue;
+      }
+      out.push(renderControl(c));
+      i++;
+    }
+    return out;
+  };
+
+  const renderTopLevel = (): React.ReactNode[] => {
+    const nodes: React.ReactNode[] = [];
+    let i = 0;
+    while (i < bodyControls.length) {
+      const inSplit = Boolean(bodyControls[i].group?.slot || bodyControls[i].group?.kind === "split");
+      if (inSplit) {
+        const left: ResolvedControl[] = [];
+        const right: ResolvedControl[] = [];
+        const keyId = bodyControls[i].group?.id ?? `split_${i}`;
+        let j = i;
+        while (j < bodyControls.length && (bodyControls[j].group?.slot || bodyControls[j].group?.kind === "split")) {
+          if (bodyControls[j].group?.slot === "left") left.push(bodyControls[j]);
+          else right.push(bodyControls[j]);
+          j++;
+        }
+        nodes.push(
+          <div key={keyId} className="wf-split">
+            <div className="wf-split-left">{renderLinearControls(left)}</div>
+            <div className="wf-split-right">{renderLinearControls(right)}</div>
+          </div>,
+        );
+        i = j;
+        continue;
+      }
+      const run: ResolvedControl[] = [];
+      let j = i;
+      while (j < bodyControls.length && !(bodyControls[j].group?.slot || bodyControls[j].group?.kind === "split")) {
+        run.push(bodyControls[j]);
+        j++;
+      }
+      nodes.push(...renderLinearControls(run));
+      i = j;
+    }
+    return nodes;
+  };
 
   return (
     <div
@@ -98,276 +569,7 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
       onScroll={(e) => onScroll(e.currentTarget.scrollTop)}
       onClick={handleContainerClick}
     >
-      {bodyControls.map((ctrl) => {
-        const key = `${screen.baseScreenId}.${ctrl.id}`;
-        const val = values[key];
-        const disabled = ctrl.effectiveDisabled;
-        const pulse = hotspotActive && isTopActive && isInteractiveControl(ctrl) && !disabled;
-        const pulseCls = pulse ? "hotspot-pulse" : "";
-
-        switch (ctrl.type) {
-          case "heading":
-            return (
-              <h2 key={ctrl.id} className="wf-heading">
-                {ctrl.label}
-              </h2>
-            );
-
-          case "text":
-            if (ctrl.tone === "error" || ctrl.tone === "warning" || ctrl.tone === "success") {
-              return (
-                <div key={ctrl.id} className={`wf-callout ${ctrl.tone}`}>
-                  {ctrl.label}
-                </div>
-              );
-            }
-            return (
-              <p key={ctrl.id} className={`wf-text ${ctrl.tone === "muted" ? "muted" : ""}`}>
-                {ctrl.label}
-              </p>
-            );
-
-          case "badge":
-            return (
-              <span key={ctrl.id} className="wf-badge">
-                {ctrl.label}
-              </span>
-            );
-
-          case "divider":
-            return <hr key={ctrl.id} style={{ border: "none", borderTop: "1px solid var(--border)", margin: "2px 0" }} />;
-
-          case "button": {
-            const variantCls = disabled
-              ? "disabled-btn"
-              : ctrl.variant ?? (ctrl.action ? "primary" : "secondary");
-            return (
-              <button
-                key={ctrl.id}
-                type="button"
-                data-interactive="true"
-                aria-disabled={disabled}
-                className={`wf-btn ${variantCls} ${pulseCls}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
-                }}
-              >
-                {ctrl.label}
-                {disabled ? "（处理中）" : ""}
-              </button>
-            );
-          }
-
-          case "select":
-          case "radio": {
-            const opts = ctrl.options ?? [];
-            const currentVal = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
-            return (
-              <div key={ctrl.id} className="wf-field" data-interactive="true">
-                <span className="wf-field-label">{ctrl.label}</span>
-                <div className={`wf-options-grid ${pulseCls}`} style={{ borderRadius: 8 }}>
-                  {opts.map((opt) => {
-                    const selected = currentVal === opt;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        disabled={disabled}
-                        aria-pressed={selected}
-                        className={`wf-option-pill ${selected ? "selected" : ""}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onFieldChange(screen.baseScreenId, ctrl.id, opt);
-                          if (ctrl.action) {
-                            onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
-                          }
-                        }}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          }
-
-          case "tabs": {
-            const opts = ctrl.options ?? [];
-            const currentVal = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
-            const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
-            const isMultiRow = opts.length > 4;
-            return (
-              <div key={ctrl.id} className="wf-field" data-interactive="true">
-                {hasCustomLabel && <span className="wf-field-label">{ctrl.label}</span>}
-                <div
-                  className={`segmented ${pulseCls}`}
-                  style={
-                    isMultiRow
-                      ? {
-                          width: "100%",
-                          display: "grid",
-                          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-                          gap: 3,
-                        }
-                      : { width: "100%", justifyContent: "space-between" }
-                  }
-                >
-                  {opts.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      disabled={disabled}
-                      aria-pressed={currentVal === opt}
-                      className={`segmented-btn ${currentVal === opt ? "active" : ""}`}
-                      style={{ flex: 1, justifyContent: "center", padding: "0 6px" }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onFieldChange(screen.baseScreenId, ctrl.id, opt);
-                        if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
-                      }}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          }
-
-          case "input":
-            return (
-              <label key={ctrl.id} className="wf-field" data-interactive="true">
-                <span className="wf-field-label">
-                  {ctrl.label}
-                  {ctrl.required ? " *" : ""}
-                </span>
-                <input
-                  type="text"
-                  disabled={disabled}
-                  className={`wf-input ${pulseCls}`}
-                  value={typeof val === "string" ? val : ""}
-                  placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
-                  onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && ctrl.action) {
-                      onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
-                    }
-                  }}
-                />
-              </label>
-            );
-
-          case "textarea":
-            return (
-              <label key={ctrl.id} className="wf-field" data-interactive="true">
-                <span className="wf-field-label">
-                  {ctrl.label}
-                  {ctrl.required ? " *" : ""}
-                </span>
-                <textarea
-                  rows={3}
-                  disabled={disabled}
-                  className={`wf-textarea ${pulseCls}`}
-                  value={typeof val === "string" ? val : ""}
-                  placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
-                  onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
-                />
-              </label>
-            );
-
-          case "switch":
-          case "checkbox": {
-            const checked = Boolean(val);
-            return (
-              <label
-                key={ctrl.id}
-                data-interactive="true"
-                className={`wf-toggle-row ${pulseCls}`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <span style={{ fontSize: 13.5, fontWeight: 500 }}>{ctrl.label}</span>
-                <input
-                  type="checkbox"
-                  disabled={disabled}
-                  checked={checked}
-                  style={{ width: 17, height: 17, accentColor: "#2563eb", cursor: disabled ? "not-allowed" : "pointer" }}
-                  onChange={(e) => {
-                    onFieldChange(screen.baseScreenId, ctrl.id, e.target.checked);
-                    if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
-                  }}
-                />
-              </label>
-            );
-          }
-
-          case "card":
-            return (
-              <div key={ctrl.id} className="wf-card">
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{ctrl.label}</div>
-                {ctrl.subtitle && (
-                  <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginTop: 4 }}>
-                    {ctrl.subtitle}
-                  </div>
-                )}
-              </div>
-            );
-
-          case "list":
-            return (
-              <div key={ctrl.id} className="wf-field">
-                <span className="wf-field-label">{ctrl.label}</span>
-                <div className="wf-card" style={{ padding: 0, overflow: "hidden" }}>
-                  {(ctrl.options ?? []).map((item, idx) => (
-                    <div
-                      key={item}
-                      style={{
-                        padding: "10px 12px",
-                        fontSize: 13,
-                        borderTop: idx > 0 ? "1px solid var(--border)" : "none",
-                      }}
-                    >
-                      {item}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-
-          case "item":
-            return (
-              <button
-                key={ctrl.id}
-                type="button"
-                data-interactive="true"
-                disabled={disabled}
-                className={`wf-item-btn ${pulseCls}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
-                }}
-              >
-                <span>{ctrl.label}</span>
-                <ChevronRight size={15} color="#94a3b8" />
-              </button>
-            );
-
-          case "image":
-            return (
-              <div key={ctrl.id} className="wf-image" style={{ height: ctrl.height ?? 116 }}>
-                [占位图] {ctrl.label}
-              </div>
-            );
-
-          case "note":
-            return (
-              <div key={ctrl.id} className="wf-note">
-                备注：{ctrl.label}
-              </div>
-            );
-        }
-      })}
+      {renderTopLevel()}
     </div>
   );
 };
@@ -387,7 +589,15 @@ export const PlayView: React.FC<PlayViewProps> = ({
 }) => {
   const [hotspotActive, setHotspotActive] = useState(false);
   const [selectedBranchByControl, setSelectedBranchByControl] = useState<Record<string, string>>({});
+  const [visibleToast, setVisibleToast] = useState<{ message: string; id: number } | null>(null);
   const hotspotTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!playState.toast) return;
+    setVisibleToast(playState.toast);
+    const t = setTimeout(() => setVisibleToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [playState.toast]);
 
   const { surface: activeSurface, isOverlay, hostPage } = useMemo(
     () => getActiveSurface(graph, playState),
@@ -554,6 +764,13 @@ export const PlayView: React.FC<PlayViewProps> = ({
           ) : (
             <div style={{ padding: 32, textAlign: "center", color: "var(--ink-muted)" }}>
               流程未定义入口页面
+            </div>
+          )}
+
+          {/* Floating declarative toast notification inside device viewport */}
+          {visibleToast && (
+            <div key={visibleToast.id} className="play-toast" role="status">
+              {visibleToast.message}
             </div>
           )}
 

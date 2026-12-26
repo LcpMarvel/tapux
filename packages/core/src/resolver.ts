@@ -105,6 +105,8 @@ function buildEdgeLabel(
         const kindMap = { modal: "弹窗", drawer: "抽屉", overlay: "浮层" };
         return `${kindMap[st.kind]} ${st.target}`;
       }
+      case "toast":
+        return `提示「${st.message}」`;
     }
   });
 
@@ -301,8 +303,16 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
       const existingIdx = ctrl.explicitId ? controls.findIndex((c) => c.id === ctrl.id) : -1;
       if (existingIdx !== -1) {
         if (firstOverrideIdx === -1) firstOverrideIdx = existingIdx;
+        const prevCtrl = controls[existingIdx];
         controls[existingIdx] = {
           ...ctrl,
+          // Preserve parent layout group & visibleWhen unless explicitly overridden
+          ...(ctrl.group ? { group: ctrl.group } : prevCtrl.group ? { group: prevCtrl.group } : {}),
+          ...(ctrl.visibleWhen
+            ? { visibleWhen: ctrl.visibleWhen }
+            : prevCtrl.visibleWhen
+              ? { visibleWhen: prevCtrl.visibleWhen }
+              : {}),
           effectiveDisabled: Boolean(ctrl.disabled),
           sourceScreenId: screen.id,
           inherited: false,

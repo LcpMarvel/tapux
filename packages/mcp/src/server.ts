@@ -63,16 +63,19 @@ heading "升级成功"
 back -> upgrade
 \`\`\`
 
-## 2. Controls
-- Display: \`heading\`, \`text [tone:muted|error|success|warning]\`, \`badge\`, \`divider\`, \`image "alt" h:120\`, \`card "title" "subtitle"\`, \`list#id "label" [a, b]\`, \`note "background remark (non-executable)"\`
-- Interactive: \`button#id "label" [primary|secondary|danger|ghost] [disabled] -> <action>\`, \`item#id "label" -> <action>\`, \`input#id "label" [placeholder:"..."] [required]\`, \`textarea#id "label"\`, \`select#id "label" [a, b] [default:a]\`, \`radio#id "label" [a, b]\`, \`switch#id "label" [on|off]\`, \`checkbox#id "label" [checked|unchecked]\`, \`tabs#id "label" [a, b] [default:a]\`
-- Inline variant placement: add \`after:#ctrlId\` or \`before:#ctrlId\` to insert a new variant control right beside an inherited control; \`use shared_id\` inserts the shared layout at the exact declared line position (top or bottom).
+## 2. Controls & Layout Containers
+- Layout containers (indent children):
+  - \`row\` (side-by-side horizontal controls), \`grid cols:2|3|4\` (card/tile grid), \`split\` with \`left\` / \`right\` panes (Desktop sidebar + main)
+  - \`@shared nav_bar (bottom)\` pins as a sticky horizontal bottom tabbar in Play & Flow!
+- Display: \`heading\`, \`text [tone:muted|error|success|warning]\`, \`badge\`, \`divider\`, \`image "alt" h:120\`, \`card "title" "subtitle"\`, \`stat "label" "value" [tone:...]\`, \`stepper [s1, s2, s3] default:s1\`, \`empty "title" "subtitle"\`, \`list#id "label" [a, b]\`, \`note "background remark"\`
+- Interactive: \`button#id "label" [primary|secondary|danger|ghost] [disabled] -> <action>\`, \`item#id "label" -> <action>\`, \`searchbar#id "placeholder" -> <action>\`, \`table#id "title" [col1, col2] rows:["a | b", "c | d"] -> <action>\`, \`input#id "label" [placeholder:"..."] [required]\`, \`textarea#id "label"\`, \`select#id "label" [a, b] [default:a]\`, \`radio#id "label" [a, b]\`, \`switch#id "label" [on|off]\`, \`checkbox#id "label" [checked|unchecked]\`, \`tabs#id "label" [a, b] [default:a]\`
+- Conditional visibility & inline anchors: \`visibleWhen:field="val"\` (or \`!=\` / \`~\` substring match); \`after:#ctrlId\` / \`before:#ctrlId\` inside \`variantOf\`.
 
 ## 3. Rules & Actions
 - Triggers: inline \`control -> <action>\`, \`back -> <action>\`, \`close -> <action>\`, \`result success|failure -> <action>\`, \`on click#id when "cond" -> <action>\`
-- Actions (chain with \`+\`): \`navigate <screen>\`, \`modal|drawer [right|left|bottom]|overlay <screen>\`, \`close [all]\`, \`state <stateName|default>\`, \`back\`
+- Actions (chain with \`+\`): \`navigate <screen>\`, \`modal|drawer [right|left|bottom]|overlay <screen>\`, \`close [all]\`, \`state <stateName|default>\`, \`back\`, \`toast "提示文案"\`
 - Modifiers: \`keep <screen.field, ...>\`, \`reset <field, ...>\`, \`branch "condA": <act> | "condB": <act>\`
-- Inheritance directives inside \`variantOf\`: \`disable id1, id2\`, \`enable id\`, \`hide id\`; add \`playback\` modifier on header for non-submitting media playback states (e.g. \`# detail:playing (variantOf: detail, playback)\`).
+- Inheritance directives inside \`variantOf\`: \`disable id1, id2\`, \`enable id\`, \`hide id\`; add \`playback\` modifier on header for non-submitting media playback states.
 
 ## 4. Workflow Tips
 - Call \`tapux_read(mode="context")\` when user says "这里" to locate active screen/overlay/state/control.

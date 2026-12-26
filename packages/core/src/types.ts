@@ -21,17 +21,36 @@ export type ControlType =
   | "switch"
   | "checkbox"
   | "tabs"
+  | "table"
+  | "searchbar"
+  | "stepper"
+  | "stat"
+  | "empty"
   | "note";
 
 export type ControlVariant = "primary" | "secondary" | "danger" | "ghost" | "link";
 export type ControlTone = "default" | "muted" | "error" | "success" | "warning";
+
+export interface ControlLayoutGroup {
+  id: string;
+  kind: "row" | "grid" | "split";
+  cols?: number;
+  slot?: "left" | "right";
+}
+
+export interface VisibleWhenExpr {
+  field: string;
+  op: "=" | "!=" | "~";
+  value: string;
+}
 
 export type ActionStep =
   | { type: "navigate"; target: string }
   | { type: "open"; kind: "modal" | "drawer" | "overlay"; target: string; placement?: DrawerPlacement }
   | { type: "close"; all?: boolean }
   | { type: "state"; state: string }
-  | { type: "back" };
+  | { type: "back" }
+  | { type: "toast"; message: string };
 
 export interface ActionBranch {
   condition: string;
@@ -70,12 +89,18 @@ export interface ControlSpec {
   subtitle?: string;
   placeholder?: string;
   options?: string[];
+  /** Table body rows (each row is pipe-delimited cells or string[]) */
+  rows?: string[][];
   defaultValue?: string | boolean;
   variant?: ControlVariant;
   tone?: ControlTone;
   required?: boolean;
   disabled?: boolean;
   height?: number;
+  /** Optional layout grouping for horizontal row, grid, or desktop split panes */
+  group?: ControlLayoutGroup;
+  /** Declarative conditional visibility expression evaluated in Play (e.g. plan~"单册") */
+  visibleWhen?: VisibleWhenExpr;
   /** Optional inline insertion anchor inside a variantOf (e.g. after:#sense1 or before:#pay) */
   after?: string;
   before?: string;

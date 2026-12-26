@@ -1051,6 +1051,218 @@ select {
   font-size: 12px;
 }
 
+/* P0 Layout Containers & High-Frequency Balsamiq Widgets */
+.wf-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.wf-grid {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.wf-split {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.device-frame.mobile .wf-split {
+  grid-template-columns: 1fr;
+}
+
+.wf-split-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.wf-split-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wf-table-wrap {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.wf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.wf-table th {
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--bg-hover);
+  color: var(--ink-secondary);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.wf-table td {
+  padding: 9px 10px;
+  color: var(--ink-primary);
+  border-top: 1px solid var(--border);
+}
+
+.wf-table tbody tr.clickable {
+  cursor: pointer;
+}
+
+.wf-table tbody tr.clickable:hover {
+  background: var(--accent-soft);
+}
+
+.wf-searchbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.wf-searchbar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.wf-searchbar input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  color: var(--ink-primary);
+  background: transparent;
+}
+
+.wf-searchbar-go {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  background: var(--ink-primary);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wf-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.wf-step-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.wf-step-item.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.wf-step-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--border);
+  color: var(--ink-secondary);
+}
+
+.wf-step-item.active .wf-step-num {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.wf-stat {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.wf-stat-label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.wf-stat-value {
+  margin-top: 4px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-stat-value.success { color: var(--emerald); }
+.wf-stat-value.error { color: var(--danger); }
+.wf-stat-value.warning { color: var(--amber); }
+
+.wf-empty {
+  padding: 24px 16px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-subtle);
+  text-align: center;
+}
+
+.play-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 66px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  z-index: 30;
+  max-width: 86%;
+  text-align: center;
+  animation: fadeIn 140ms ease;
+}
+
 /* Hotspot hint pulse */
 .hotspot-pulse {
   outline: 2.5px solid var(--accent) !important;

@@ -300,4 +300,57 @@ use bottom_tabs
     expect(checklist.markdown).toContain("操作切换为「暂停朗读」");
     expect(checklist.markdown).toContain("重新朗读");
   });
+
+  test("P0 primitives: row, grid, split, table, searchbar, stepper, stat, empty, visibleWhen, toast, and bottom tabbar", () => {
+    const saas = M2_BENCHMARK_FLOWS.find((s) => s.id === "11-saas-admin-console")!;
+    expect(saas).toBeTruthy();
+    const parsed = parseTapuxDsl(saas.dsl);
+    expect(parsed.errors).toEqual([]);
+
+    const graph = resolveTapuxGraph(parsed.document);
+    expect(graph.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+
+    const layout = computeFlowLayout(graph);
+    const audit = auditLayout(layout);
+    expect(audit.ok).toBe(true);
+
+    // Verify split left & right panes are laid out side by side on desktop
+    const navOrdersBox = layout.controls.get("dashboard::nav_orders")!;
+    const kpiMrrBox = layout.controls.get("dashboard::kpi_mrr")!;
+    const kpiActiveBox = layout.controls.get("dashboard::kpi_active")!;
+    expect(kpiMrrBox.x).toBeGreaterThan(navOrdersBox.x + navOrdersBox.width);
+    // Verify row puts kpi_mrr and kpi_active side by side at same Y
+    expect(kpiMrrBox.y).toBe(kpiActiveBox.y);
+    expect(kpiActiveBox.x).toBeGreaterThan(kpiMrrBox.x + kpiMrrBox.width);
+
+    // Verify visibleWhen + toast in Play runtime
+    let st = createPlayState(graph);
+    st = triggerControl(graph, st, "orders");
+    expect(st.overlays[0].activeScreenId).toBe("order_drawer");
+
+    const drawerScreen = graph.screens.get("order_drawer")!;
+    const reasonCtrl = drawerScreen.controls.find((c) => c.id === "refund_reason")!;
+    expect(reasonCtrl.visibleWhen).toEqual({ field: "action_type", op: "=", value: "发起退款" });
+
+    // Default action_type is 仅开具发票 -> refund_reason hidden; switch to 发起退款 -> visible!
+    const { evalVisibleWhen } = require("../src/runtime.ts");
+    expect(evalVisibleWhen(reasonCtrl.visibleWhen, st.values, "order_drawer")).toBe(false);
+    st = setFieldValue(st, "order_drawer", "action_type", "发起退款");
+    expect(evalVisibleWhen(reasonCtrl.visibleWhen, st.values, "order_drawer")).toBe(true);
+
+    // Submit -> pending -> success triggers toast "订单处理已完成"
+    st = triggerControl(graph, st, "submit");
+    st = simulateResult(graph, st, "success");
+    expect(st.overlays.length).toBe(0);
+    expect(st.toast?.message).toBe("订单处理已完成");
+
+    // DSL round-trip preserves row, grid, split, table rows, visibleWhen, toast
+    const reDsl = serializeTapuxDsl(parsed.document);
+    expect(reDsl).toContain("split");
+    expect(reDsl).toContain("row");
+    expect(reDsl).toContain("grid cols:2");
+    expect(reDsl).toContain("visibleWhen:");
+    expect(reDsl).toContain('toast "订单处理已完成"');
+    expect(parseTapuxDsl(reDsl).errors).toEqual([]);
+  });
 });

@@ -66,7 +66,7 @@ function pickSampleInputOnScreen(screen: ResolvedScreen): SampleFieldChoice | un
         usedInPriorStep: false,
       };
     }
-    if (ctrl.type === "input" || ctrl.type === "textarea") {
+    if (ctrl.type === "input" || ctrl.type === "textarea" || ctrl.type === "searchbar") {
       return {
         screenId: screen.id,
         control: ctrl,
@@ -605,17 +605,24 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
         continue;
       }
 
-      // 3. Standard page navigation or state switch (including conditional branches & reset)
-      if (navStep || stateStep) {
+      // 3. Standard page navigation, state switch, or standalone toast action
+      const toastStep = edge.steps.find((s) => s.type === "toast");
+      if (navStep || stateStep || toastStep) {
         visitedEdges.add(edge.id);
         const ctrlText = triggerControlLabel(screen, edge.fromControlId);
         const condPrefix = edge.condition ? `当满足「${edge.condition}」时，` : "";
         const closesOverlay = edge.steps.some((st) => st.type === "close");
         const destText = closesOverlay
-          ? `关闭当前${surfaceKindZh(screen.kind, screen.placement)}并进入「${screenDisplayName(target)}」`
+          ? `关闭当前${surfaceKindZh(screen.kind, screen.placement)}并进入「${screenDisplayName(target, true)}」`
           : stateStep
             ? `切换到「${target.stateName}」状态`
-            : `跳转到「${screenDisplayName(target)}${target.stateName !== "default" ? `（${target.stateName}）` : ""}」`;
+            : navStep
+              ? `跳转到「${screenDisplayName(target, true)}」`
+              : "";
+        const toastClause =
+          toastStep && toastStep.type === "toast"
+            ? `${destText ? "，" : ""}弹出提示「${toastStep.message}」`
+            : "";
         const host = overlayHost.get(screen.baseScreenId);
         const keepDesc = describeKeepRefs(edge.keep, graph, chosenByField, screen, host);
         const keepClause = keepDesc ? `，${keepDesc}` : "";
@@ -628,7 +635,7 @@ export function generateAcceptanceChecklist(graph: ResolvedGraph): AcceptanceChe
 
         pushItem(
           edge.condition ? "branch" : "flow",
-          `${condPrefix}在「${srcName}」点${ctrlText}，${destText}${resetClause}${keepClause}。`,
+          `${condPrefix}在「${srcName}」点${ctrlText}，${destText}${toastClause}${resetClause}${keepClause}。`,
           [screen.id, target.id],
           edge.fromControlId,
         );

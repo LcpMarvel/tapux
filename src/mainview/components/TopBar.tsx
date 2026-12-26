@@ -160,7 +160,13 @@ export const TopBar: React.FC<TopBarProps> = ({
 
               <div className="menu-divider" />
               <div className="menu-section-label">内置示例流程</div>
-              {M2_BENCHMARK_FLOWS.slice(0, 5).map((sample) => (
+              {[
+                M2_BENCHMARK_FLOWS[0],
+                M2_BENCHMARK_FLOWS[M2_BENCHMARK_FLOWS.length - 1],
+                ...M2_BENCHMARK_FLOWS.slice(1, 5),
+              ]
+                .filter(Boolean)
+                .map((sample) => (
                 <button
                   key={sample.id}
                   type="button"

@@ -2,6 +2,7 @@ import type {
   ActionBranch,
   ActionSpec,
   ActionStep,
+  ControlLayoutGroup,
   ControlSpec,
   ControlTone,
   ControlType,
@@ -14,6 +15,7 @@ import type {
   SurfaceKind,
   TapuxDocument,
   TransitionRule,
+  VisibleWhenExpr,
 } from "./types.ts";
 
 export interface ParseResult {
@@ -38,6 +40,11 @@ const CONTROL_TYPES = new Set<ControlType>([
   "switch",
   "checkbox",
   "tabs",
+  "table",
+  "searchbar",
+  "stepper",
+  "stat",
+  "empty",
   "note",
 ]);
 
@@ -132,16 +139,21 @@ function parseSimpleAction(raw: string): ActionSpec {
     expr = (expr.slice(0, resetMatch.index) + expr.slice((resetMatch.index ?? 0) + resetMatch[0].length)).trim();
   }
 
-  const stepStrings = expr
-    .split("+")
+  const stepStrings = splitOutsideQuotes(expr, "+")
     .map((s) => s.trim())
     .filter(Boolean);
 
   const steps: ActionStep[] = [];
   for (const s of stepStrings) {
-    const tokens = s.split(/\s+/).filter(Boolean);
+    const tokens = tokenizeControlArgs(s);
     if (tokens.length === 0) continue;
     const head = tokens[0].toLowerCase();
+
+    if (head === "toast") {
+      const msg = tokens.slice(1).map(unquote).join(" ").trim();
+      if (msg) steps.push({ type: "toast", message: msg });
+      continue;
+    }
 
     if (head === "reset") {
       // Allow `reset query + state default` as well as `state default reset query`
@@ -310,9 +322,20 @@ function tokenizeControlArgs(input: string): string[] {
   return tokens;
 }
 
+function parseVisibleWhen(raw: string): VisibleWhenExpr | undefined {
+  const m = raw.match(/^([a-zA-Z0-9_.-]+)\s*(!=|=|~)\s*(.+)$/);
+  if (!m) return undefined;
+  return {
+    field: m[1].trim(),
+    op: m[2] as "=" | "!=" | "~",
+    value: unquote(m[3].trim()),
+  };
+}
+
 function parseControlLine(
   line: string,
   autoCounter: Map<string, number>,
+  activeGroup?: ControlLayoutGroup,
 ): { control: ControlSpec; rule?: TransitionRule } | null {
   const arrowIdx = indexOfOutsideQuotes(line, "->");
   const left = (arrowIdx === -1 ? line : line.slice(0, arrowIdx)).trim();
@@ -343,6 +366,7 @@ function parseControlLine(
   let subtitle: string | undefined;
   let placeholder: string | undefined;
   let options: string[] | undefined;
+  let rows: string[][] | undefined;
   let defaultValue: string | boolean | undefined;
   let variant: ControlVariant | undefined;
   let tone: ControlTone | undefined;
@@ -351,12 +375,19 @@ function parseControlLine(
   let height: number | undefined;
   let after: string | undefined;
   let before: string | undefined;
+  let visibleWhen: VisibleWhenExpr | undefined;
 
   const positionalStrings: string[] = [];
 
   for (let i = 1; i < tokens.length; i++) {
     const tok = tokens[i];
-    if (tok.startsWith("[") && tok.endsWith("]")) {
+    if (tok.startsWith("rows:[") && tok.endsWith("]")) {
+      const inner = tok.slice("rows:[".length, -1).trim();
+      const rawRows = inner
+        ? splitOutsideQuotes(inner, ",").map((item) => unquote(item.trim())).filter(Boolean)
+        : [];
+      rows = rawRows.map((r) => r.split("|").map((c) => c.trim()));
+    } else if (tok.startsWith("[") && tok.endsWith("]")) {
       const inner = tok.slice(1, -1).trim();
       options = inner
         ? splitOutsideQuotes(inner, ",").map((item) => unquote(item.trim())).filter(Boolean)
@@ -370,6 +401,9 @@ function parseControlLine(
       else defaultValue = val;
     } else if (tok.startsWith("placeholder:")) {
       placeholder = unquote(tok.slice("placeholder:".length));
+    } else if (tok.startsWith("visibleWhen:") || tok.startsWith("showWhen:")) {
+      const exprRaw = tok.slice(tok.indexOf(":") + 1);
+      visibleWhen = parseVisibleWhen(exprRaw);
     } else if (tok.startsWith("after:")) {
       after = tok.slice("after:".length).replace(/^#/, "").trim();
     } else if (tok.startsWith("before:")) {
@@ -419,12 +453,15 @@ function parseControlLine(
     ...(subtitle ? { subtitle } : {}),
     ...(placeholder ? { placeholder } : {}),
     ...(options ? { options } : {}),
+    ...(rows ? { rows } : {}),
     ...(defaultValue !== undefined ? { defaultValue } : {}),
     ...(variant ? { variant } : {}),
     ...(tone ? { tone } : {}),
     ...(required ? { required } : {}),
     ...(disabled ? { disabled } : {}),
     ...(height ? { height } : {}),
+    ...(activeGroup ? { group: { ...activeGroup } } : {}),
+    ...(visibleWhen ? { visibleWhen } : {}),
     ...(after ? { after } : {}),
     ...(before ? { before } : {}),
     ...(action ? { action } : {}),
@@ -439,7 +476,7 @@ function parseControlLine(
       normalizedType === "checkbox" ||
       normalizedType === "tabs"
         ? "change"
-        : normalizedType === "input" || normalizedType === "textarea"
+        : normalizedType === "input" || normalizedType === "textarea" || normalizedType === "searchbar"
           ? "submit"
           : "click";
     rule = {
@@ -556,6 +593,11 @@ export function parseTapuxDsl(source: string): ParseResult {
     | { mode: "shared"; layout: SharedLayoutSpec; counter: Map<string, number> }
     | null = null;
 
+  // Indentation-scoped container block (`row`, `grid cols:N`, `split` -> `left` / `right`)
+  let activeBlock: { indent: number; group: ControlLayoutGroup } | null = null;
+  let activeSplit: { indent: number; id: string; slotIndent: number; slot?: "left" | "right" } | null = null;
+  let blockSeq = 0;
+
   const lines = source.split(/\r?\n/);
 
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
@@ -563,8 +605,20 @@ export function parseTapuxDsl(source: string): ParseResult {
     const line = rawLine.trim();
     if (!line || line.startsWith("//") || line.startsWith("---")) continue;
 
+    const indent = rawLine.length - rawLine.trimStart().length;
+
+    // Close indentation-based layout blocks when dedented
+    if (activeBlock && indent <= activeBlock.indent) {
+      activeBlock = null;
+    }
+    if (activeSplit && indent <= activeSplit.indent) {
+      activeSplit = null;
+    }
+
     // Flow header
     if (line.startsWith("flow ")) {
+      activeBlock = null;
+      activeSplit = null;
       const tokens = tokenizeControlArgs(line.slice("flow ".length));
       for (const tok of tokens) {
         if (tok.startsWith("preset:")) {
@@ -622,6 +676,8 @@ export function parseTapuxDsl(source: string): ParseResult {
       }
       screens.push(screen);
       activeTarget = { mode: "screen", screen, counter: new Map() };
+      activeBlock = null;
+      activeSplit = null;
       continue;
     }
 
@@ -631,6 +687,49 @@ export function parseTapuxDsl(source: string): ParseResult {
         severity: "warning",
         message: `第 ${lineIdx + 1} 行：指令不在任何页面或 @shared 块内，已忽略："${line}"`,
       });
+      continue;
+    }
+
+    // Container layout blocks inside screen/shared: `row`, `grid cols:2|3|4`, `split` -> `left` / `right`
+    if (line === "row" || line.startsWith("row ")) {
+      blockSeq++;
+      activeBlock = {
+        indent,
+        group: {
+          id: `row_${blockSeq}`,
+          kind: "row",
+          ...(activeSplit?.slot ? { slot: activeSplit.slot } : {}),
+        },
+      };
+      continue;
+    }
+
+    if (line === "grid" || line.startsWith("grid ")) {
+      blockSeq++;
+      const colsMatch = line.match(/cols:(\d+)/);
+      const cols = colsMatch ? Math.min(6, Math.max(1, Number(colsMatch[1]))) : 2;
+      activeBlock = {
+        indent,
+        group: {
+          id: `grid_${blockSeq}`,
+          kind: "grid",
+          cols,
+          ...(activeSplit?.slot ? { slot: activeSplit.slot } : {}),
+        },
+      };
+      continue;
+    }
+
+    if (line === "split") {
+      blockSeq++;
+      activeBlock = null;
+      activeSplit = { indent, id: `split_${blockSeq}`, slotIndent: -1 };
+      continue;
+    }
+
+    if (activeSplit && (line === "left" || line === "right")) {
+      activeBlock = null;
+      activeSplit = { ...activeSplit, slotIndent: indent, slot: line };
       continue;
     }
 
@@ -781,8 +880,13 @@ export function parseTapuxDsl(source: string): ParseResult {
       }
     }
 
-    // Otherwise parse as control line
-    const parsedCtrl = parseControlLine(line, activeTarget.counter);
+    // Otherwise parse as control line (attaching active row/grid/split group if indented inside one)
+    const effectiveGroup: ControlLayoutGroup | undefined = activeBlock
+      ? activeBlock.group
+      : activeSplit?.slot
+        ? { id: activeSplit.id, kind: "split", slot: activeSplit.slot }
+        : undefined;
+    const parsedCtrl = parseControlLine(line, activeTarget.counter, effectiveGroup);
     if (parsedCtrl) {
       if (activeTarget.mode === "screen") {
         activeTarget.screen.controls.push(parsedCtrl.control);
@@ -830,6 +934,8 @@ export function formatActionStep(step: ActionStep): string {
       return `navigate ${step.target}`;
     case "open":
       return step.placement ? `${step.kind} ${step.placement} ${step.target}` : `${step.kind} ${step.target}`;
+    case "toast":
+      return `toast "${step.message.replace(/"/g, '\\"')}"`;
   }
 }
 
@@ -865,8 +971,16 @@ export function serializeControl(ctrl: ControlSpec): string {
   if (ctrl.options && ctrl.options.length > 0) {
     parts.push(`[${ctrl.options.join(", ")}]`);
   }
+  if (ctrl.rows && ctrl.rows.length > 0) {
+    parts.push(`rows:[${ctrl.rows.map((r) => `"${r.join(" | ").replace(/"/g, '\\"')}"`).join(", ")}]`);
+  }
   if (ctrl.placeholder) {
     parts.push(`placeholder:"${ctrl.placeholder.replace(/"/g, '\\"')}"`);
+  }
+  if (ctrl.visibleWhen) {
+    parts.push(
+      `visibleWhen:${ctrl.visibleWhen.field}${ctrl.visibleWhen.op}"${ctrl.visibleWhen.value.replace(/"/g, '\\"')}"`,
+    );
   }
   if (ctrl.defaultValue !== undefined) {
     if (typeof ctrl.defaultValue === "boolean") {
@@ -927,12 +1041,57 @@ export function serializeScreenDsl(screen: ScreenSpec): string {
     lines.push(`hide ${screen.hide.join(", ")}`);
   }
 
+  let openGroupId: string | null = null;
+  let openSplitId: string | null = null;
+  let openSplitSlot: "left" | "right" | null = null;
+
   for (let i = 0; i < screen.controls.length; i++) {
     const slotIds = slotsByIndex.get(i);
     if (slotIds && slotIds.length > 0) {
+      openGroupId = null;
+      openSplitId = null;
+      openSplitSlot = null;
       lines.push(`use ${slotIds.join(", ")}`);
     }
-    lines.push(serializeControl(screen.controls[i]));
+    const ctrl = screen.controls[i];
+    const g = ctrl.group;
+    if (!g) {
+      openGroupId = null;
+      openSplitId = null;
+      openSplitSlot = null;
+      lines.push(serializeControl(ctrl));
+    } else if (g.kind === "split") {
+      openGroupId = null;
+      if (openSplitId !== g.id) {
+        lines.push("split");
+        openSplitId = g.id;
+        openSplitSlot = null;
+      }
+      if (g.slot && openSplitSlot !== g.slot) {
+        lines.push(`  ${g.slot}`);
+        openSplitSlot = g.slot;
+      }
+      lines.push(`    ${serializeControl(ctrl)}`);
+    } else {
+      // row or grid (may be standalone or nested inside a split slot)
+      const baseIndent = g.slot ? "    " : "";
+      if (g.slot && openSplitSlot !== g.slot) {
+        if (!openSplitId) {
+          lines.push("split");
+          openSplitId = "split_auto";
+        }
+        lines.push(`  ${g.slot}`);
+        openSplitSlot = g.slot;
+      } else if (!g.slot) {
+        openSplitId = null;
+        openSplitSlot = null;
+      }
+      if (openGroupId !== g.id) {
+        lines.push(`${baseIndent}${g.kind === "grid" ? `grid cols:${g.cols ?? 2}` : "row"}`);
+        openGroupId = g.id;
+      }
+      lines.push(`${baseIndent}  ${serializeControl(ctrl)}`);
+    }
   }
   const trailingSlots = slotsByIndex.get(screen.controls.length);
   if (trailingSlots && trailingSlots.length > 0) {

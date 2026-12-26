@@ -359,6 +359,21 @@ function buildControlElements(
 
   const disabled = ctrl.effectiveDisabled;
 
+  // Optional subtle conditional-visibility indicator on Flow canvas
+  let drawBox = box;
+  if (ctrl.visibleWhen) {
+    const condText = `条件显示: ${ctrl.visibleWhen.field}${ctrl.visibleWhen.op}${ctrl.visibleWhen.value}`;
+    els.push(
+      makeTextEl(`${baseId}-cond`, box.x, box.y, box.width, 14, truncateText(condText, box.width, 10), {
+        fontSize: 10,
+        color: "#7c3aed",
+        frameId,
+      }),
+    );
+    drawBox = { ...box, y: box.y + 16, height: Math.max(24, box.height - 16) };
+  }
+  box = drawBox;
+
   switch (ctrl.type) {
     case "heading": {
       const m = wrapText(ctrl.label, box.width, 18);
@@ -772,6 +787,223 @@ function buildControlElements(
           { fontSize: 12, color: "#64748b", align: "center", frameId },
         ),
       );
+      break;
+    }
+
+    case "table": {
+      const hasLbl = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      const topY = hasLbl ? box.y + 20 : box.y;
+      const tblH = box.height - (hasLbl ? 20 : 0);
+      if (hasLbl) {
+        els.push(
+          makeTextEl(`${baseId}-lbl`, box.x, box.y, box.width, 16, ctrl.label, {
+            fontSize: 12,
+            color: "#475569",
+            frameId,
+          }),
+        );
+      }
+      els.push(
+        baseElement(baseId, "rectangle", box.x, topY, box.width, tblH, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#ffffff",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      els.push(
+        baseElement(`${baseId}-hdr`, "rectangle", box.x, topY, box.width, 30, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f1f5f9",
+          strokeWidth: 1,
+        }),
+      );
+      const cols = ctrl.options && ctrl.options.length > 0 ? ctrl.options : ["名称", "状态"];
+      const colW = box.width / cols.length;
+      cols.forEach((col, cIdx) => {
+        els.push(
+          makeTextEl(`${baseId}-h-${cIdx}`, box.x + cIdx * colW + 8, topY + 7, colW - 14, 16, truncateText(col, colW - 14, 11.5), {
+            fontSize: 11.5,
+            color: "#334155",
+            frameId,
+          }),
+        );
+      });
+      const rows = ctrl.rows && ctrl.rows.length > 0 ? ctrl.rows : [cols.map(() => "—")];
+      rows.forEach((row, rIdx) => {
+        const ry = topY + 30 + rIdx * 32;
+        if (rIdx > 0) {
+          els.push(
+            baseElement(`${baseId}-rline-${rIdx}`, "line", box.x, ry, box.width, 0, {
+              frameId,
+              strokeColor: "#e2e8f0",
+              strokeWidth: 1,
+              points: [
+                [0, 0],
+                [box.width, 0],
+              ],
+            }),
+          );
+        }
+        cols.forEach((_col, cIdx) => {
+          const cell = row[cIdx] ?? "";
+          els.push(
+            makeTextEl(`${baseId}-c-${rIdx}-${cIdx}`, box.x + cIdx * colW + 8, ry + 8, colW - 14, 16, truncateText(cell, colW - 14, 11.5), {
+              fontSize: 11.5,
+              color: "#0f172a",
+              frameId,
+            }),
+          );
+        });
+      });
+      break;
+    }
+
+    case "searchbar": {
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#94a3b8",
+          backgroundColor: "#ffffff",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      const ph = ctrl.placeholder ?? ctrl.label ?? "搜索...";
+      els.push(
+        makeTextEl(`${baseId}-t`, box.x + 12, box.y + 12, box.width - 74, 18, `🔍 ${truncateText(ph, box.width - 90, 12.5)}`, {
+          fontSize: 12.5,
+          color: "#64748b",
+          frameId,
+        }),
+      );
+      els.push(
+        baseElement(`${baseId}-go`, "rectangle", box.x + box.width - 54, box.y + 5, 48, box.height - 10, {
+          frameId,
+          strokeColor: "#1e293b",
+          backgroundColor: "#1e293b",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 6 },
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-go-t`, box.x + box.width - 52, box.y + 12, 44, 16, "搜索", {
+          fontSize: 11.5,
+          color: "#ffffff",
+          align: "center",
+          frameId,
+        }),
+      );
+      break;
+    }
+
+    case "stepper": {
+      const steps = ctrl.options ?? [];
+      const activeIdx = Math.max(0, steps.indexOf(String(ctrl.defaultValue ?? steps[0] ?? "")));
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#e2e8f0",
+          backgroundColor: "#f8fafc",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      const stepW = steps.length > 0 ? (box.width - 12) / steps.length : box.width - 12;
+      steps.forEach((st, idx) => {
+        const doneOrActive = idx <= activeIdx;
+        const sx = box.x + 6 + idx * stepW;
+        els.push(
+          makeTextEl(
+            `${baseId}-s-${idx}`,
+            sx + 2,
+            box.y + 13,
+            stepW - 4,
+            18,
+            truncateText(`${idx + 1}. ${st}`, stepW - 6, 11.5),
+            {
+              fontSize: 11.5,
+              color: doneOrActive ? "#2563eb" : "#94a3b8",
+              align: "center",
+              frameId,
+            },
+          ),
+        );
+      });
+      break;
+    }
+
+    case "stat": {
+      const accent =
+        ctrl.tone === "success"
+          ? "#15803d"
+          : ctrl.tone === "error"
+            ? "#dc2626"
+            : ctrl.tone === "warning"
+              ? "#b45309"
+              : "#0f172a";
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f8fafc",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-lbl`, box.x + 12, box.y + 10, box.width - 24, 15, truncateText(ctrl.label, box.width - 24, 11), {
+          fontSize: 11,
+          color: "#64748b",
+          frameId,
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-val`, box.x + 12, box.y + 30, box.width - 24, 24, truncateText(ctrl.subtitle ?? "—", box.width - 24, 18), {
+          fontSize: 18,
+          color: accent,
+          frameId,
+        }),
+      );
+      break;
+    }
+
+    case "empty": {
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f8fafc",
+          strokeWidth: 1.25,
+          strokeStyle: "dashed",
+          roundness: { type: 3, value: 10 },
+          customData,
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-t`, box.x + 12, box.y + 22, box.width - 24, 20, ctrl.label, {
+          fontSize: 13.5,
+          color: "#475569",
+          align: "center",
+          frameId,
+        }),
+      );
+      if (ctrl.subtitle) {
+        els.push(
+          makeTextEl(`${baseId}-sub`, box.x + 12, box.y + 46, box.width - 24, 18, ctrl.subtitle, {
+            fontSize: 11.5,
+            color: "#94a3b8",
+            align: "center",
+            frameId,
+          }),
+        );
+      }
       break;
     }
 

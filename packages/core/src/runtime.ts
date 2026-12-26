@@ -6,6 +6,7 @@ import type {
   SurfaceKind,
   TransitionRule,
   UserContext,
+  VisibleWhenExpr,
 } from "./types.ts";
 import { resolveStateTarget } from "./resolver.ts";
 
@@ -39,7 +40,31 @@ export interface PlayState {
   submitEvents: SubmitEventRecord[];
   directStateJump: boolean;
   notice?: string;
+  toast?: { message: string; id: number };
   lastAction?: string;
+}
+
+/**
+ * Evaluates a declarative `visibleWhen` condition against current ephemeral Play field values.
+ */
+export function evalVisibleWhen(
+  expr: VisibleWhenExpr | undefined,
+  values: Record<string, string | boolean>,
+  baseScreenId: string,
+): boolean {
+  if (!expr) return true;
+  const fullKey = expr.field.includes(".") ? expr.field : `${baseScreenId}.${expr.field}`;
+  const rawVal = values[fullKey] ?? values[expr.field];
+  const valStr = rawVal === undefined ? "" : String(rawVal);
+
+  if (expr.op === "=") {
+    return valStr === expr.value || (expr.value === "on" && valStr === "true") || (expr.value === "off" && valStr === "false");
+  }
+  if (expr.op === "!=") {
+    return valStr !== expr.value;
+  }
+  // Substring match (`~`)
+  return valStr.includes(expr.value);
 }
 
 function initDefaultValues(graph: ResolvedGraph): Record<string, string | boolean> {
@@ -55,7 +80,7 @@ function initDefaultValues(graph: ResolvedGraph): Record<string, string | boolea
         values[key] = ctrl.options[0];
       } else if (ctrl.type === "switch" || ctrl.type === "checkbox") {
         values[key] = false;
-      } else if (ctrl.type === "input" || ctrl.type === "textarea") {
+      } else if (ctrl.type === "input" || ctrl.type === "textarea" || ctrl.type === "searchbar") {
         values[key] = "";
       }
     }
@@ -228,7 +253,13 @@ function executeSteps(
     }
   }
 
+  let toast: PlayState["toast"] = undefined;
+
   for (const step of steps) {
+    if (step.type === "toast") {
+      toast = { message: step.message, id: Date.now() + Math.floor(Math.random() * 1000) };
+      continue;
+    }
     if (step.type === "close") {
       if (step.all) {
         overlays = [];
@@ -317,6 +348,7 @@ function executeSteps(
     values,
     directStateJump: false,
     notice: undefined,
+    toast,
     lastAction: actionDesc,
   };
 }

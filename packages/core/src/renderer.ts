@@ -28,6 +28,14 @@ function renderControlSvg(ctrl: ResolvedControl, box: ControlBox): string {
   const parts: string[] = [];
   const disabled = ctrl.effectiveDisabled;
 
+  if (ctrl.visibleWhen) {
+    const condText = `条件显示: ${ctrl.visibleWhen.field}${ctrl.visibleWhen.op}${ctrl.visibleWhen.value}`;
+    parts.push(
+      `<text x="${box.x}" y="${box.y + 11}" font-size="10" fill="#7c3aed">${escXml(truncateText(condText, box.width, 10))}</text>`,
+    );
+    box = { ...box, y: box.y + 16, height: Math.max(24, box.height - 16) };
+  }
+
   switch (ctrl.type) {
     case "heading": {
       const m = wrapText(ctrl.label, box.width, 18);
@@ -224,6 +232,82 @@ function renderControlSvg(ctrl: ResolvedControl, box: ControlBox): string {
       parts.push(
         `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="5 4"/>`,
         `<text x="${box.x + box.width / 2}" y="${box.y + box.height / 2 + 4}" font-size="12" text-anchor="middle" fill="#64748b">[图片] ${escXml(ctrl.label)}</text>`,
+      );
+      break;
+    }
+    case "table": {
+      const hasLbl = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      const topY = hasLbl ? box.y + 20 : box.y;
+      const tblH = box.height - (hasLbl ? 20 : 0);
+      if (hasLbl) {
+        parts.push(`<text x="${box.x}" y="${box.y + 14}" font-size="12" fill="#475569">${escXml(ctrl.label)}</text>`);
+      }
+      parts.push(
+        `<rect x="${box.x}" y="${topY}" width="${box.width}" height="${tblH}" rx="8" fill="#ffffff" stroke="#cbd5e1"/>`,
+        `<rect x="${box.x}" y="${topY}" width="${box.width}" height="30" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>`,
+      );
+      const cols = ctrl.options && ctrl.options.length > 0 ? ctrl.options : ["名称", "状态"];
+      const colW = box.width / cols.length;
+      cols.forEach((col, cIdx) => {
+        parts.push(
+          `<text x="${box.x + cIdx * colW + 8}" y="${topY + 19}" font-size="11.5" font-weight="600" fill="#334155">${escXml(truncateText(col, colW - 14, 11.5))}</text>`,
+        );
+      });
+      const rows = ctrl.rows && ctrl.rows.length > 0 ? ctrl.rows : [cols.map(() => "—")];
+      rows.forEach((row, rIdx) => {
+        const ry = topY + 30 + rIdx * 32;
+        if (rIdx > 0) {
+          parts.push(`<line x1="${box.x}" y1="${ry}" x2="${box.x + box.width}" y2="${ry}" stroke="#e2e8f0"/>`);
+        }
+        cols.forEach((_c, cIdx) => {
+          parts.push(
+            `<text x="${box.x + cIdx * colW + 8}" y="${ry + 20}" font-size="11.5" fill="#0f172a">${escXml(truncateText(row[cIdx] ?? "", colW - 14, 11.5))}</text>`,
+          );
+        });
+      });
+      break;
+    }
+    case "searchbar": {
+      const ph = ctrl.placeholder ?? ctrl.label ?? "搜索...";
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="#ffffff" stroke="#94a3b8"/>`,
+        `<text x="${box.x + 12}" y="${box.y + 25}" font-size="12.5" fill="#64748b">🔍 ${escXml(truncateText(ph, box.width - 86, 12.5))}</text>`,
+        `<rect x="${box.x + box.width - 54}" y="${box.y + 5}" width="48" height="${box.height - 10}" rx="6" fill="#0f172a"/>`,
+        `<text x="${box.x + box.width - 30}" y="${box.y + 25}" font-size="11.5" text-anchor="middle" fill="#ffffff">搜索</text>`,
+      );
+      break;
+    }
+    case "stepper": {
+      const steps = ctrl.options ?? [];
+      const activeIdx = Math.max(0, steps.indexOf(String(ctrl.defaultValue ?? steps[0] ?? "")));
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>`,
+      );
+      const sw = steps.length > 0 ? (box.width - 12) / steps.length : box.width - 12;
+      steps.forEach((st, idx) => {
+        parts.push(
+          `<text x="${box.x + 6 + idx * sw + sw / 2}" y="${box.y + 26}" font-size="11.5" font-weight="${idx <= activeIdx ? "600" : "400"}" text-anchor="middle" fill="${idx <= activeIdx ? "#2563eb" : "#94a3b8"}">${escXml(truncateText(`${idx + 1}. ${st}`, sw - 8, 11.5))}</text>`,
+        );
+      });
+      break;
+    }
+    case "stat": {
+      const accent =
+        ctrl.tone === "success" ? "#15803d" : ctrl.tone === "error" ? "#dc2626" : ctrl.tone === "warning" ? "#b45309" : "#0f172a";
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>`,
+        `<text x="${box.x + 12}" y="${box.y + 22}" font-size="11" fill="#64748b">${escXml(truncateText(ctrl.label, box.width - 24, 11))}</text>`,
+        `<text x="${box.x + 12}" y="${box.y + 48}" font-size="18" font-weight="700" fill="${accent}">${escXml(truncateText(ctrl.subtitle ?? "—", box.width - 24, 18))}</text>`,
+      );
+      break;
+    }
+    case "empty": {
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>`,
+        `<text x="${box.x + box.width / 2}" y="${box.y + 38}" font-size="13.5" font-weight="500" text-anchor="middle" fill="#475569">${escXml(ctrl.label)}</text>`,
+        ctrl.subtitle
+          ? `<text x="${box.x + box.width / 2}" y="${box.y + 60}" font-size="11.5" text-anchor="middle" fill="#94a3b8">${escXml(ctrl.subtitle)}</text>`
+          : "",
       );
       break;
     }

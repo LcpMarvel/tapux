@@ -177,11 +177,11 @@ export function getFramePresetDims(screen: ResolvedScreen): FramePresetDims {
   }
   if (screen.preset === "desktop") {
     return {
-      width: 560,
-      minHeight: 380,
-      paddingX: 28,
-      headerHeight: 58,
-      footerReserve: 28,
+      width: 680,
+      minHeight: 400,
+      paddingX: 24,
+      headerHeight: 56,
+      footerReserve: 26,
       controlGap: 14,
     };
   }
@@ -217,65 +217,284 @@ export function measureControlHeight(
   innerWidth: number,
   measurer: TextWidthMeasurer = estimateTextWidth,
 ): number {
+  const condExtra = ctrl.visibleWhen ? 16 : 0;
+  let base = 40;
   switch (ctrl.type) {
     case "heading": {
       const m = wrapText(ctrl.label, innerWidth, 18, measurer);
-      return Math.max(28, m.height + 6);
+      base = Math.max(28, m.height + 6);
+      break;
     }
     case "text": {
       const m = wrapText(ctrl.label, innerWidth - 20, 14, measurer);
       const isCallout = ctrl.tone === "error" || ctrl.tone === "warning" || ctrl.tone === "success";
-      return Math.max(isCallout ? 38 : 22, m.height + (isCallout ? 18 : 6));
+      base = Math.max(isCallout ? 38 : 22, m.height + (isCallout ? 18 : 6));
+      break;
     }
     case "badge":
-      return 28;
+      base = 28;
+      break;
     case "divider":
-      return 12;
+      base = 12;
+      break;
     case "image":
-      return ctrl.height ?? 110;
+      base = ctrl.height ?? 110;
+      break;
     case "button": {
-      const m = wrapText(ctrl.label, innerWidth - 28, 14, measurer);
-      return Math.max(42, m.height + 22);
+      const m = wrapText(ctrl.label, Math.max(48, innerWidth - 20), 13.5, measurer);
+      base = Math.max(40, m.height + 20);
+      break;
     }
     case "input":
-      return 64;
+      base = 64;
+      break;
     case "textarea":
-      return 92;
+      base = 92;
+      break;
     case "select":
     case "radio": {
       const opts = ctrl.options ?? [];
-      if (opts.length === 0) return 56;
-      const cols = computeOptionCols(opts, innerWidth, measurer);
-      const rows = Math.ceil(opts.length / cols);
-      return 26 + rows * 34 + 6;
+      if (opts.length === 0) {
+        base = 56;
+      } else {
+        const cols = computeOptionCols(opts, innerWidth, measurer);
+        const rows = Math.ceil(opts.length / cols);
+        base = 26 + rows * 34 + 6;
+      }
+      break;
     }
     case "tabs": {
       const opts = ctrl.options ?? [];
       const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
       const labelH = hasCustomLabel ? 20 : 0;
-      if (opts.length <= 4) return labelH + 40;
-      const rows = Math.ceil(opts.length / 4);
-      return labelH + 8 + rows * 32;
+      if (opts.length <= 4) {
+        base = labelH + 40;
+      } else {
+        const rows = Math.ceil(opts.length / 4);
+        base = labelH + 8 + rows * 32;
+      }
+      break;
     }
     case "switch":
     case "checkbox":
-      return 38;
+      base = 38;
+      break;
     case "card": {
-      const titleM = wrapText(ctrl.label, innerWidth - 24, 14, measurer);
-      const subM = ctrl.subtitle ? wrapText(ctrl.subtitle, innerWidth - 24, 12, measurer) : null;
-      return Math.max(60, 22 + titleM.height + (subM ? subM.height + 6 : 0));
+      const titleM = wrapText(ctrl.label, Math.max(60, innerWidth - 24), 14, measurer);
+      const subM = ctrl.subtitle ? wrapText(ctrl.subtitle, Math.max(60, innerWidth - 24), 12, measurer) : null;
+      base = Math.max(58, 22 + titleM.height + (subM ? subM.height + 6 : 0));
+      break;
     }
     case "list": {
       const count = Math.max(1, (ctrl.options ?? []).length);
-      return 26 + count * 36;
+      base = 26 + count * 34;
+      break;
     }
     case "item":
-      return 42;
+      base = 40;
+      break;
+    case "table": {
+      const hasLbl = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      const rowCount = Math.max(1, (ctrl.rows ?? []).length);
+      base = (hasLbl ? 22 : 0) + 32 + rowCount * 32;
+      break;
+    }
+    case "searchbar":
+      base = 42;
+      break;
+    case "stepper":
+      base = 44;
+      break;
+    case "stat":
+      base = 64;
+      break;
+    case "empty":
+      base = 88;
+      break;
     case "note": {
-      const m = wrapText(ctrl.label, innerWidth - 24, 12, measurer);
-      return Math.max(40, m.height + 18);
+      const m = wrapText(ctrl.label, Math.max(60, innerWidth - 24), 12, measurer);
+      base = Math.max(40, m.height + 18);
+      break;
     }
   }
+  return base + condExtra;
+}
+
+interface PlacedControlOffset {
+  ctrl: ResolvedControl;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function layoutLinearPane(
+  controls: ResolvedControl[],
+  paneX: number,
+  startY: number,
+  paneWidth: number,
+  gapY: number,
+  measurer: TextWidthMeasurer,
+): { offsets: PlacedControlOffset[]; endY: number } {
+  const offsets: PlacedControlOffset[] = [];
+  let cursorY = startY;
+  const gapX = 8;
+
+  let i = 0;
+  while (i < controls.length) {
+    const ctrl = controls[i];
+    const g = ctrl.group;
+
+    if (g && (g.kind === "row" || g.kind === "grid")) {
+      const batch: ResolvedControl[] = [ctrl];
+      let j = i + 1;
+      while (j < controls.length && controls[j].group?.id === g.id) {
+        batch.push(controls[j]);
+        j++;
+      }
+
+      if (g.kind === "row") {
+        const n = batch.length;
+        const cellW = Math.max(44, (paneWidth - gapX * (n - 1)) / n);
+        const rowH = batch.reduce((m, c) => Math.max(m, measureControlHeight(c, cellW, measurer)), 38);
+        batch.forEach((c, idx) => {
+          offsets.push({
+            ctrl: c,
+            x: paneX + idx * (cellW + gapX),
+            y: cursorY,
+            w: cellW,
+            h: rowH,
+          });
+        });
+        cursorY += rowH + gapY;
+      } else {
+        const cols = Math.min(Math.max(1, g.cols ?? 2), batch.length);
+        const cellW = Math.max(44, (paneWidth - gapX * (cols - 1)) / cols);
+        for (let r = 0; r < batch.length; r += cols) {
+          const rowSlice = batch.slice(r, r + cols);
+          const rowH = rowSlice.reduce((m, c) => Math.max(m, measureControlHeight(c, cellW, measurer)), 38);
+          rowSlice.forEach((c, cIdx) => {
+            offsets.push({
+              ctrl: c,
+              x: paneX + cIdx * (cellW + gapX),
+              y: cursorY,
+              w: cellW,
+              h: rowH,
+            });
+          });
+          cursorY += rowH + gapX;
+        }
+        cursorY += Math.max(0, gapY - gapX);
+      }
+
+      i = j;
+      continue;
+    }
+
+    const h = measureControlHeight(ctrl, paneWidth, measurer);
+    offsets.push({ ctrl, x: paneX, y: cursorY, w: paneWidth, h });
+    cursorY += h + gapY;
+    i++;
+  }
+
+  return { offsets, endY: cursorY };
+}
+
+function layoutScreenControls(
+  screen: ResolvedScreen,
+  dims: FramePresetDims,
+  measurer: TextWidthMeasurer,
+): { offsets: PlacedControlOffset[]; endY: number } {
+  const innerWidth = dims.width - dims.paddingX * 2;
+  const bodyControls = screen.controls.filter((c) => c.dock !== "bottom");
+  const bottomControls = screen.controls.filter(
+    (c) => c.dock === "bottom" && (c.type === "button" || c.type === "item"),
+  );
+
+  const offsets: PlacedControlOffset[] = [];
+  let cursorY = dims.headerHeight + 12;
+  const isDesktopWide = dims.width >= 500;
+
+  let i = 0;
+  while (i < bodyControls.length) {
+    const ctrl = bodyControls[i];
+    const inSplit = Boolean(ctrl.group?.slot || ctrl.group?.kind === "split");
+
+    if (inSplit) {
+      const leftCtrls: ResolvedControl[] = [];
+      const rightCtrls: ResolvedControl[] = [];
+      let j = i;
+      while (j < bodyControls.length && (bodyControls[j].group?.slot || bodyControls[j].group?.kind === "split")) {
+        const c = bodyControls[j];
+        if (c.group?.slot === "left") leftCtrls.push(c);
+        else rightCtrls.push(c);
+        j++;
+      }
+
+      if (isDesktopWide && leftCtrls.length > 0 && rightCtrls.length > 0) {
+        const splitGap = 16;
+        const leftW = Math.round(innerWidth * 0.27);
+        const rightW = innerWidth - leftW - splitGap;
+        const leftRes = layoutLinearPane(leftCtrls, dims.paddingX, cursorY, leftW, dims.controlGap, measurer);
+        const rightRes = layoutLinearPane(
+          rightCtrls,
+          dims.paddingX + leftW + splitGap,
+          cursorY,
+          rightW,
+          dims.controlGap,
+          measurer,
+        );
+        offsets.push(...leftRes.offsets, ...rightRes.offsets);
+        cursorY = Math.max(leftRes.endY, rightRes.endY);
+      } else {
+        const merged = layoutLinearPane(
+          [...leftCtrls, ...rightCtrls],
+          dims.paddingX,
+          cursorY,
+          innerWidth,
+          dims.controlGap,
+          measurer,
+        );
+        offsets.push(...merged.offsets);
+        cursorY = merged.endY;
+      }
+
+      i = j;
+      continue;
+    }
+
+    // Collect contiguous non-split run
+    const run: ResolvedControl[] = [];
+    let j = i;
+    while (j < bodyControls.length && !(bodyControls[j].group?.slot || bodyControls[j].group?.kind === "split")) {
+      run.push(bodyControls[j]);
+      j++;
+    }
+    const res = layoutLinearPane(run, dims.paddingX, cursorY, innerWidth, dims.controlGap, measurer);
+    offsets.push(...res.offsets);
+    cursorY = res.endY;
+    i = j;
+  }
+
+  // Render docked bottom tabbar horizontally in 1 compact row!
+  if (bottomControls.length > 0) {
+    cursorY += 4;
+    const gapX = 6;
+    const cellW = (innerWidth - gapX * (bottomControls.length - 1)) / bottomControls.length;
+    const tabH = 34;
+    bottomControls.forEach((c, idx) => {
+      offsets.push({
+        ctrl: c,
+        x: dims.paddingX + idx * (cellW + gapX),
+        y: cursorY,
+        w: cellW,
+        h: tabH,
+      });
+    });
+    cursorY += tabH + dims.controlGap;
+  }
+
+  return { offsets, endY: cursorY };
 }
 
 export interface LayoutOptions {
@@ -425,21 +644,7 @@ export function computeFlowLayout(
   for (const screenId of graph.screenOrder) {
     const screen = graph.screens.get(screenId)!;
     const dims = getFramePresetDims(screen);
-    const innerWidth = dims.width - dims.paddingX * 2;
-    let cursorY = dims.headerHeight + 12;
-    const controlOffsets: Array<{ ctrl: ResolvedControl; y: number; h: number; x: number; w: number }> = [];
-
-    for (const ctrl of screen.controls) {
-      const h = measureControlHeight(ctrl, innerWidth, measurer);
-      controlOffsets.push({
-        ctrl,
-        x: dims.paddingX,
-        y: cursorY,
-        w: innerWidth,
-        h,
-      });
-      cursorY += h + dims.controlGap;
-    }
+    const { offsets: controlOffsets, endY: cursorY } = layoutScreenControls(screen, dims, measurer);
 
     const hasFooterBadges = Boolean(screen.backRule || screen.closeRule || screen.disabledControlIds.length > 0);
     const footerExtra = hasFooterBadges ? 34 : 0;
