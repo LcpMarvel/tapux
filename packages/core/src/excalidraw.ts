@@ -1,0 +1,1147 @@
+import type {
+  ControlBox,
+  Diagnostic,
+  FrameBox,
+  GraphEdge,
+  LayoutResult,
+  ResolvedControl,
+  ResolvedGraph,
+  ResolvedScreen,
+  ScreenSpec,
+  SharedLayoutSpec,
+  TapuxControlCustomData,
+  TapuxDocument,
+  TapuxEdgeCustomData,
+  TapuxExcalidrawFile,
+  TapuxFrameCustomData,
+} from "./types.ts";
+import {
+  computeFlowLayout,
+  computeOptionCols,
+  estimateTextWidth,
+  routeFlowEdges,
+  truncateText,
+  wrapText,
+  type LayoutOptions,
+} from "./layout.ts";
+
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h % 2147483640) + 1;
+}
+
+function baseElement(
+  id: string,
+  type: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  extra: Record<string, any> = {},
+): Record<string, any> {
+  return {
+    id,
+    type,
+    x: Math.round(x),
+    y: Math.round(y),
+    width: Math.round(width),
+    height: Math.round(height),
+    angle: 0,
+    strokeColor: "#1e293b",
+    backgroundColor: "transparent",
+    fillStyle: "solid",
+    strokeWidth: 1.5,
+    strokeStyle: "solid",
+    roughness: 0,
+    opacity: 100,
+    groupIds: [],
+    frameId: null,
+    index: null,
+    roundness: null,
+    seed: hashSeed(id),
+    version: 1,
+    versionNonce: hashSeed(`${id}:v1`),
+    isDeleted: false,
+    boundElements: null,
+    updated: 1700000000000,
+    link: null,
+    locked: false,
+    ...extra,
+  };
+}
+
+function makeTextEl(
+  id: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  text: string,
+  opts: {
+    fontSize?: number;
+    color?: string;
+    align?: "left" | "center" | "right";
+    verticalAlign?: "top" | "middle";
+    frameId?: string | null;
+    customData?: Record<string, any>;
+    containerId?: string | null;
+    fontFamily?: number;
+  } = {},
+): Record<string, any> {
+  const fontSize = opts.fontSize ?? 14;
+  return baseElement(id, "text", x, y, width, height, {
+    strokeColor: opts.color ?? "#0f172a",
+    backgroundColor: "transparent",
+    text,
+    originalText: text,
+    fontSize,
+    fontFamily: opts.fontFamily ?? 2, // Helvetica / crisp sans for high legibility on CJK & Latin
+    textAlign: opts.align ?? "left",
+    verticalAlign: opts.verticalAlign ?? "top",
+    lineHeight: 1.35,
+    containerId: opts.containerId ?? null,
+    autoResize: true,
+    frameId: opts.frameId ?? null,
+    ...(opts.customData ? { customData: opts.customData } : {}),
+  });
+}
+
+function surfaceBadgeText(screen: ResolvedScreen): string {
+  const tags: string[] = [];
+  if (screen.isEntry) tags.push("ENTRY");
+  if (screen.kind === "modal") tags.push("MODAL");
+  else if (screen.kind === "drawer") {
+    const shortPlace =
+      screen.placement === "right"
+        ? "R"
+        : screen.placement === "left"
+          ? "L"
+          : screen.placement === "bottom"
+            ? "B"
+            : "";
+    tags.push(shortPlace ? `DRAWER·${shortPlace}` : "DRAWER");
+  } else if (screen.kind === "overlay") tags.push("OVERLAY");
+  if (screen.stateName !== "default") tags.push(screen.stateName);
+  return tags.join(" · ");
+}
+
+function buildScreenElements(
+  screen: ResolvedScreen,
+  rawSpec: ScreenSpec,
+  frame: FrameBox,
+  layout: LayoutResult,
+  doc: TapuxDocument,
+  includeFlowMeta: boolean,
+): Record<string, any>[] {
+  const elements: Record<string, any>[] = [];
+  const frameId = `tapux-frame-${screen.id}`;
+
+  const frameCustomData: TapuxFrameCustomData = {
+    version: 1,
+    role: "screen",
+    ...(includeFlowMeta
+      ? {
+          flowTitle: doc.title,
+          flowPreset: doc.preset,
+          sharedLayouts: doc.shared,
+        }
+      : {}),
+    screenId: screen.id,
+    baseScreenId: screen.baseScreenId,
+    stateName: screen.stateName,
+    isEntry: screen.isEntry,
+    screenSpec: rawSpec,
+  };
+
+  // 1. Standard Excalidraw Frame element
+  const frameTitle =
+    screen.stateName !== "default"
+      ? `${screen.id} (${screen.kind})`
+      : `${screen.title} · #${screen.id}`;
+
+  elements.push(
+    baseElement(frameId, "frame", frame.x, frame.y, frame.width, frame.height, {
+      name: frameTitle,
+      strokeColor: screen.isEntry
+        ? "#2563eb"
+        : screen.kind === "drawer"
+          ? "#7c3aed"
+          : screen.kind === "modal"
+            ? "#d97706"
+            : "#64748b",
+      strokeWidth: 1.5,
+      customData: { tapux: frameCustomData },
+    }),
+  );
+
+  // 2. Surface canvas backdrop inside frame
+  const bgColor =
+    screen.stateName === "error"
+      ? "#fffbfb"
+      : screen.stateName === "pending"
+        ? "#f8fafc"
+        : "#ffffff";
+
+  const borderColor =
+    screen.stateName === "error"
+      ? "#f87171"
+      : screen.isEntry
+        ? "#3b82f6"
+        : screen.kind === "drawer"
+          ? "#8b5cf6"
+          : screen.kind === "modal"
+            ? "#f59e0b"
+            : "#94a3b8";
+
+  elements.push(
+    baseElement(`${frameId}-bg`, "rectangle", frame.x, frame.y, frame.width, frame.height, {
+      frameId,
+      strokeColor: borderColor,
+      backgroundColor: bgColor,
+      strokeWidth: 2,
+      roundness: { type: 3, value: screen.kind === "modal" ? 14 : 10 },
+      customData: {
+        tapux: {
+          version: 1,
+          role: "screen-bg",
+          screenId: screen.id,
+        },
+      },
+    }),
+  );
+
+  // 3. Header strip + title + surface badges
+  const headerH = screen.kind === "page" ? 54 : 50;
+  elements.push(
+    baseElement(`${frameId}-hdr`, "rectangle", frame.x, frame.y, frame.width, headerH, {
+      frameId,
+      strokeColor: borderColor,
+      backgroundColor:
+        screen.isEntry
+          ? "#eff6ff"
+          : screen.kind === "drawer"
+            ? "#f5f3ff"
+            : screen.kind === "modal"
+              ? "#fffbeb"
+              : "#f8fafc",
+      strokeWidth: 1,
+      roundness: null,
+    }),
+  );
+
+  const badge = surfaceBadgeText(screen);
+  const bw = badge
+    ? Math.min(Math.floor(frame.width * 0.48), Math.max(62, Math.ceil(estimateTextWidth(badge, 10) + 16)))
+    : 0;
+  const titleMaxW = badge ? Math.max(84, frame.width - bw - 34) : frame.width - 32;
+  const displayTitle = truncateText(screen.title, titleMaxW, 14);
+  elements.push(
+    makeTextEl(
+      `${frameId}-title`,
+      frame.x + 16,
+      frame.y + 16,
+      titleMaxW,
+      22,
+      displayTitle,
+      {
+        fontSize: 14,
+        color: "#0f172a",
+        frameId,
+      },
+    ),
+  );
+
+  if (badge) {
+    const displayBadge = truncateText(badge, bw - 10, 10);
+    elements.push(
+      baseElement(
+        `${frameId}-badge-bg`,
+        "rectangle",
+        frame.x + frame.width - bw - 12,
+        frame.y + 14,
+        bw,
+        22,
+        {
+          frameId,
+          strokeColor: screen.isEntry ? "#93c5fd" : "#cbd5e1",
+          backgroundColor: screen.isEntry ? "#dbeafe" : "#ffffff",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 6 },
+        },
+      ),
+    );
+    elements.push(
+      makeTextEl(
+        `${frameId}-badge-txt`,
+        frame.x + frame.width - bw - 8,
+        frame.y + 18,
+        bw - 8,
+        15,
+        displayBadge,
+        {
+          fontSize: 10,
+          color: screen.isEntry ? "#1d4ed8" : "#475569",
+          align: "center",
+          frameId,
+        },
+      ),
+    );
+  }
+
+  // 4. Controls inside frame
+  for (const ctrl of screen.controls) {
+    const box = layout.controls.get(`${screen.id}::${ctrl.id}`);
+    if (!box) continue;
+    elements.push(...buildControlElements(screen, ctrl, box, frameId));
+  }
+
+  // 5. Footer rule & note indicators (e.g. `back -> close`)
+  const footerNotes: string[] = [];
+  if (screen.backRule) {
+    const hasClose = screen.backRule.steps.some((s) => s.type === "close");
+    const nav = screen.backRule.steps.find((s) => s.type === "navigate");
+    footerNotes.push(
+      hasClose
+        ? "← 返回：关闭当前层"
+        : nav && nav.type === "navigate"
+          ? `← 返回：回到 ${nav.target}`
+          : "← 返回：上一页",
+    );
+  }
+  if (screen.disabledControlIds.length > 0) {
+    footerNotes.push(`🔒 等待禁用: ${screen.disabledControlIds.map((id) => `#${id}`).join(", ")}`);
+  }
+
+  if (footerNotes.length > 0) {
+    const footerText = footerNotes.join("  ·  ");
+    elements.push(
+      makeTextEl(
+        `${frameId}-footer`,
+        frame.x + 16,
+        frame.y + frame.height - 28,
+        frame.width - 32,
+        18,
+        footerText,
+        {
+          fontSize: 11,
+          color: "#64748b",
+          frameId,
+        },
+      ),
+    );
+  }
+
+  return elements;
+}
+
+function buildControlElements(
+  screen: ResolvedScreen,
+  ctrl: ResolvedControl,
+  box: ControlBox,
+  frameId: string,
+): Record<string, any>[] {
+  const els: Record<string, any>[] = [];
+  const baseId = `tapux-ctrl-${screen.id}-${ctrl.id}`;
+  const customData: { tapux: TapuxControlCustomData } = {
+    tapux: {
+      version: 1,
+      role: "control",
+      screenId: screen.id,
+      controlId: ctrl.id,
+      controlType: ctrl.type,
+      label: ctrl.label,
+    },
+  };
+
+  const disabled = ctrl.effectiveDisabled;
+
+  switch (ctrl.type) {
+    case "heading": {
+      const m = wrapText(ctrl.label, box.width, 18);
+      els.push(
+        makeTextEl(baseId, box.x, box.y + 2, box.width, m.height, m.lines.join("\n"), {
+          fontSize: 18,
+          color: "#0f172a",
+          frameId,
+          customData,
+        }),
+      );
+      break;
+    }
+
+    case "text": {
+      const isCallout = ctrl.tone === "error" || ctrl.tone === "warning" || ctrl.tone === "success";
+      const m = wrapText(ctrl.label, box.width - (isCallout ? 24 : 4), 14);
+      if (isCallout) {
+        const colors =
+          ctrl.tone === "error"
+            ? { bg: "#fef2f2", stroke: "#ef4444", text: "#b91c1c" }
+            : ctrl.tone === "warning"
+              ? { bg: "#fffbeb", stroke: "#f59e0b", text: "#b45309" }
+              : { bg: "#f0fdf4", stroke: "#22c55e", text: "#15803d" };
+        els.push(
+          baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+            frameId,
+            strokeColor: colors.stroke,
+            backgroundColor: colors.bg,
+            strokeWidth: 1.25,
+            roundness: { type: 3, value: 8 },
+            customData,
+          }),
+        );
+        els.push(
+          makeTextEl(
+            `${baseId}-t`,
+            box.x + 12,
+            box.y + Math.max(8, (box.height - m.height) / 2),
+            box.width - 24,
+            m.height,
+            m.lines.join("\n"),
+            { fontSize: 13, color: colors.text, frameId },
+          ),
+        );
+      } else {
+        els.push(
+          makeTextEl(baseId, box.x, box.y + 2, box.width, m.height, m.lines.join("\n"), {
+            fontSize: 13,
+            color: ctrl.tone === "muted" ? "#64748b" : "#334155",
+            frameId,
+            customData,
+          }),
+        );
+      }
+      break;
+    }
+
+    case "badge": {
+      const w = Math.min(box.width, Math.max(72, estimateTextWidth(ctrl.label, 12) + 24));
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, w, 26, {
+          frameId,
+          strokeColor: "#94a3b8",
+          backgroundColor: "#f1f5f9",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 12 },
+          customData,
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-t`, box.x + 8, box.y + 5, w - 16, 16, ctrl.label, {
+          fontSize: 12,
+          color: "#334155",
+          align: "center",
+          frameId,
+        }),
+      );
+      break;
+    }
+
+    case "divider": {
+      els.push(
+        baseElement(baseId, "line", box.x, box.y + 6, box.width, 0, {
+          frameId,
+          strokeColor: "#e2e8f0",
+          strokeWidth: 1,
+          points: [
+            [0, 0],
+            [box.width, 0],
+          ],
+          customData,
+        }),
+      );
+      break;
+    }
+
+    case "button": {
+      const isPrimary = ctrl.variant === "primary" || (!ctrl.variant && Boolean(ctrl.action));
+      const isDanger = ctrl.variant === "danger";
+      const bg = disabled
+        ? "#e2e8f0"
+        : isDanger
+          ? "#ef4444"
+          : isPrimary
+            ? "#1e293b"
+            : "#ffffff";
+      const stroke = disabled
+        ? "#94a3b8"
+        : isDanger
+          ? "#dc2626"
+          : "#1e293b";
+      const textColor = disabled
+        ? "#64748b"
+        : isPrimary || isDanger
+          ? "#ffffff"
+          : "#0f172a";
+
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: stroke,
+          backgroundColor: bg,
+          strokeWidth: 1.5,
+          strokeStyle: disabled ? "dashed" : "solid",
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      const displayLabel = disabled ? `${ctrl.label} (已禁用)` : ctrl.label;
+      const m = wrapText(displayLabel, box.width - 24, 14);
+      els.push(
+        makeTextEl(
+          `${baseId}-t`,
+          box.x + 12,
+          box.y + Math.max(10, (box.height - m.height) / 2),
+          box.width - 24,
+          m.height,
+          m.lines.join("\n"),
+          { fontSize: 14, color: textColor, align: "center", frameId },
+        ),
+      );
+      break;
+    }
+
+    case "select":
+    case "radio": {
+      els.push(
+        makeTextEl(`${baseId}-lbl`, box.x, box.y, box.width, 18, ctrl.label, {
+          fontSize: 12,
+          color: "#475569",
+          frameId,
+        }),
+      );
+      const opts = ctrl.options ?? [];
+      const rowY = box.y + 22;
+      const rowH = box.height - 22;
+      els.push(
+        baseElement(baseId, "rectangle", box.x, rowY, box.width, rowH, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f8fafc",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      const cols = computeOptionCols(opts, box.width);
+      const cellW = (box.width - 12 - (cols - 1) * 6) / cols;
+      opts.forEach((opt, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const ox = box.x + 6 + col * (cellW + 6);
+        const oy = rowY + 6 + row * 34;
+        const selected = ctrl.defaultValue === opt;
+        els.push(
+          baseElement(`${baseId}-opt-${i}`, "rectangle", ox, oy, cellW, 28, {
+            frameId,
+            strokeColor: selected ? "#2563eb" : "#cbd5e1",
+            backgroundColor: selected ? "#dbeafe" : "#ffffff",
+            strokeWidth: selected ? 1.5 : 1,
+            roundness: { type: 3, value: 6 },
+          }),
+        );
+        els.push(
+          makeTextEl(`${baseId}-opt-${i}-t`, ox + 6, oy + 6, cellW - 12, 16, truncateText(opt, cellW - 12, 12), {
+            fontSize: 12,
+            color: selected ? "#1d4ed8" : "#334155",
+            align: "center",
+            frameId,
+          }),
+        );
+      });
+      break;
+    }
+
+    case "input":
+    case "textarea": {
+      const lbl = ctrl.required ? `${ctrl.label} *` : ctrl.label;
+      els.push(
+        makeTextEl(`${baseId}-lbl`, box.x, box.y, box.width, 18, lbl, {
+          fontSize: 12,
+          color: "#475569",
+          frameId,
+        }),
+      );
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y + 22, box.width, box.height - 22, {
+          frameId,
+          strokeColor: "#94a3b8",
+          backgroundColor: disabled ? "#f1f5f9" : "#ffffff",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 6 },
+          customData,
+        }),
+      );
+      const ph = ctrl.placeholder ?? `输入${ctrl.label}...`;
+      els.push(
+        makeTextEl(`${baseId}-ph`, box.x + 10, box.y + 32, box.width - 20, 18, ph, {
+          fontSize: 12,
+          color: "#94a3b8",
+          frameId,
+        }),
+      );
+      break;
+    }
+
+    case "switch":
+    case "checkbox": {
+      const checked = ctrl.defaultValue === true;
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#e2e8f0",
+          backgroundColor: "#ffffff",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 6 },
+          customData,
+        }),
+      );
+      const marker =
+        ctrl.type === "switch" ? (checked ? "[●  ] " : "[  ○] ") : checked ? "[✓] " : "[  ] ";
+      els.push(
+        makeTextEl(`${baseId}-t`, box.x + 12, box.y + 10, box.width - 24, 18, `${marker}${ctrl.label}`, {
+          fontSize: 13,
+          color: "#1e293b",
+          frameId,
+        }),
+      );
+      break;
+    }
+
+    case "tabs": {
+      const opts = ctrl.options ?? [];
+      const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      const topOffset = hasCustomLabel ? 20 : 0;
+      if (hasCustomLabel) {
+        els.push(
+          makeTextEl(`${baseId}-lbl`, box.x, box.y, box.width, 16, ctrl.label, {
+            fontSize: 12,
+            color: "#475569",
+            frameId,
+          }),
+        );
+      }
+      const boxY = box.y + topOffset;
+      const boxH = box.height - topOffset;
+      els.push(
+        baseElement(baseId, "rectangle", box.x, boxY, box.width, boxH, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f1f5f9",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      const cols = Math.min(4, Math.max(1, opts.length));
+      const tabW = (box.width - 8) / cols;
+      const cellH = opts.length <= 4 ? boxH - 8 : 28;
+      opts.forEach((opt, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const selected = ctrl.defaultValue === opt;
+        const tx = box.x + 4 + col * tabW;
+        const ty = boxY + 4 + row * 32;
+        if (selected) {
+          els.push(
+            baseElement(`${baseId}-tab-${i}`, "rectangle", tx, ty, tabW, cellH, {
+              frameId,
+              strokeColor: "#cbd5e1",
+              backgroundColor: "#ffffff",
+              strokeWidth: 1,
+              roundness: { type: 3, value: 6 },
+            }),
+          );
+        }
+        els.push(
+          makeTextEl(`${baseId}-tab-${i}-t`, tx + 3, ty + 6, tabW - 6, 16, truncateText(opt, tabW - 8, 11.5), {
+            fontSize: 11.5,
+            color: selected ? "#0f172a" : "#64748b",
+            align: "center",
+            frameId,
+          }),
+        );
+      });
+      break;
+    }
+
+    case "card": {
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f8fafc",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-t`, box.x + 12, box.y + 10, box.width - 24, 18, ctrl.label, {
+          fontSize: 14,
+          color: "#0f172a",
+          frameId,
+        }),
+      );
+      if (ctrl.subtitle) {
+        els.push(
+          makeTextEl(`${baseId}-sub`, box.x + 12, box.y + 32, box.width - 24, 18, ctrl.subtitle, {
+            fontSize: 12,
+            color: "#64748b",
+            frameId,
+          }),
+        );
+      }
+      break;
+    }
+
+    case "item": {
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#e2e8f0",
+          backgroundColor: "#ffffff",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 6 },
+          customData,
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-t`, box.x + 12, box.y + 12, box.width - 36, 18, `${ctrl.label}  ›`, {
+          fontSize: 13,
+          color: "#1e293b",
+          frameId,
+        }),
+      );
+      break;
+    }
+
+    case "list": {
+      els.push(
+        makeTextEl(`${baseId}-lbl`, box.x, box.y, box.width, 18, ctrl.label, {
+          fontSize: 12,
+          color: "#475569",
+          frameId,
+        }),
+      );
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y + 22, box.width, box.height - 22, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#ffffff",
+          strokeWidth: 1,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      (ctrl.options ?? []).forEach((item, idx) => {
+        els.push(
+          makeTextEl(`${baseId}-li-${idx}`, box.x + 12, box.y + 30 + idx * 34, box.width - 24, 18, `• ${item}`, {
+            fontSize: 13,
+            color: "#334155",
+            frameId,
+          }),
+        );
+      });
+      break;
+    }
+
+    case "image": {
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#cbd5e1",
+          backgroundColor: "#f1f5f9",
+          strokeWidth: 1,
+          strokeStyle: "dashed",
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      els.push(
+        makeTextEl(
+          `${baseId}-t`,
+          box.x + 12,
+          box.y + box.height / 2 - 9,
+          box.width - 24,
+          18,
+          `[图片] ${ctrl.label}`,
+          { fontSize: 12, color: "#64748b", align: "center", frameId },
+        ),
+      );
+      break;
+    }
+
+    case "note": {
+      const m = wrapText(`备注：${ctrl.label}`, box.width - 20, 12);
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: "#eab308",
+          backgroundColor: "#fefce8",
+          strokeWidth: 1,
+          strokeStyle: "dashed",
+          roundness: { type: 3, value: 6 },
+          customData,
+        }),
+      );
+      els.push(
+        makeTextEl(`${baseId}-t`, box.x + 10, box.y + 8, box.width - 20, m.height, m.lines.join("\n"), {
+          fontSize: 12,
+          color: "#854d0e",
+          frameId,
+        }),
+      );
+      break;
+    }
+  }
+
+  return els;
+}
+
+function buildColumnSwimlanes(
+  graph: ResolvedGraph,
+  layout: LayoutResult,
+): Record<string, any>[] {
+  const els: Record<string, any>[] = [];
+
+  for (const baseId of graph.baseScreens) {
+    const baseScreen = graph.screens.get(baseId);
+    const baseFrame = layout.frames.get(baseId);
+    if (!baseScreen || !baseFrame) continue;
+
+    const variantIds = graph.variantsByBase.get(baseId) ?? [];
+    let minX = baseFrame.x;
+    let minY = baseFrame.y;
+    let maxX = baseFrame.x + baseFrame.width;
+    let maxY = baseFrame.y + baseFrame.height;
+
+    for (const vId of variantIds) {
+      const vf = layout.frames.get(vId);
+      if (!vf) continue;
+      minX = Math.min(minX, vf.x);
+      minY = Math.min(minY, vf.y);
+      maxX = Math.max(maxX, vf.x + vf.width);
+      maxY = Math.max(maxY, vf.y + vf.height);
+    }
+
+    const padX = 24;
+    const padTop = 64;
+    const padBottom = 26;
+    const laneBg =
+      baseScreen.kind === "drawer"
+        ? "#f5f3ff"
+        : baseScreen.kind === "modal"
+          ? "#fffbeb"
+          : baseScreen.isEntry
+            ? "#eff6ff"
+            : "#edf2f7";
+    const laneStroke =
+      baseScreen.kind === "drawer"
+        ? "#c4b5fd"
+        : baseScreen.kind === "modal"
+          ? "#fcd34d"
+          : baseScreen.isEntry
+            ? "#93c5fd"
+            : "#cbd5e1";
+
+    // Subtle column swimlane card grouping base screen + all its vertical state variants
+    els.push(
+      baseElement(
+        `tapux-lane-${baseId}`,
+        "rectangle",
+        minX - padX,
+        minY - padTop,
+        maxX - minX + padX * 2,
+        maxY - minY + padTop + padBottom,
+        {
+          strokeColor: laneStroke,
+          backgroundColor: laneBg,
+          strokeWidth: 1.25,
+          strokeStyle: "dashed",
+          opacity: 72,
+          roundness: { type: 3, value: 18 },
+        },
+      ),
+    );
+
+    // Bold world-space column header (scales cleanly with zoom, never overlaps adjacent columns!)
+    const kindTag =
+      baseScreen.isEntry
+        ? "入口"
+        : baseScreen.kind === "drawer"
+          ? "抽屉"
+          : baseScreen.kind === "modal"
+            ? "弹窗"
+            : baseScreen.kind === "overlay"
+              ? "浮层"
+              : "页面";
+    const colHeader = truncateText(`${baseScreen.title}`, maxX - minX - 10, 18);
+    els.push(
+      makeTextEl(
+        `tapux-lane-title-${baseId}`,
+        minX,
+        minY - 50,
+        maxX - minX,
+        24,
+        colHeader,
+        {
+          fontSize: 18,
+          color: "#0f172a",
+        },
+      ),
+    );
+    const subMeta = `#${baseId} · ${kindTag}${variantIds.length > 0 ? ` · ${variantIds.length + 1} 态` : ""}`;
+    els.push(
+      makeTextEl(
+        `tapux-lane-sub-${baseId}`,
+        minX,
+        minY - 25,
+        maxX - minX,
+        16,
+        subMeta,
+        {
+          fontSize: 12,
+          color: "#64748b",
+        },
+      ),
+    );
+  }
+
+  return els;
+}
+
+function buildEdgeElements(
+  graph: ResolvedGraph,
+  layout: LayoutResult,
+): Record<string, any>[] {
+  const els: Record<string, any>[] = [];
+  const routedEdges = routeFlowEdges(graph, layout);
+
+  for (const r of routedEdges) {
+    const { edge, fromControlIds, tier, startX, startY, points, strokeColor, dashed, labelBox } = r;
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    const width = Math.max(1, Math.max(...xs) - Math.min(...xs));
+    const height = Math.max(1, Math.max(...ys) - Math.min(...ys));
+
+    const edgeCustomData: TapuxEdgeCustomData = {
+      version: 1,
+      role: "edge",
+      edgeId: edge.id,
+      fromScreenId: edge.fromScreenId,
+      ...(edge.fromControlId ? { fromControlId: edge.fromControlId } : {}),
+      ...(fromControlIds.length > 0 ? { fromControlIds } : {}),
+      toScreenId: edge.toScreenId,
+      trigger: edge.trigger,
+      label: edge.label,
+      tier,
+    };
+
+    const arrowId = `tapux-edge-${edge.id}`;
+    els.push(
+      baseElement(arrowId, "arrow", startX, startY, width, height, {
+        strokeColor,
+        strokeWidth: tier === "primary" ? 2 : 1.4,
+        strokeStyle: dashed ? "dashed" : "solid",
+        opacity: tier === "primary" ? 90 : 55,
+        points,
+        startBinding: null,
+        endBinding: null,
+        startArrowhead: null,
+        endArrowhead: "arrow",
+        roundness: null,
+        customData: { tapux: edgeCustomData },
+      }),
+    );
+
+    els.push(
+      baseElement(`${arrowId}-lbl-bg`, "rectangle", labelBox.x, labelBox.y, labelBox.width, labelBox.height, {
+        strokeColor,
+        backgroundColor: "#ffffff",
+        strokeWidth: 1,
+        opacity: tier === "primary" ? 96 : 70,
+        roundness: { type: 3, value: 10 },
+        customData: { tapux: { ...edgeCustomData, subrole: "edge-label" } },
+      }),
+    );
+    els.push(
+      makeTextEl(`${arrowId}-lbl-t`, labelBox.x + 6, labelBox.y + 4, labelBox.width - 12, 15, labelBox.text, {
+        fontSize: 11,
+        color: strokeColor,
+        align: "center",
+        customData: { tapux: { ...edgeCustomData, subrole: "edge-label" } },
+      }),
+    );
+  }
+
+  return els;
+}
+
+export interface SerializeExcalidrawOptions extends LayoutOptions {
+  /** Preserve non-TapUX user-drawn elements from an externally edited .excalidraw file */
+  preservedExtraElements?: Record<string, any>[];
+}
+
+export function serializeToExcalidraw(
+  graph: ResolvedGraph,
+  options: SerializeExcalidrawOptions = {},
+): { file: TapuxExcalidrawFile; layout: LayoutResult } {
+  const layout = computeFlowLayout(graph, options);
+  const rawById = new Map(graph.document.screens.map((s) => [s.id, s]));
+  const elements: Record<string, any>[] = [];
+
+  // Render subtle swimlane grouping backdrops behind screens
+  elements.push(...buildColumnSwimlanes(graph, layout));
+
+  let flowMetaWritten = false;
+  for (const screenId of graph.screenOrder) {
+    const screen = graph.screens.get(screenId);
+    const rawSpec = rawById.get(screenId);
+    const frame = layout.frames.get(screenId);
+    if (!screen || !rawSpec || !frame) continue;
+
+    // Store flow metadata on the entry frame (or first frame if entry is missing)
+    const writeMetaHere = !flowMetaWritten && (screen.isEntry || screenId === graph.screenOrder[0]);
+    if (writeMetaHere) flowMetaWritten = true;
+
+    elements.push(
+      ...buildScreenElements(screen, rawSpec, frame, layout, graph.document, writeMetaHere),
+    );
+  }
+
+  elements.push(...buildEdgeElements(graph, layout));
+
+  if (options.preservedExtraElements && options.preservedExtraElements.length > 0) {
+    elements.push(...options.preservedExtraElements);
+  }
+
+  const file: TapuxExcalidrawFile = {
+    type: "excalidraw",
+    version: 2,
+    source: "https://tapux.dev",
+    elements,
+    appState: {
+      gridSize: null,
+      viewBackgroundColor: "#f8fafc",
+      frameRendering: {
+        enabled: true,
+        clip: true,
+        name: false,
+        outline: false,
+      },
+    },
+    files: {},
+  };
+
+  return { file, layout };
+}
+
+export interface ReadExcalidrawResult {
+  document: TapuxDocument;
+  isTapuxFile: boolean;
+  previousPositions: Map<string, { x: number; y: number }>;
+  extraElements: Record<string, any>[];
+  rawFile: TapuxExcalidrawFile;
+}
+
+/**
+ * Reads a `.tapux.excalidraw` (or plain `.excalidraw`) file back into a TapuxDocument.
+ * Strictly reads `element.customData.tapux` — never depends solely on custom appState fields,
+ * and never invents requirements from arbitrary freehand strokes.
+ */
+export function readTapuxFromExcalidraw(rawJson: string | TapuxExcalidrawFile): ReadExcalidrawResult {
+  const rawFile: TapuxExcalidrawFile =
+    typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+
+  const elements = Array.isArray(rawFile.elements) ? rawFile.elements : [];
+  const activeElements = elements.filter((el) => el && !el.isDeleted);
+
+  const screens: ScreenSpec[] = [];
+  let title = "Untitled Flow";
+  let preset: TapuxDocument["preset"] = "mobile";
+  let shared: SharedLayoutSpec[] = [];
+  const previousPositions = new Map<string, { x: number; y: number }>();
+  const extraElements: Record<string, any>[] = [];
+  const externalIssues: Diagnostic[] = [];
+
+  const seenScreenIds = new Set<string>();
+  let foundAnyTapuxFrame = false;
+
+  for (const el of activeElements) {
+    const tapux = el.customData?.tapux;
+    if (!tapux) {
+      if (typeof el.id === "string" && el.id.startsWith("tapux-")) {
+        continue;
+      }
+      extraElements.push(el);
+      continue;
+    }
+
+    if (tapux.role === "screen" && tapux.screenSpec) {
+      foundAnyTapuxFrame = true;
+      const spec: ScreenSpec = structuredClone(tapux.screenSpec);
+      // Entry flag follows the Frame element's customData.tapux
+      if (typeof tapux.isEntry === "boolean") {
+        spec.isEntry = tapux.isEntry;
+      }
+      if (tapux.flowTitle) title = tapux.flowTitle;
+      if (tapux.flowPreset) preset = tapux.flowPreset;
+      if (Array.isArray(tapux.sharedLayouts) && tapux.sharedLayouts.length > 0) {
+        shared = structuredClone(tapux.sharedLayouts);
+      }
+
+      if (seenScreenIds.has(spec.id)) {
+        externalIssues.push({
+          code: "DUPLICATE_SCREEN_ID",
+          severity: "error",
+          screenId: spec.id,
+          message: `外部编辑导致重复页面 Frame ID："${spec.id}"，无法唯一定位该对象`,
+        });
+      } else {
+        seenScreenIds.add(spec.id);
+      }
+
+      screens.push(spec);
+      if (typeof el.x === "number" && typeof el.y === "number") {
+        previousPositions.set(spec.id, { x: el.x, y: el.y });
+      }
+    }
+  }
+
+  // If frames were deleted externally in Excalidraw leaving orphaned edges, surface a clear warning
+  if (foundAnyTapuxFrame) {
+    for (const el of activeElements) {
+      const tapux = el.customData?.tapux;
+      if (tapux?.role === "edge" && !tapux.subrole) {
+        if (!seenScreenIds.has(tapux.fromScreenId) || !seenScreenIds.has(tapux.toScreenId)) {
+          externalIssues.push({
+            code: "EXTERNAL_EDIT_ISSUE",
+            severity: "warning",
+            screenId: tapux.fromScreenId,
+            target: tapux.toScreenId,
+            message: `外部编辑导致连线断链：无法定位 "${tapux.fromScreenId}" → "${tapux.toScreenId}"`,
+          });
+        }
+      }
+    }
+  }
+
+  return {
+    document: {
+      version: 1,
+      title,
+      preset,
+      shared,
+      screens,
+      ...(externalIssues.length > 0 ? { externalIssues } : {}),
+    },
+    isTapuxFile: foundAnyTapuxFrame,
+    previousPositions,
+    extraElements,
+    rawFile,
+  };
+}

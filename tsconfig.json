@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
+    "baseUrl": ".",
+    "paths": {
+      "@tapux/core": ["packages/core/src/index.ts"],
+      "@tapux/mcp": ["packages/mcp/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "scripts/**/*.ts",
+    "electrobun.config.ts",
+    "vite.config.ts"
+  ]
+}

@@ -1,0 +1,1003 @@
+import type {
+  ControlBox,
+  FrameBox,
+  LayoutResult,
+  ResolvedControl,
+  ResolvedGraph,
+  ResolvedScreen,
+} from "./types.ts";
+
+export interface TextMetrics {
+  width: number;
+  height: number;
+  lines: string[];
+}
+
+export type TextWidthMeasurer = (text: string, fontSize: number) => number;
+
+/**
+ * CJK-aware text width estimator (used headlessly in Core/MCP; WebView may pass Canvas measureText).
+ */
+export function estimateTextWidth(text: string, fontSize: number): number {
+  let width = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (
+      (code >= 0x2e80 && code <= 0x9fff) ||
+      (code >= 0xac00 && code <= 0xd7af) ||
+      (code >= 0xf900 && code <= 0xfaff) ||
+      (code >= 0xfe30 && code <= 0xfe6f) ||
+      (code >= 0xff00 && code <= 0xffef) ||
+      (code >= 0x3000 && code <= 0x303f)
+    ) {
+      width += fontSize * 1.05;
+    } else if (code >= 0x41 && code <= 0x5a) {
+      width += fontSize * 0.66;
+    } else if (code >= 0x30 && code <= 0x39) {
+      width += fontSize * 0.62;
+    } else if (ch === " ") {
+      width += fontSize * 0.34;
+    } else {
+      width += fontSize * 0.56;
+    }
+  }
+  return width;
+}
+
+/**
+ * Truncates text cleanly with an ellipsis so header titles never collide with state/kind badges.
+ */
+export function truncateText(
+  text: string,
+  maxWidth: number,
+  fontSize: number,
+  measurer: TextWidthMeasurer = estimateTextWidth,
+): string {
+  if (measurer(text, fontSize) <= maxWidth) return text;
+  const ellW = measurer("…", fontSize);
+  const budget = Math.max(fontSize, maxWidth - ellW);
+  let out = "";
+  let w = 0;
+  for (const ch of text) {
+    const cw = measurer(ch, fontSize);
+    if (w + cw > budget) break;
+    out += ch;
+    w += cw;
+  }
+  return `${out}…`;
+}
+
+/**
+ * Word-boundary aware CJK + Latin text wrapper (never splits short ASCII words mid-token).
+ */
+export function wrapText(
+  text: string,
+  maxWidth: number,
+  fontSize: number,
+  measurer: TextWidthMeasurer = estimateTextWidth,
+): TextMetrics {
+  const safeMax = Math.max(fontSize * 2, maxWidth);
+  const paragraphs = text.split("\n");
+  const lines: string[] = [];
+
+  for (const para of paragraphs) {
+    if (!para) {
+      lines.push("");
+      continue;
+    }
+    // Tokenize into ASCII words/paths, spaces, or single CJK/symbol chars
+    const tokens = para.match(/[A-Za-z0-9_./:-]+|\s+|./gu) ?? [];
+    let current = "";
+    let currentW = 0;
+
+    for (const tok of tokens) {
+      const tokW = measurer(tok, fontSize);
+      if (current && currentW + tokW > safeMax) {
+        if (/^\s+$/.test(tok)) {
+          lines.push(current.trimEnd());
+          current = "";
+          currentW = 0;
+          continue;
+        }
+        if (tokW <= safeMax) {
+          lines.push(current.trimEnd());
+          current = tok;
+          currentW = tokW;
+          continue;
+        }
+        // Single long token exceeds safeMax: fall back to character split
+        for (const ch of tok) {
+          const cw = measurer(ch, fontSize);
+          if (current && currentW + cw > safeMax) {
+            lines.push(current);
+            current = ch;
+            currentW = cw;
+          } else {
+            current += ch;
+            currentW += cw;
+          }
+        }
+      } else {
+        if (!current && /^\s+$/.test(tok)) continue;
+        current += tok;
+        currentW += tokW;
+      }
+    }
+    if (current) lines.push(current.trimEnd());
+  }
+
+  const lineHeight = Math.ceil(fontSize * 1.38);
+  const widest = lines.reduce((acc, l) => Math.max(acc, measurer(l, fontSize)), 0);
+  return {
+    width: Math.min(safeMax, Math.ceil(widest)),
+    height: Math.max(lineHeight, lines.length * lineHeight),
+    lines,
+  };
+}
+
+export interface FramePresetDims {
+  width: number;
+  minHeight: number;
+  paddingX: number;
+  headerHeight: number;
+  footerReserve: number;
+  controlGap: number;
+}
+
+export function getFramePresetDims(screen: ResolvedScreen): FramePresetDims {
+  if (screen.kind === "modal") {
+    return {
+      width: screen.preset === "desktop" ? 420 : 310,
+      minHeight: 220,
+      paddingX: 20,
+      headerHeight: 54,
+      footerReserve: 24,
+      controlGap: 12,
+    };
+  }
+  if (screen.kind === "drawer") {
+    return {
+      width: screen.preset === "desktop" ? 380 : 300,
+      minHeight: 340,
+      paddingX: 20,
+      headerHeight: 54,
+      footerReserve: 24,
+      controlGap: 12,
+    };
+  }
+  if (screen.kind === "overlay") {
+    return {
+      width: screen.preset === "desktop" ? 400 : 310,
+      minHeight: 220,
+      paddingX: 20,
+      headerHeight: 50,
+      footerReserve: 20,
+      controlGap: 12,
+    };
+  }
+  if (screen.preset === "desktop") {
+    return {
+      width: 560,
+      minHeight: 380,
+      paddingX: 28,
+      headerHeight: 58,
+      footerReserve: 28,
+      controlGap: 14,
+    };
+  }
+  return {
+    width: 320,
+    minHeight: 420,
+    paddingX: 20,
+    headerHeight: 56,
+    footerReserve: 24,
+    controlGap: 12,
+  };
+}
+
+export function computeOptionCols(
+  opts: string[],
+  innerWidth: number,
+  measurer: TextWidthMeasurer = estimateTextWidth,
+): number {
+  if (opts.length <= 1) return 1;
+  const maxOptW = opts.reduce((acc, opt) => Math.max(acc, measurer(opt, 12) + 18), 0);
+  const avail = innerWidth - 12;
+  if (opts.length <= 3 && maxOptW * opts.length + (opts.length - 1) * 6 <= avail) {
+    return opts.length;
+  }
+  if (maxOptW * 2 + 6 <= avail) {
+    return 2;
+  }
+  return 1;
+}
+
+export function measureControlHeight(
+  ctrl: ResolvedControl,
+  innerWidth: number,
+  measurer: TextWidthMeasurer = estimateTextWidth,
+): number {
+  switch (ctrl.type) {
+    case "heading": {
+      const m = wrapText(ctrl.label, innerWidth, 18, measurer);
+      return Math.max(28, m.height + 6);
+    }
+    case "text": {
+      const m = wrapText(ctrl.label, innerWidth - 20, 14, measurer);
+      const isCallout = ctrl.tone === "error" || ctrl.tone === "warning" || ctrl.tone === "success";
+      return Math.max(isCallout ? 38 : 22, m.height + (isCallout ? 18 : 6));
+    }
+    case "badge":
+      return 28;
+    case "divider":
+      return 12;
+    case "image":
+      return ctrl.height ?? 110;
+    case "button": {
+      const m = wrapText(ctrl.label, innerWidth - 28, 14, measurer);
+      return Math.max(42, m.height + 22);
+    }
+    case "input":
+      return 64;
+    case "textarea":
+      return 92;
+    case "select":
+    case "radio": {
+      const opts = ctrl.options ?? [];
+      if (opts.length === 0) return 56;
+      const cols = computeOptionCols(opts, innerWidth, measurer);
+      const rows = Math.ceil(opts.length / cols);
+      return 26 + rows * 34 + 6;
+    }
+    case "tabs": {
+      const opts = ctrl.options ?? [];
+      const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+      const labelH = hasCustomLabel ? 20 : 0;
+      if (opts.length <= 4) return labelH + 40;
+      const rows = Math.ceil(opts.length / 4);
+      return labelH + 8 + rows * 32;
+    }
+    case "switch":
+    case "checkbox":
+      return 38;
+    case "card": {
+      const titleM = wrapText(ctrl.label, innerWidth - 24, 14, measurer);
+      const subM = ctrl.subtitle ? wrapText(ctrl.subtitle, innerWidth - 24, 12, measurer) : null;
+      return Math.max(60, 22 + titleM.height + (subM ? subM.height + 6 : 0));
+    }
+    case "list": {
+      const count = Math.max(1, (ctrl.options ?? []).length);
+      return 26 + count * 36;
+    }
+    case "item":
+      return 42;
+    case "note": {
+      const m = wrapText(ctrl.label, innerWidth - 24, 12, measurer);
+      return Math.max(40, m.height + 18);
+    }
+  }
+}
+
+export interface LayoutOptions {
+  previousPositions?: Map<string, { x: number; y: number }>;
+  measurer?: TextWidthMeasurer;
+  colGap?: number;
+  variantGapY?: number;
+  groupGapY?: number;
+}
+
+/**
+ * Orders base screens so entry starts first, main flow flows left-to-right,
+ * and exclusive overlays/drawers sit right next to their caller (e.g. my -> feedback).
+ */
+function orderBaseScreensIntoBands(graph: ResolvedGraph): string[][] {
+  const baseSet = new Set(graph.baseScreens);
+  const incomingBases = new Map<string, Set<string>>();
+  const outgoingBases = new Map<string, string[]>();
+
+  for (const b of graph.baseScreens) {
+    incomingBases.set(b, new Set());
+    outgoingBases.set(b, []);
+  }
+
+  for (const edge of graph.edges) {
+    if (edge.trigger === "back") continue;
+    const fromSc = graph.screens.get(edge.fromScreenId);
+    const toSc = graph.screens.get(edge.toScreenId);
+    if (!fromSc || !toSc) continue;
+    const fb = fromSc.baseScreenId;
+    const tb = toSc.baseScreenId;
+    if (fb === tb || !baseSet.has(fb) || !baseSet.has(tb)) continue;
+    incomingBases.get(tb)!.add(fb);
+    const outs = outgoingBases.get(fb)!;
+    if (!outs.includes(tb)) outs.push(tb);
+  }
+
+  // Exclusive child overlays/drawers (called by exactly 1 base screen and kind !== "page")
+  const exclusiveChildren = new Map<string, string[]>();
+  const isExclusiveChild = new Set<string>();
+  for (const b of graph.baseScreens) {
+    const sc = graph.screens.get(b);
+    const callers = Array.from(incomingBases.get(b) ?? []);
+    if (sc && sc.kind !== "page" && callers.length === 1) {
+      const caller = callers[0];
+      const list = exclusiveChildren.get(caller) ?? [];
+      list.push(b);
+      exclusiveChildren.set(caller, list);
+      isExclusiveChild.add(b);
+    }
+  }
+
+  const startBase = graph.entryScreenId
+    ? graph.screens.get(graph.entryScreenId)?.baseScreenId
+    : graph.baseScreens[0];
+
+  // Build ordered clusters: each cluster is [primaryBase, ...itsExclusiveOverlays]
+  const clusters: string[][] = [];
+  const visited = new Set<string>();
+
+  const enqueueBase = (bId: string) => {
+    if (visited.has(bId) || isExclusiveChild.has(bId)) return;
+    visited.add(bId);
+    const cluster = [bId];
+    for (const child of exclusiveChildren.get(bId) ?? []) {
+      if (!visited.has(child)) {
+        visited.add(child);
+        cluster.push(child);
+      }
+    }
+    clusters.push(cluster);
+  };
+
+  if (startBase) {
+    // BFS over non-exclusive bases so main flow flows naturally left-to-right
+    const q: string[] = [startBase];
+    const seenQ = new Set<string>([startBase]);
+    while (q.length > 0) {
+      const cur = q.shift()!;
+      enqueueBase(cur);
+      for (const nxt of outgoingBases.get(cur) ?? []) {
+        if (!seenQ.has(nxt) && !isExclusiveChild.has(nxt)) {
+          seenQ.add(nxt);
+          q.push(nxt);
+        }
+      }
+    }
+  }
+
+  // Append any remaining unvisited base screens
+  for (const b of graph.baseScreens) {
+    if (!visited.has(b)) {
+      visited.add(b);
+      clusters.push([b]);
+    }
+  }
+
+  // Keep up to 10 base screens on ONE single horizontal main-flow ribbon
+  // (strictly honors PRD: "横向看主流程，纵向看同一页面的状态", eliminates vertical gaps & cross-row spaghetti!)
+  if (graph.baseScreens.length <= 10) {
+    return [clusters.flat()];
+  }
+
+  // Only wrap into multiple horizontal bands for giant 11+ base-screen projects
+  const targetPerBand = 6;
+  const bands: string[][] = [];
+  let currentBand: string[] = [];
+
+  for (const cluster of clusters) {
+    if (currentBand.length > 0 && currentBand.length + cluster.length > targetPerBand + (cluster.length > 1 ? 1 : 0)) {
+      bands.push(currentBand);
+      currentBand = [];
+    }
+    currentBand.push(...cluster);
+    if (currentBand.length >= targetPerBand) {
+      bands.push(currentBand);
+      currentBand = [];
+    }
+  }
+  if (currentBand.length > 0) {
+    bands.push(currentBand);
+  }
+
+  return bands;
+}
+
+export function computeFlowLayout(
+  graph: ResolvedGraph,
+  options: LayoutOptions = {},
+): LayoutResult {
+  const measurer = options.measurer ?? estimateTextWidth;
+  const colGap = options.colGap ?? 240;
+  const variantGapY = options.variantGapY ?? 88;
+  const bandGapY = options.groupGapY ?? 220;
+  const prevPos = options.previousPositions;
+
+  // 1. Measure every screen's exact width & height (never clips text!)
+  const screenSizes = new Map<
+    string,
+    {
+      width: number;
+      height: number;
+      controlOffsets: Array<{ ctrl: ResolvedControl; y: number; h: number; x: number; w: number }>;
+    }
+  >();
+
+  for (const screenId of graph.screenOrder) {
+    const screen = graph.screens.get(screenId)!;
+    const dims = getFramePresetDims(screen);
+    const innerWidth = dims.width - dims.paddingX * 2;
+    let cursorY = dims.headerHeight + 12;
+    const controlOffsets: Array<{ ctrl: ResolvedControl; y: number; h: number; x: number; w: number }> = [];
+
+    for (const ctrl of screen.controls) {
+      const h = measureControlHeight(ctrl, innerWidth, measurer);
+      controlOffsets.push({
+        ctrl,
+        x: dims.paddingX,
+        y: cursorY,
+        w: innerWidth,
+        h,
+      });
+      cursorY += h + dims.controlGap;
+    }
+
+    const hasFooterBadges = Boolean(screen.backRule || screen.closeRule || screen.disabledControlIds.length > 0);
+    const footerExtra = hasFooterBadges ? 34 : 0;
+    const height = Math.max(dims.minHeight, cursorY + dims.footerReserve + footerExtra);
+
+    screenSizes.set(screenId, {
+      width: dims.width,
+      height,
+      controlOffsets,
+    });
+  }
+
+  // 2. Group base screens into balanced horizontal bands
+  const bands = orderBaseScreensIntoBands(graph);
+
+  // 3. Position frames per band (horizontal main flow, vertical variants)
+  const frames = new Map<string, FrameBox>();
+  const controls = new Map<string, ControlBox>();
+
+  let bandTopY = 160;
+
+  for (const band of bands) {
+    let cursorX = 80;
+    let bandMaxBottom = bandTopY;
+
+    for (const bId of band) {
+      const baseSz = screenSizes.get(bId);
+      if (!baseSz) continue;
+
+      // Compute widest screen in this base + variants stack
+      let stackW = baseSz.width;
+      const variantIds = graph.variantsByBase.get(bId) ?? [];
+      for (const vId of variantIds) {
+        const vsz = screenSizes.get(vId);
+        if (vsz) stackW = Math.max(stackW, vsz.width);
+      }
+
+      const prevBase = prevPos?.get(bId);
+      let bx = prevBase ? prevBase.x : cursorX;
+      let by = prevBase ? prevBase.y : bandTopY;
+
+      if (hasBoxCollision(bx, by, baseSz.width, baseSz.height, frames, 48)) {
+        bx = cursorX;
+        by = bandTopY;
+        while (hasBoxCollision(bx, by, baseSz.width, baseSz.height, frames, 48)) {
+          by += 60;
+        }
+      }
+
+      frames.set(bId, { screenId: bId, x: bx, y: by, width: baseSz.width, height: baseSz.height });
+      let variantCursorY = by + baseSz.height + variantGapY;
+
+      for (const vId of variantIds) {
+        const vSz = screenSizes.get(vId);
+        if (!vSz) continue;
+        const prevVar = prevPos?.get(vId);
+        let vx = prevVar ? prevVar.x : bx;
+        let vy = prevVar ? prevVar.y : variantCursorY;
+
+        if (hasBoxCollision(vx, vy, vSz.width, vSz.height, frames, 40)) {
+          vx = bx;
+          vy = variantCursorY;
+          while (hasBoxCollision(vx, vy, vSz.width, vSz.height, frames, 40)) {
+            vy += 60;
+          }
+        }
+        frames.set(vId, { screenId: vId, x: vx, y: vy, width: vSz.width, height: vSz.height });
+        variantCursorY = vy + vSz.height + variantGapY;
+      }
+
+      const stackBottom = variantCursorY - variantGapY;
+      bandMaxBottom = Math.max(bandMaxBottom, stackBottom);
+      cursorX += stackW + colGap;
+    }
+
+    bandTopY = bandMaxBottom + bandGapY;
+  }
+
+  // 4. Compute absolute ControlBox coordinates
+  for (const [screenId, frame] of frames.entries()) {
+    const sz = screenSizes.get(screenId);
+    if (!sz) continue;
+    for (const co of sz.controlOffsets) {
+      controls.set(`${screenId}::${co.ctrl.id}`, {
+        screenId,
+        controlId: co.ctrl.id,
+        controlType: co.ctrl.type,
+        label: co.ctrl.label,
+        x: frame.x + co.x,
+        y: frame.y + co.y,
+        width: co.w,
+        height: co.h,
+      });
+    }
+  }
+
+  // 5. Compute overall bounding box
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const f of frames.values()) {
+    minX = Math.min(minX, f.x);
+    minY = Math.min(minY, f.y);
+    maxX = Math.max(maxX, f.x + f.width);
+    maxY = Math.max(maxY, f.y + f.height);
+  }
+  if (!Number.isFinite(minX)) {
+    minX = 0;
+    minY = 0;
+    maxX = 800;
+    maxY = 600;
+  }
+
+  return {
+    frames,
+    controls,
+    bounds: {
+      minX,
+      minY,
+      maxX,
+      maxY,
+      width: maxX - minX,
+      height: maxY - minY,
+    },
+  };
+}
+
+function hasBoxCollision(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  placed: Map<string, FrameBox>,
+  pad: number,
+): boolean {
+  for (const other of placed.values()) {
+    const overlapX = x < other.x + other.width + pad && x + w + pad > other.x;
+    const overlapY = y < other.y + other.height + pad && y + h + pad > other.y;
+    if (overlapX && overlapY) return true;
+  }
+  return false;
+}
+
+export interface LayoutAuditResult {
+  ok: boolean;
+  frameOverlaps: Array<[string, string]>;
+  controlOverlaps: Array<{ screenId: string; a: string; b: string }>;
+  controlOutOfBounds: Array<{ screenId: string; controlId: string }>;
+}
+
+export function auditLayout(layout: LayoutResult): LayoutAuditResult {
+  const frameOverlaps: Array<[string, string]> = [];
+  const frameList = Array.from(layout.frames.values());
+
+  for (let i = 0; i < frameList.length; i++) {
+    for (let j = i + 1; j < frameList.length; j++) {
+      const a = frameList[i];
+      const b = frameList[j];
+      const ox = a.x < b.x + b.width && a.x + a.width > b.x;
+      const oy = a.y < b.y + b.height && a.y + a.height > b.y;
+      if (ox && oy) {
+        frameOverlaps.push([a.screenId, b.screenId]);
+      }
+    }
+  }
+
+  const controlsByScreen = new Map<string, ControlBox[]>();
+  const controlOutOfBounds: Array<{ screenId: string; controlId: string }> = [];
+
+  for (const c of layout.controls.values()) {
+    const list = controlsByScreen.get(c.screenId) ?? [];
+    list.push(c);
+    controlsByScreen.set(c.screenId, list);
+
+    const frame = layout.frames.get(c.screenId);
+    if (frame) {
+      if (
+        c.x < frame.x ||
+        c.y < frame.y ||
+        c.x + c.width > frame.x + frame.width + 0.5 ||
+        c.y + c.height > frame.y + frame.height + 0.5
+      ) {
+        controlOutOfBounds.push({ screenId: c.screenId, controlId: c.controlId });
+      }
+    }
+  }
+
+  const controlOverlaps: Array<{ screenId: string; a: string; b: string }> = [];
+  for (const [screenId, list] of controlsByScreen.entries()) {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i];
+        const b = list[j];
+        const ox = a.x < b.x + b.width && a.x + a.width > b.x;
+        const oy = a.y < b.y + b.height && a.y + a.height > b.y;
+        if (ox && oy) {
+          controlOverlaps.push({ screenId, a: a.controlId, b: b.controlId });
+        }
+      }
+    }
+  }
+
+  return {
+    ok:
+      frameOverlaps.length === 0 &&
+      controlOverlaps.length === 0 &&
+      controlOutOfBounds.length === 0,
+    frameOverlaps,
+    controlOverlaps,
+    controlOutOfBounds,
+  };
+}
+
+/**
+ * Shared clean orthogonal edge routing + parallel edge bundling + tier classification
+ * + non-overlapping pill label placement, used identically by Excalidraw and headless SVG!
+ */
+export interface RoutedEdge {
+  edge: import("./types.ts").GraphEdge;
+  fromControlIds: string[];
+  tier: "primary" | "secondary";
+  startX: number;
+  startY: number;
+  points: Array<[number, number]>;
+  strokeColor: string;
+  dashed: boolean;
+  labelBox: { x: number; y: number; width: number; height: number; text: string };
+}
+
+function edgeSemanticBucket(edge: import("./types.ts").GraphEdge): string {
+  if (edge.resultName === "failure" || edge.resultName === "error") return "failure";
+  if (edge.resultName === "success" || edge.resultName === "ok") return "success";
+  if (edge.trigger === "back") return "back";
+  return "action";
+}
+
+function compactBundledLabel(
+  edges: import("./types.ts").GraphEdge[],
+  graph: ResolvedGraph,
+): string {
+  if (edges.length === 1) return edges[0].label;
+  const first = edges[0];
+  const fromSc = graph.screens.get(first.fromScreenId);
+  const toSc = graph.screens.get(first.toScreenId);
+  const targetName = toSc
+    ? toSc.stateName !== "default"
+      ? toSc.stateName
+      : toSc.id
+    : first.toScreenId;
+
+  const ctrlLabels: string[] = [];
+  for (const e of edges) {
+    if (!e.fromControlId) continue;
+    const c = fromSc?.controls.find((x) => x.id === e.fromControlId);
+    const lbl = c?.label ? c.label.slice(0, 8) : e.fromControlId;
+    if (!ctrlLabels.includes(lbl)) ctrlLabels.push(lbl);
+  }
+  if (ctrlLabels.length === 0) return first.label;
+  if (ctrlLabels.length <= 2) {
+    return `${ctrlLabels.join(" / ")} → ${targetName}`;
+  }
+  return `${ctrlLabels[0]} 等 ${ctrlLabels.length} 项 → ${targetName}`;
+}
+
+export function routeFlowEdges(graph: ResolvedGraph, layout: LayoutResult): RoutedEdge[] {
+  const routed: RoutedEdge[] = [];
+  const placedLabels: Array<{ x: number; y: number; w: number; h: number }> = [];
+
+  // Map each base screen to its horizontal column index & each screen to its vertical stack index
+  const baseColIndex = new Map<string, number>();
+  const uniqueColXs = Array.from(
+    new Set(
+      graph.baseScreens
+        .map((b) => layout.frames.get(b)?.x)
+        .filter((x): x is number => typeof x === "number"),
+    ),
+  ).sort((a, b) => a - b);
+
+  for (const b of graph.baseScreens) {
+    const f = layout.frames.get(b);
+    if (f) baseColIndex.set(b, uniqueColXs.indexOf(f.x));
+  }
+
+  const stackRowIndex = new Map<string, number>();
+  for (const b of graph.baseScreens) {
+    stackRowIndex.set(b, 0);
+    (graph.variantsByBase.get(b) ?? []).forEach((vId, idx) => {
+      stackRowIndex.set(vId, idx + 1);
+    });
+  }
+
+  // Pre-seed placedLabels with all frame boxes + world-space headers so labels never collide with cards!
+  for (const f of layout.frames.values()) {
+    placedLabels.push({ x: f.x - 6, y: f.y - 38, w: f.width + 12, h: f.height + 44 });
+  }
+
+  // 1. Filter noise & bundle parallel edges sharing the exact same (fromScreenId, toScreenId, semanticBucket)
+  const bundleOrder: string[] = [];
+  const bundles = new Map<string, import("./types.ts").GraphEdge[]>();
+
+  for (const edge of graph.edges) {
+    if (edge.fromScreenId === edge.toScreenId) continue;
+
+    const fromScreen = graph.screens.get(edge.fromScreenId);
+    const toScreen = graph.screens.get(edge.toScreenId);
+    if (!fromScreen || !toScreen) continue;
+
+    // Skip unchanged inherited cross-base nav edges on variants (already shown on base screen)
+    if (fromScreen.variantOf && edge.fromControlId && fromScreen.baseScreenId !== toScreen.baseScreenId) {
+      const ctrl = fromScreen.controls.find((c) => c.id === edge.fromControlId);
+      if (ctrl?.inherited) {
+        const baseHasSame = graph.edges.some(
+          (be) =>
+            be.fromScreenId === fromScreen.baseScreenId &&
+            be.fromControlId === edge.fromControlId &&
+            be.toScreenId === edge.toScreenId,
+        );
+        if (baseHasSame) continue;
+      }
+    }
+
+    const bucket = edgeSemanticBucket(edge);
+    const key = `${edge.fromScreenId}>>${edge.toScreenId}>>${bucket}`;
+    if (!bundles.has(key)) {
+      bundles.set(key, []);
+      bundleOrder.push(key);
+    }
+    bundles.get(key)!.push(edge);
+  }
+
+  let skywayLane = 0;
+  const colRightLane = new Map<string, number>();
+  const gapLane = new Map<string, number>();
+
+  for (const key of bundleOrder) {
+    const group = bundles.get(key)!;
+    const edge = group[0];
+    const fromControlIds = Array.from(
+      new Set(group.map((e) => e.fromControlId).filter((id): id is string => Boolean(id))),
+    );
+    const bundledLabel = compactBundledLabel(group, graph);
+
+    const fromScreen = graph.screens.get(edge.fromScreenId)!;
+    const toScreen = graph.screens.get(edge.toScreenId)!;
+    const fromFrame = layout.frames.get(edge.fromScreenId);
+    const toFrame = layout.frames.get(edge.toScreenId);
+    if (!fromFrame || !toFrame) continue;
+
+    const fromCol = baseColIndex.get(fromScreen.baseScreenId) ?? 0;
+    const toCol = baseColIndex.get(toScreen.baseScreenId) ?? 0;
+    const colDelta = toCol - fromCol;
+    const fromRow = stackRowIndex.get(edge.fromScreenId) ?? 0;
+    const toRow = stackRowIndex.get(edge.toScreenId) ?? 0;
+    const rowDelta = toRow - fromRow;
+
+    const isSameCol = Math.abs(fromFrame.x - toFrame.x) < 40;
+    const isSameBand = Math.abs(fromFrame.y - toFrame.y) < 1200 || isSameCol;
+    const isGoingDown = toFrame.y > fromFrame.y + fromFrame.height - 10;
+    const isGoingUp = toFrame.y + toFrame.height < fromFrame.y + 10;
+    const isOpenOverlay = edge.steps.some((s) => s.type === "open");
+    const isResult = edge.trigger === "result";
+
+    // Classify primary vs secondary for progressive disclosure in large flows
+    let tier: "primary" | "secondary" = "primary";
+    if (isSameCol) {
+      // Adjacent vertical transitions, result edges, and immediate error->pending retries are primary;
+      // multi-step skip jumps across 2+ variants in a tall column are secondary.
+      if (Math.abs(rowDelta) > 1 && !isResult && fromScreen.stateName !== "error") {
+        tier = "secondary";
+      }
+    } else {
+      // Adjacent left-to-right main flow, overlay opens, and result success exits are primary;
+      // long-range jumps (|colDelta| >= 2) or leftward nav/back jumps are secondary.
+      if (isOpenOverlay || isResult) {
+        tier = "primary";
+      } else if (colDelta === 1 && !fromScreen.variantOf) {
+        tier = "primary";
+      } else {
+        tier = "secondary";
+      }
+    }
+
+    const fromCtrl = edge.fromControlId
+      ? layout.controls.get(`${edge.fromScreenId}::${edge.fromControlId}`)
+      : undefined;
+
+    let points: Array<[number, number]>;
+    let startX: number;
+    let startY: number;
+
+    if (isSameCol && isGoingDown && rowDelta === 1) {
+      // Clean short vertical spine directly connecting adjacent states
+      startX = fromFrame.x + fromFrame.width / 2;
+      startY = fromFrame.y + fromFrame.height;
+      const endX = toFrame.x + toFrame.width / 2;
+      const endY = toFrame.y;
+      points = [
+        [0, 0],
+        [endX - startX, endY - startY],
+      ];
+    } else if (isSameCol && (isGoingUp || rowDelta > 1)) {
+      // Neat stepped right-hand rail cleanly OUTSIDE the column swimlane border (padX = 24 -> start at +48)
+      const cKey = fromScreen.baseScreenId;
+      const lane = colRightLane.get(cKey) ?? 0;
+      colRightLane.set(cKey, lane + 1);
+      const railOffset = 48 + (lane % 5) * 20;
+      startX = fromFrame.x + fromFrame.width;
+      startY = fromCtrl
+        ? fromCtrl.y + fromCtrl.height / 2
+        : fromFrame.y + fromFrame.height * (isGoingUp ? 0.55 : 0.72);
+      const endX = toFrame.x + toFrame.width;
+      const endY = toFrame.y + toFrame.height * (isGoingUp ? 0.62 : 0.32);
+      points = [
+        [0, 0],
+        [railOffset, 0],
+        [railOffset, endY - startY],
+        [endX - startX, endY - startY],
+      ];
+    } else if (colDelta === 1 && isSameBand) {
+      // Adjacent left-to-right connector through the dedicated inter-column corridor
+      const gKey = `${fromCol}->${toCol}`;
+      const lane = gapLane.get(gKey) ?? 0;
+      gapLane.set(gKey, lane + 1);
+      startX = fromFrame.x + fromFrame.width;
+      startY = fromCtrl
+        ? fromCtrl.y + fromCtrl.height / 2
+        : fromFrame.y + Math.min(fromFrame.height * 0.42, 108) + lane * 28;
+      const endX = toFrame.x;
+      const endY = toFrame.y + Math.min(toFrame.height * 0.42, 92) + lane * 28;
+      const midX = (endX - startX) * (0.44 + (lane % 3) * 0.12);
+      points = [
+        [0, 0],
+        [midX, 0],
+        [midX, endY - startY],
+        [endX - startX, endY - startY],
+      ];
+    } else if (colDelta === -1 && isSameBand) {
+      // Adjacent right-to-left connector (e.g. unlock:paying -> home, feedback:submitting -> my):
+      // Exit directly from LEFT edge straight across the corridor into target's RIGHT edge!
+      const gKey = `${toCol}->${fromCol}`;
+      const lane = gapLane.get(gKey) ?? 0;
+      gapLane.set(gKey, lane + 1);
+      startX = fromFrame.x;
+      startY = fromCtrl
+        ? fromCtrl.y + fromCtrl.height / 2
+        : fromFrame.y + Math.min(fromFrame.height * 0.62, 160) + lane * 26;
+      const endX = toFrame.x + toFrame.width;
+      const endY = toFrame.y + Math.min(toFrame.height * 0.68, 220) + lane * 26;
+      const midX = (endX - startX) * (0.56 - (lane % 3) * 0.12);
+      points = [
+        [0, 0],
+        [midX, 0],
+        [midX, endY - startY],
+        [endX - startX, endY - startY],
+      ];
+    } else {
+      // Long-range cross-column arrow: route cleanly via top skyway bus above all swimlane headers!
+      const lane = skywayLane++;
+      const topBusY = 72 - (lane % 7) * 24 - Math.floor(lane / 7) * 14;
+      const anchorShift = ((lane % 5) - 2) * 24;
+
+      if (!fromScreen.variantOf && !toScreen.variantOf) {
+        startX = fromFrame.x + fromFrame.width * 0.5 + anchorShift;
+        startY = fromFrame.y;
+        const endX = toFrame.x + toFrame.width * 0.5 - anchorShift;
+        const endY = toFrame.y;
+        points = [
+          [0, 0],
+          [0, topBusY - startY],
+          [endX - startX, topBusY - startY],
+          [endX - startX, endY - startY],
+        ];
+      } else {
+        // Exit toward target direction cleanly outside swimlane border (+/-48px)
+        const goingLeft = colDelta < 0;
+        startX = goingLeft ? fromFrame.x : fromFrame.x + fromFrame.width;
+        startY = fromCtrl ? fromCtrl.y + fromCtrl.height / 2 : fromFrame.y + fromFrame.height * 0.45;
+        const exitGutterX = goingLeft ? startX - 48 - (lane % 3) * 16 : startX + 48 + (lane % 3) * 16;
+        const endX = goingLeft ? toFrame.x + toFrame.width : toFrame.x;
+        const endY = toFrame.y + 44 + (lane % 3) * 22;
+        const entryGutterX = goingLeft ? endX + 48 + (lane % 3) * 16 : endX - 48 - (lane % 3) * 16;
+        points = [
+          [0, 0],
+          [exitGutterX - startX, 0],
+          [exitGutterX - startX, topBusY - startY],
+          [entryGutterX - startX, topBusY - startY],
+          [entryGutterX - startX, endY - startY],
+          [endX - startX, endY - startY],
+        ];
+      }
+    }
+
+    const strokeColor =
+      edge.resultName === "failure"
+        ? "#dc2626"
+        : edge.resultName === "success"
+          ? "#16a34a"
+          : edge.trigger === "back"
+            ? "#64748b"
+            : "#2563eb";
+
+    const midPt = polylineMidpoint(points);
+    const shortLabel = truncateText(bundledLabel, 200, 11);
+    const lw = Math.min(220, Math.max(66, Math.ceil(estimateTextWidth(shortLabel, 11) + 18)));
+    const lh = 22;
+    const lx = startX + midPt[0] - lw / 2;
+    let ly = startY + midPt[1] - lh / 2;
+
+    // Only dodge other label pills with generous 10px clearance so pills never touch
+    const labelOnlyPlaced = placedLabels.slice(layout.frames.size);
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const collides = labelOnlyPlaced.some(
+        (b) => lx < b.x + b.w + 10 && lx + lw + 10 > b.x && ly < b.y + b.h + 10 && ly + lh + 10 > b.y,
+      );
+      if (!collides) break;
+      const step = Math.ceil((attempt + 1) / 2) * 30;
+      ly = startY + midPt[1] - lh / 2 + (attempt % 2 === 0 ? -step : step);
+    }
+    placedLabels.push({ x: lx, y: ly, w: lw, h: lh });
+
+    routed.push({
+      edge: { ...edge, label: bundledLabel },
+      fromControlIds,
+      tier,
+      startX,
+      startY,
+      points,
+      strokeColor,
+      dashed: edge.trigger === "back" || tier === "secondary",
+      labelBox: { x: lx, y: ly, width: lw, height: lh, text: shortLabel },
+    });
+  }
+
+  return routed;
+}
+
+function polylineMidpoint(points: Array<[number, number]>): [number, number] {
+  if (points.length === 0) return [0, 0];
+  if (points.length === 1) return points[0];
+  let total = 0;
+  const segs: number[] = [];
+  for (let i = 1; i < points.length; i++) {
+    const dx = points[i][0] - points[i - 1][0];
+    const dy = points[i][1] - points[i - 1][1];
+    const len = Math.hypot(dx, dy);
+    segs.push(len);
+    total += len;
+  }
+  let target = total / 2;
+  for (let i = 0; i < segs.length; i++) {
+    if (target <= segs[i] || i === segs.length - 1) {
+      const ratio = segs[i] > 0 ? target / segs[i] : 0;
+      const [x1, y1] = points[i];
+      const [x2, y2] = points[i + 1];
+      return [x1 + (x2 - x1) * ratio, y1 + (y2 - y1) * ratio];
+    }
+    target -= segs[i];
+  }
+  return points[Math.floor(points.length / 2)];
+}

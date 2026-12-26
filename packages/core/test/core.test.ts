@@ -1,0 +1,303 @@
+import { describe, expect, test } from "bun:test";
+import {
+  applyTapuxPatch,
+  auditLayout,
+  buildPlayUserContext,
+  computeFlowLayout,
+  createPlayState,
+  generateAcceptanceChecklist,
+  M2_BENCHMARK_FLOWS,
+  parseTapuxDsl,
+  readTapuxFromExcalidraw,
+  reconcilePlayState,
+  renderScreenToSvg,
+  resolveTapuxGraph,
+  serializeTapuxDsl,
+  serializeToExcalidraw,
+  setFieldValue,
+  simulateResult,
+  SUBSCRIPTION_UPGRADE_DSL,
+  triggerBack,
+  triggerControl,
+} from "../src/index.ts";
+
+describe("TapUX Core Engine", () => {
+  test("parses PRD subscription upgrade flow, resolves variantOf inheritance, and passes static checks", () => {
+    const parsed = parseTapuxDsl(SUBSCRIPTION_UPGRADE_DSL);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.document.screens.length).toBe(5);
+
+    const graph = resolveTapuxGraph(parsed.document);
+    expect(graph.entryScreenId).toBe("upgrade");
+    expect(graph.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    expect(graph.diagnostics.filter((d) => d.severity === "warning")).toEqual([]);
+
+    const pending = graph.screens.get("confirm:pending")!;
+    expect(pending.kind).toBe("drawer");
+    expect(pending.placement).toBe("right");
+    expect(pending.isWaitingState).toBe(true);
+    expect(pending.disabledControlIds).toContain("pay");
+    expect(pending.controls.find((c) => c.id === "pay")?.effectiveDisabled).toBe(true);
+
+    const error = graph.screens.get("confirm:error")!;
+    expect(error.kind).toBe("drawer");
+    expect(error.controls.find((c) => c.id === "pay")?.label).toBe("重试");
+    expect(error.controls.find((c) => c.id === "pay")?.effectiveDisabled).toBe(false);
+    expect(error.controls.some((c) => c.label === "支付失败")).toBe(true);
+  });
+
+  test("generates accurate acceptance checklist and warns when failure branch is deleted", () => {
+    const graph = resolveTapuxGraph(parseTapuxDsl(SUBSCRIPTION_UPGRADE_DSL).document);
+    const checklist = generateAcceptanceChecklist(graph);
+
+    expect(checklist.warnings).toEqual([]);
+    expect(checklist.items.length).toBe(6);
+    expect(checklist.markdown).toContain("年付");
+    expect(checklist.markdown).toContain("右侧抽屉");
+    expect(checklist.markdown).toContain("1 次提交事件");
+    expect(checklist.markdown).toContain("支付失败");
+    expect(checklist.markdown).toContain("重试");
+    expect(checklist.markdown).toContain("升级成功");
+
+    // Deliberately remove failure branch (PRD Section 7 #4)
+    const noFailureDsl = SUBSCRIPTION_UPGRADE_DSL
+      .split("\n")
+      .filter((line) => !line.includes("result failure"))
+      .join("\n");
+    const brokenGraph = resolveTapuxGraph(parseTapuxDsl(noFailureDsl).document);
+    const brokenChecklist = generateAcceptanceChecklist(brokenGraph);
+
+    expect(brokenChecklist.warnings.some((w) => w.code === "PENDING_WITHOUT_FAILURE")).toBe(true);
+    expect(brokenChecklist.markdown).toContain("未声明失败处理");
+    expect(brokenChecklist.markdown).not.toContain("重试");
+  });
+
+  test("Play runtime: double-submit guard, failure keep plan, retry, success, back without re-submit, and live reload preservation", () => {
+    const modalDsl = SUBSCRIPTION_UPGRADE_DSL
+      .replace("drawer right confirm", "modal confirm")
+      .replace("(drawer right)", "(modal)");
+    const modalGraph = resolveTapuxGraph(parseTapuxDsl(modalDsl).document);
+
+    let state = createPlayState(modalGraph);
+    // Select 年付
+    state = setFieldValue(state, "upgrade", "plan", "年付");
+    // Open modal
+    state = triggerControl(modalGraph, state, "open");
+    expect(state.overlays.length).toBe(1);
+    expect(state.overlays[0].kind).toBe("modal");
+
+    // Back closes modal, preserves 年付
+    state = triggerBack(modalGraph, state);
+    expect(state.overlays.length).toBe(0);
+    expect(state.values["upgrade.plan"]).toBe("年付");
+
+    // Reopen and click pay TWICE (double-submit test)
+    state = triggerControl(modalGraph, state, "open");
+    state = triggerControl(modalGraph, state, "pay");
+    expect(state.overlays[0].activeScreenId).toBe("confirm:pending");
+    expect(state.submitCount).toBe(1);
+    state = triggerControl(modalGraph, state, "pay"); // disabled!
+    expect(state.submitCount).toBe(1); // still 1!
+
+    // Simulate payment failure
+    state = simulateResult(modalGraph, state, "failure");
+    expect(state.overlays[0].activeScreenId).toBe("confirm:error");
+    expect(state.values["upgrade.plan"]).toBe("年付");
+
+    // Verify UserContext is strictly location-only (NO form values!)
+    const ctx = buildPlayUserContext(modalGraph, state, "design/sub.tapux.excalidraw");
+    expect(ctx.path).toBe("upgrade → confirm → error");
+    expect(ctx.activeOverlay).toBe("confirm");
+    expect(ctx.activeState).toBe("error");
+    expect(JSON.stringify(ctx)).not.toContain("年付");
+
+    // Agent patches modal -> drawer right while user is on confirm:error!
+    const patched = applyTapuxPatch(modalGraph.document, {
+      updateScreens: [{ id: "confirm", kind: "drawer", placement: "right" }],
+    });
+    expect(patched.impact.changed).toEqual(["confirm"]);
+    expect(patched.impact.impacted).toContain("confirm:pending");
+    expect(patched.impact.impacted).toContain("confirm:error");
+    expect(patched.impact.impacted).toContain("upgrade");
+    expect(patched.impact.untouched).toEqual(["success"]);
+
+    const drawerGraph = resolveTapuxGraph(patched.document);
+    state = reconcilePlayState(drawerGraph, state);
+    // Still right on confirm:error, now rendered as a right drawer, with 年付 preserved!
+    expect(state.overlays[0].activeScreenId).toBe("confirm:error");
+    expect(state.overlays[0].kind).toBe("drawer");
+    expect(state.overlays[0].placement).toBe("right");
+    expect(state.values["upgrade.plan"]).toBe("年付");
+
+    // Retry -> pending -> success -> closes drawer + navigates to success
+    state = triggerControl(drawerGraph, state, "pay");
+    expect(state.overlays[0].activeScreenId).toBe("confirm:pending");
+    expect(state.submitCount).toBe(2);
+    state = simulateResult(drawerGraph, state, "success");
+    expect(state.overlays.length).toBe(0);
+    expect(state.pageStack[state.pageStack.length - 1].activeScreenId).toBe("success");
+
+    // Back from success returns to upgrade without re-submitting
+    state = triggerBack(drawerGraph, state);
+    expect(state.pageStack[state.pageStack.length - 1].activeScreenId).toBe("upgrade");
+    expect(state.submitCount).toBe(2);
+    expect(state.values["upgrade.plan"]).toBe("年付");
+  });
+
+  test("reconcilePlayState falls back cleanly when current state or screen is removed", () => {
+    const graph1 = resolveTapuxGraph(parseTapuxDsl(SUBSCRIPTION_UPGRADE_DSL).document);
+    let state = createPlayState(graph1);
+    state = triggerControl(graph1, state, "open");
+    state = triggerControl(graph1, state, "pay");
+    state = simulateResult(graph1, state, "failure");
+    expect(state.overlays[0].activeScreenId).toBe("confirm:error");
+
+    const patched = applyTapuxPatch(graph1.document, { removeScreens: ["confirm:error"] });
+    const graph2 = resolveTapuxGraph(patched.document);
+    state = reconcilePlayState(graph2, state);
+    expect(state.overlays[0].activeScreenId).toBe("confirm");
+    expect(state.notice).toContain("confirm:error");
+  });
+
+  test("Excalidraw round-trip preserves semantics, entry flag on frame, and non-TapUX extra elements", () => {
+    const doc = parseTapuxDsl(SUBSCRIPTION_UPGRADE_DSL).document;
+    const graph = resolveTapuxGraph(doc);
+    const { file, layout } = serializeToExcalidraw(graph);
+
+    const audit = auditLayout(layout);
+    expect(audit.ok).toBe(true);
+
+    // Entry flag lives on the Frame element customData.tapux
+    const upgradeFrame = file.elements.find((e) => e.id === "tapux-frame-upgrade");
+    expect(upgradeFrame?.type).toBe("frame");
+    expect(upgradeFrame?.customData?.tapux?.isEntry).toBe(true);
+
+    // Add a user freehand element externally; round-trip must NOT fabricate requirements from it
+    file.elements.push({ id: "user-doodle-1", type: "freedraw", x: 10, y: 10, width: 30, height: 30 });
+    const loaded = readTapuxFromExcalidraw(JSON.stringify(file));
+    expect(loaded.isTapuxFile).toBe(true);
+    expect(loaded.document.screens.length).toBe(5);
+    expect(loaded.extraElements.length).toBe(1);
+
+    const reResolved = resolveTapuxGraph(loaded.document);
+    const origChecks = generateAcceptanceChecklist(graph);
+    const reloadChecks = generateAcceptanceChecklist(reResolved);
+    expect(reloadChecks.markdown).toBe(origChecks.markdown);
+
+    // DSL round-trip check
+    const reSerialized = serializeTapuxDsl(loaded.document);
+    expect(parseTapuxDsl(reSerialized).errors).toEqual([]);
+  });
+
+  test("All 10 M2 benchmark flows parse cleanly, pass layout overlap audit, and render SVGs", () => {
+    for (const sample of M2_BENCHMARK_FLOWS) {
+      const parsed = parseTapuxDsl(sample.dsl);
+      expect(parsed.errors).toEqual([]);
+      const graph = resolveTapuxGraph(parsed.document);
+      const errors = graph.diagnostics.filter((d) => d.severity === "error");
+      expect(errors).toEqual([]);
+
+      const layout = computeFlowLayout(graph);
+      const audit = auditLayout(layout);
+      expect(audit.ok).toBe(true);
+
+      const checklist = generateAcceptanceChecklist(graph);
+      expect(checklist.items.length).toBeGreaterThanOrEqual(4);
+
+      const svg = renderScreenToSvg(graph, graph.entryScreenId);
+      expect(svg.svg).toContain("<svg");
+      expect(svg.width).toBeGreaterThan(200);
+    }
+  });
+
+  test("Dogfooding fixes: @shared bottom position, variant anchors, reset before +, playback state, accurate retry & keep wording", () => {
+    const dsl = `flow "字花回归测试" preset:mobile
+
+@shared bottom_tabs
+  divider
+  button#tab_home "字表" -> navigate home
+  button#tab_my "我的" -> navigate my
+
+# home (entry) "首页"
+tabs#book "册次" [一上, 一下, 二上, 二下, 三上, 三下, 四上, 四下] default:一上
+divider
+button#go_search "搜字" -> navigate search
+button#go_detail "看字" -> navigate detail
+button#go_print "打印" -> navigate print
+use bottom_tabs
+
+# search "查字"
+input#query "搜索词"
+button#clear "清空" -> reset query + state default
+back -> navigate home
+
+# detail "单字详情"
+text#sense1 "义项1"
+button#play_char "朗读本字" -> state playing
+button#play_lesson "连播本课" -> state playing
+
+# detail:playing (variantOf: detail, playback)
+button#play_char "暂停朗读" -> state paused
+card#tip "加分词释义" "白话解释" after:#sense1
+result failure -> state audio_error
+result success -> state default
+
+# detail:paused (variantOf: detail)
+button#play_char "继续朗读" -> state playing
+
+# detail:audio_error (variantOf: detail)
+text "音频加载失败" tone:error
+button#play_char "重新朗读" -> state playing
+
+# print "A4打印"
+checkbox#show_grids "含小字田字格" checked
+button#save_img "存为长图" -> state exporting
+button#export_pdf "导出PDF" primary -> state exporting
+
+# print:exporting (variantOf: print)
+disable save_img, export_pdf
+result failure -> state limit_error keep print.show_grids
+result success -> state default
+
+# print:limit_error (variantOf: print)
+text "已达单日上限" tone:error
+button#export_pdf "重新导出" primary -> state exporting
+
+# my "我的"
+use bottom_tabs
+`;
+    const parsed = parseTapuxDsl(dsl);
+    expect(parsed.errors).toEqual([]);
+    const graph = resolveTapuxGraph(parsed.document);
+    // No broken target for `reset` and no false-positive PENDING_WITHOUT_DISABLE on playback state!
+    expect(graph.diagnostics.filter((d) => d.code === "BROKEN_TARGET")).toEqual([]);
+    expect(graph.diagnostics.filter((d) => d.code === "PENDING_WITHOUT_DISABLE")).toEqual([]);
+
+    // @shared bottom_tabs sits at the BOTTOM of `home`, with collision-free divider ID & no self-nav rule
+    const home = graph.screens.get("home")!;
+    expect(home.controls[home.controls.length - 1].id).toBe("tab_my");
+    expect(home.controls.filter((c) => c.type === "divider").length).toBe(2);
+    expect(graph.edges.some((e) => e.fromScreenId === "home" && e.toScreenId === "home")).toBe(false);
+
+    // `after:#sense1` placed `card#tip` directly after `text#sense1`
+    const playing = graph.screens.get("detail:playing")!;
+    const s1Idx = playing.controls.findIndex((c) => c.id === "sense1");
+    const tipIdx = playing.controls.findIndex((c) => c.id === "tip");
+    expect(tipIdx).toBe(s1Idx + 1);
+
+    // Checklist accuracy:
+    const checklist = generateAcceptanceChecklist(graph);
+    // 1. Reset is surfaced cleanly
+    expect(checklist.markdown).toContain("清空「搜索词」");
+    // 2. Retry on print:limit_error picks overridden `重新导出`, NOT inherited `存为长图`!
+    expect(checklist.markdown).toContain("重新导出");
+    expect(checklist.markdown).not.toContain("和可用的「存为长图」");
+    // 3. `keep print.show_grids` on a page says `当前页面` (NOT `底页`) and never invents `保持关闭状态`!
+    expect(checklist.markdown).toContain("当前页面「含小字田字格」保持已选状态");
+    expect(checklist.markdown).not.toContain("底页「含小字田字格」");
+    expect(checklist.markdown).not.toContain("保持关闭状态");
+    // 4. `detail:playing` playback state doesn't claim disabled double-submit mismatch
+    expect(checklist.markdown).toContain("操作切换为「暂停朗读」");
+    expect(checklist.markdown).toContain("重新朗读");
+  });
+});

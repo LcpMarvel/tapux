@@ -1,0 +1,40 @@
+{
+  "name": "tapux",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Low-fidelity interactive prototyping workbench for Coding Agents and developers",
+  "type": "module",
+  "bin": {
+    "tapux-mcp": "./packages/mcp/src/cli.ts"
+  },
+  "scripts": {
+    "dev:web": "vite",
+    "build:web": "vite build",
+    "dev": "bun run build:web && electrobun dev",
+    "build:app": "bun run build:web && electrobun build",
+    "build:app:release": "bun run build:web && electrobun build --env=stable",
+    "mcp": "bun run packages/mcp/src/cli.ts",
+    "test": "bun test",
+    "eval:e2e": "bun run scripts/eval-e2e.ts",
+    "bench": "bun run scripts/bench.ts",
+    "release:macos": "bun run scripts/release-macos.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "electrobun": "1.18.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

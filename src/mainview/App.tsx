@@ -1,0 +1,418 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  buildPlayUserContext,
+  createPlayState,
+  generateAcceptanceChecklist,
+  getActiveSurface,
+  jumpToScreenOrState,
+  reconcilePlayState,
+  renderScreenToSvg,
+  resolveTapuxGraph,
+  setFieldValue,
+  setSurfaceScroll,
+  simulateResult,
+  triggerBack,
+  triggerControl,
+  type PlayState,
+  type UserContext,
+} from "../../packages/core/src/index.ts";
+import type { LoadedFlowPayload, RecentFileItem } from "../shared/rpc.ts";
+import type { ClientSetupSnippet } from "../../packages/mcp/src/setup.ts";
+import { createDesktopBridge, type McpActivityEvent } from "./lib/bridge.ts";
+import { TopBar } from "./components/TopBar.tsx";
+import { Sidebar } from "./components/Sidebar.tsx";
+import { FlowView, type FlowSelection } from "./components/FlowView.tsx";
+import { PlayView } from "./components/PlayView.tsx";
+import { ChecklistDrawer } from "./components/ChecklistDrawer.tsx";
+import { McpSetupModal } from "./components/McpSetupModal.tsx";
+
+async function svgToPngBase64InBrowser(
+  svg: string,
+  width: number,
+  height: number,
+): Promise<{ pngBase64: string; width: number; height: number } | null> {
+  try {
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    await new Promise<void>((res, rej) => {
+      img.onload = () => res();
+      img.onerror = (e) => rej(e);
+      img.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#f4f6f9";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    const dataUrl = canvas.toDataURL("image/png");
+    return {
+      pngBase64: dataUrl.replace(/^data:image\/png;base64,/, ""),
+      width,
+      height,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export default function App() {
+  const bridge = useMemo(() => createDesktopBridge(), []);
+
+  const [activeFlow, setActiveFlow] = useState<LoadedFlowPayload | null>(null);
+  const [recentFiles, setRecentFiles] = useState<RecentFileItem[]>([]);
+  const [workspaceFiles, setWorkspaceFiles] = useState<RecentFileItem[]>([]);
+  const [bridgePort, setBridgePort] = useState(0);
+  const [mcpSnippets, setMcpSnippets] = useState<ClientSetupSnippet[]>([]);
+  const [mcpActivity, setMcpActivity] = useState<McpActivityEvent | null>(null);
+
+  const [mode, setMode] = useState<"flow" | "play">("flow");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  const [mcpModalOpen, setMcpModalOpen] = useState(false);
+
+  const [flowSelection, setFlowSelection] = useState<FlowSelection | null>(null);
+  const [focusRequest, setFocusRequest] = useState<{ screenId: string; seq: number } | null>(null);
+  const [playState, setPlayState] = useState<PlayState | null>(null);
+
+  const lastFilePathRef = useRef<string | null>(null);
+
+  const graph = useMemo(() => {
+    if (!activeFlow) return null;
+    return resolveTapuxGraph(activeFlow.document);
+  }, [activeFlow]);
+
+  const checklist = useMemo(() => {
+    if (!graph) {
+      return { title: "", items: [], warnings: [], markdown: "" };
+    }
+    return generateAcceptanceChecklist(graph);
+  }, [graph]);
+
+  // Apply incoming flow update while preserving Flow selection and Play walkthrough position!
+  const applyFlowPayload = useCallback((payload: LoadedFlowPayload) => {
+    const nextGraph = resolveTapuxGraph(payload.document);
+    const isSameFile = lastFilePathRef.current === payload.filePath;
+    lastFilePathRef.current = payload.filePath;
+
+    setActiveFlow(payload);
+
+    // Keep Flow selection if the selected screen/control still exists
+    setFlowSelection((prev) => {
+      if (!prev || !isSameFile) return null;
+      const sc = nextGraph.screens.get(prev.screenId);
+      if (!sc) return null;
+      if (prev.control && !sc.controls.some((c) => c.id === prev.control!.controlId)) {
+        return { screenId: sc.id };
+      }
+      return prev;
+    });
+
+    // Reconcile Play state in place on same-file Agent updates; fresh start when opening another file
+    setPlayState((prev) => {
+      if (!prev || !isSameFile) {
+        return createPlayState(nextGraph);
+      }
+      return reconcilePlayState(nextGraph, prev);
+    });
+  }, []);
+
+  // Bootstrap and subscribe to live MCP/file-watch updates
+  useEffect(() => {
+    let mounted = true;
+
+    bridge.getBootstrap().then((boot) => {
+      if (!mounted) return;
+      setRecentFiles(boot.recentFiles);
+      setWorkspaceFiles(boot.workspaceFiles);
+      setBridgePort(boot.bridgePort);
+      setMcpSnippets(boot.mcpSnippets);
+      if (boot.activeFlow) {
+        applyFlowPayload(boot.activeFlow);
+      }
+    });
+
+    const offFlow = bridge.onFlowUpdated((payload) => {
+      applyFlowPayload(payload);
+    });
+
+    const offMcp = bridge.onMcpActivity((evt) => {
+      setMcpActivity(evt);
+    });
+
+    return () => {
+      mounted = false;
+      offFlow();
+      offMcp();
+    };
+  }, [bridge, applyFlowPayload]);
+
+  // Handle live WebView screenshot requests from MCP `tapux_shot`
+  useEffect(() => {
+    return bridge.onCaptureScreenshot(async (req) => {
+      if (!graph) {
+        bridge.sendScreenshotResult({ requestId: req.requestId, error: "no active flow" });
+        return;
+      }
+      const rendered = renderScreenToSvg(graph, req.screenId);
+      const png = await svgToPngBase64InBrowser(rendered.svg, rendered.width, rendered.height);
+      if (png) {
+        bridge.sendScreenshotResult({
+          requestId: req.requestId,
+          pngBase64: png.pngBase64,
+          width: png.width,
+          height: png.height,
+        });
+      } else {
+        bridge.sendScreenshotResult({ requestId: req.requestId, error: "rasterize failed" });
+      }
+    });
+  }, [bridge, graph]);
+
+  // Keyboard shortcuts: Cmd+1 -> Flow, Cmd+2 -> Play
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey) {
+        if (e.key === "1") {
+          e.preventDefault();
+          setMode("flow");
+        } else if (e.key === "2") {
+          e.preventDefault();
+          setMode("play");
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Compute strict location-only UserContext for MCP "这里"
+  const userContext = useMemo<UserContext>(() => {
+    if (!graph) {
+      return {
+        connected: true,
+        file: activeFlow?.filePath,
+        mode,
+        path: "",
+        updatedAt: Date.now(),
+      };
+    }
+
+    if (mode === "play" && playState) {
+      return buildPlayUserContext(graph, playState, activeFlow?.filePath);
+    }
+
+    // Flow mode context
+    const selScreen = flowSelection ? graph.screens.get(flowSelection.screenId) : undefined;
+    const pathParts: string[] = [];
+    if (selScreen) {
+      pathParts.push(selScreen.baseScreenId);
+      if (selScreen.stateName !== "default") pathParts.push(selScreen.stateName);
+      if (flowSelection?.control) pathParts.push(`#${flowSelection.control.controlId}`);
+    }
+
+    return {
+      connected: true,
+      ...(activeFlow?.filePath ? { file: activeFlow.filePath } : {}),
+      mode: "flow",
+      path: pathParts.join(" → "),
+      ...(selScreen && selScreen.kind === "page" ? { currentScreen: selScreen.baseScreenId } : {}),
+      ...(selScreen && selScreen.kind !== "page"
+        ? { activeOverlay: selScreen.baseScreenId, activeOverlayKind: selScreen.kind }
+        : {}),
+      ...(selScreen ? { activeState: selScreen.stateName, activeSurfaceId: selScreen.id } : {}),
+      ...(flowSelection ? { selectedScreen: flowSelection.screenId } : {}),
+      ...(flowSelection?.control ? { selectedControl: flowSelection.control } : {}),
+      updatedAt: Date.now(),
+    };
+  }, [graph, activeFlow, mode, playState, flowSelection]);
+
+  // Push location-only context to desktop host whenever it changes
+  useEffect(() => {
+    bridge.updateContext(userContext);
+  }, [bridge, userContext]);
+
+  const activeSidebarScreenId = useMemo(() => {
+    if (mode === "flow") return flowSelection?.screenId;
+    if (graph && playState) {
+      return getActiveSurface(graph, playState).surface?.id;
+    }
+    return undefined;
+  }, [mode, flowSelection, graph, playState]);
+
+  const handleSidebarSelect = (screenId: string) => {
+    if (mode === "flow") {
+      setFlowSelection({ screenId });
+      setFocusRequest((prev) => ({ screenId, seq: (prev?.seq ?? 0) + 1 }));
+    } else if (graph && playState) {
+      setPlayState(jumpToScreenOrState(graph, playState, screenId));
+    }
+  };
+
+  const handleJumpToPlay = (screenId: string) => {
+    if (!graph) return;
+    setPlayState(createPlayState(graph, screenId));
+    setMode("play");
+  };
+
+  const handlePickFile = async () => {
+    const res = await bridge.pickFileDialog();
+    if (res.ok && res.flow) {
+      applyFlowPayload(res.flow);
+    }
+  };
+
+  const handleSelectFile = async (filePath: string) => {
+    const res = await bridge.openFile(filePath);
+    if (res.ok && res.flow) {
+      applyFlowPayload(res.flow);
+    }
+  };
+
+  const handleLoadSample = async (sampleId: string) => {
+    const res = await bridge.loadSample(sampleId);
+    if (res.ok && res.flow) {
+      applyFlowPayload(res.flow);
+    }
+  };
+
+  return (
+    <div className="app-shell">
+      <TopBar
+        fileName={activeFlow?.fileName ?? ""}
+        filePath={activeFlow?.filePath ?? ""}
+        mode={mode}
+        onModeChange={setMode}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        checklistOpen={checklistOpen}
+        onToggleChecklist={() => setChecklistOpen((v) => !v)}
+        checksCount={checklist.items.length}
+        warningsCount={checklist.warnings.length}
+        bridgePort={bridgePort}
+        mcpActivity={mcpActivity}
+        onOpenMcpModal={() => setMcpModalOpen(true)}
+        workspaceFiles={workspaceFiles}
+        recentFiles={recentFiles}
+        onPickFile={handlePickFile}
+        onSelectFile={handleSelectFile}
+        onLoadSample={handleLoadSample}
+      />
+
+      <div className="workspace-body">
+        {sidebarOpen && (
+          <Sidebar
+            graph={graph}
+            activeScreenId={activeSidebarScreenId}
+            mode={mode}
+            onSelectScreen={handleSidebarSelect}
+          />
+        )}
+
+        <main className="stage">
+          {!activeFlow || !graph ? (
+            <div
+              style={{
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 12,
+                color: "var(--ink-secondary)",
+              }}
+            >
+              <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ink-primary)" }}>
+                TapUX · 低保真交互原型工作台
+              </div>
+              <div style={{ fontSize: 13, color: "var(--ink-muted)" }}>
+                让 Coding Agent 通过 MCP 写入 <span className="mono">design/*.tapux.excalidraw</span>，或打开内置示例开始演练。
+              </div>
+              <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                <button
+                  type="button"
+                  className="wf-btn primary"
+                  style={{ width: "auto", padding: "0 18px" }}
+                  onClick={() => handleLoadSample("01-subscription-upgrade")}
+                >
+                  打开示例：订阅升级流程
+                </button>
+                <button
+                  type="button"
+                  className="wf-btn secondary"
+                  style={{ width: "auto", padding: "0 18px" }}
+                  onClick={handlePickFile}
+                >
+                  打开本地文件…
+                </button>
+              </div>
+            </div>
+          ) : mode === "flow" ? (
+            <FlowView
+              filePath={activeFlow.filePath}
+              excalidraw={activeFlow.excalidraw}
+              graph={graph}
+              selection={flowSelection}
+              onSelect={setFlowSelection}
+              focusRequest={focusRequest}
+              onJumpToPlay={handleJumpToPlay}
+            />
+          ) : (
+            playState && (
+              <PlayView
+                graph={graph}
+                playState={playState}
+                context={userContext}
+                onFieldChange={(baseId, ctrlId, val) =>
+                  setPlayState((prev) => (prev ? setFieldValue(prev, baseId, ctrlId, val) : prev))
+                }
+                onScrollChange={(isOv, idx, top) =>
+                  setPlayState((prev) => (prev ? setSurfaceScroll(prev, isOv, idx, top) : prev))
+                }
+                onTriggerControl={(ctrlId, branchCond) =>
+                  setPlayState((prev) =>
+                    prev ? triggerControl(graph, prev, ctrlId, branchCond) : prev,
+                  )
+                }
+                onSimulateResult={(resName) =>
+                  setPlayState((prev) => (prev ? simulateResult(graph, prev, resName) : prev))
+                }
+                onBack={() => setPlayState((prev) => (prev ? triggerBack(graph, prev) : prev))}
+                onJumpState={(sid) =>
+                  setPlayState((prev) => (prev ? jumpToScreenOrState(graph, prev, sid) : prev))
+                }
+                onReset={() => setPlayState(createPlayState(graph))}
+                onDismissNotice={() =>
+                  setPlayState((prev) => (prev ? { ...prev, notice: undefined } : prev))
+                }
+              />
+            )
+          )}
+        </main>
+
+        {checklistOpen && (
+          <ChecklistDrawer
+            checklist={checklist}
+            onClose={() => setChecklistOpen(false)}
+            onCopyMarkdown={bridge.copyText}
+            onJumpScreen={handleSidebarSelect}
+          />
+        )}
+      </div>
+
+      {mcpModalOpen && (
+        <McpSetupModal
+          bridgePort={bridgePort}
+          snippets={mcpSnippets}
+          context={userContext}
+          onCopy={bridge.copyText}
+          onClose={() => setMcpModalOpen(false)}
+        />
+      )}
+    </div>
+  );
+}

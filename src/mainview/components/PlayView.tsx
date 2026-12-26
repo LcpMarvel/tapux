@@ -1,0 +1,794 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  ChevronRight,
+  GitBranch,
+  RotateCcw,
+  ShieldCheck,
+  X,
+  XCircle,
+} from "lucide-react";
+import {
+  getActiveSurface,
+  type PlayState,
+  type ResolvedControl,
+  type ResolvedGraph,
+  type ResolvedScreen,
+  type UserContext,
+} from "../../../packages/core/src/index.ts";
+
+interface PlayViewProps {
+  graph: ResolvedGraph;
+  playState: PlayState;
+  context: UserContext;
+  onFieldChange: (baseScreenId: string, controlId: string, value: string | boolean) => void;
+  onScrollChange: (isOverlay: boolean, index: number, scrollTop: number) => void;
+  onTriggerControl: (controlId: string, branchCondition?: string) => void;
+  onSimulateResult: (resultName: string) => void;
+  onBack: () => void;
+  onJumpState: (screenId: string) => void;
+  onReset: () => void;
+  onDismissNotice: () => void;
+}
+
+function isInteractiveControl(ctrl: ResolvedControl): boolean {
+  return (
+    ctrl.type === "button" ||
+    ctrl.type === "input" ||
+    ctrl.type === "textarea" ||
+    ctrl.type === "select" ||
+    ctrl.type === "radio" ||
+    ctrl.type === "switch" ||
+    ctrl.type === "checkbox" ||
+    ctrl.type === "tabs" ||
+    ctrl.type === "item"
+  );
+}
+
+interface SurfaceBodyProps {
+  screen: ResolvedScreen;
+  values: Record<string, string | boolean>;
+  hotspotActive: boolean;
+  isTopActive: boolean;
+  scrollTop: number;
+  selectedBranchByControl: Record<string, string>;
+  onScroll: (top: number) => void;
+  onFieldChange: (baseScreenId: string, controlId: string, value: string | boolean) => void;
+  onTriggerControl: (controlId: string, branchCondition?: string) => void;
+  onBlankClick: () => void;
+}
+
+const SurfaceBody: React.FC<SurfaceBodyProps> = ({
+  screen,
+  values,
+  hotspotActive,
+  isTopActive,
+  scrollTop,
+  selectedBranchByControl,
+  onScroll,
+  onFieldChange,
+  onTriggerControl,
+  onBlankClick,
+}) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (scrollRef.current && Math.abs(scrollRef.current.scrollTop - scrollTop) > 2) {
+      scrollRef.current.scrollTop = scrollTop;
+    }
+  }, [screen.id, scrollTop]);
+
+  const handleContainerClick = (e: React.MouseEvent) => {
+    if (!isTopActive) return;
+    if ((e.target as HTMLElement).closest("[data-interactive='true']")) return;
+    onBlankClick();
+  };
+
+  const bodyControls = useMemo(
+    () => screen.controls.filter((c) => c.dock !== "bottom"),
+    [screen.controls],
+  );
+
+  return (
+    <div
+      ref={scrollRef}
+      className="device-scroll-body"
+      onScroll={(e) => onScroll(e.currentTarget.scrollTop)}
+      onClick={handleContainerClick}
+    >
+      {bodyControls.map((ctrl) => {
+        const key = `${screen.baseScreenId}.${ctrl.id}`;
+        const val = values[key];
+        const disabled = ctrl.effectiveDisabled;
+        const pulse = hotspotActive && isTopActive && isInteractiveControl(ctrl) && !disabled;
+        const pulseCls = pulse ? "hotspot-pulse" : "";
+
+        switch (ctrl.type) {
+          case "heading":
+            return (
+              <h2 key={ctrl.id} className="wf-heading">
+                {ctrl.label}
+              </h2>
+            );
+
+          case "text":
+            if (ctrl.tone === "error" || ctrl.tone === "warning" || ctrl.tone === "success") {
+              return (
+                <div key={ctrl.id} className={`wf-callout ${ctrl.tone}`}>
+                  {ctrl.label}
+                </div>
+              );
+            }
+            return (
+              <p key={ctrl.id} className={`wf-text ${ctrl.tone === "muted" ? "muted" : ""}`}>
+                {ctrl.label}
+              </p>
+            );
+
+          case "badge":
+            return (
+              <span key={ctrl.id} className="wf-badge">
+                {ctrl.label}
+              </span>
+            );
+
+          case "divider":
+            return <hr key={ctrl.id} style={{ border: "none", borderTop: "1px solid var(--border)", margin: "2px 0" }} />;
+
+          case "button": {
+            const variantCls = disabled
+              ? "disabled-btn"
+              : ctrl.variant ?? (ctrl.action ? "primary" : "secondary");
+            return (
+              <button
+                key={ctrl.id}
+                type="button"
+                data-interactive="true"
+                aria-disabled={disabled}
+                className={`wf-btn ${variantCls} ${pulseCls}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                }}
+              >
+                {ctrl.label}
+                {disabled ? "（处理中）" : ""}
+              </button>
+            );
+          }
+
+          case "select":
+          case "radio": {
+            const opts = ctrl.options ?? [];
+            const currentVal = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
+            return (
+              <div key={ctrl.id} className="wf-field" data-interactive="true">
+                <span className="wf-field-label">{ctrl.label}</span>
+                <div className={`wf-options-grid ${pulseCls}`} style={{ borderRadius: 8 }}>
+                  {opts.map((opt) => {
+                    const selected = currentVal === opt;
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        disabled={disabled}
+                        aria-pressed={selected}
+                        className={`wf-option-pill ${selected ? "selected" : ""}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onFieldChange(screen.baseScreenId, ctrl.id, opt);
+                          if (ctrl.action) {
+                            onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                          }
+                        }}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          }
+
+          case "tabs": {
+            const opts = ctrl.options ?? [];
+            const currentVal = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
+            const hasCustomLabel = Boolean(ctrl.label && ctrl.label !== ctrl.id);
+            const isMultiRow = opts.length > 4;
+            return (
+              <div key={ctrl.id} className="wf-field" data-interactive="true">
+                {hasCustomLabel && <span className="wf-field-label">{ctrl.label}</span>}
+                <div
+                  className={`segmented ${pulseCls}`}
+                  style={
+                    isMultiRow
+                      ? {
+                          width: "100%",
+                          display: "grid",
+                          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                          gap: 3,
+                        }
+                      : { width: "100%", justifyContent: "space-between" }
+                  }
+                >
+                  {opts.map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      disabled={disabled}
+                      aria-pressed={currentVal === opt}
+                      className={`segmented-btn ${currentVal === opt ? "active" : ""}`}
+                      style={{ flex: 1, justifyContent: "center", padding: "0 6px" }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onFieldChange(screen.baseScreenId, ctrl.id, opt);
+                        if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                      }}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          }
+
+          case "input":
+            return (
+              <label key={ctrl.id} className="wf-field" data-interactive="true">
+                <span className="wf-field-label">
+                  {ctrl.label}
+                  {ctrl.required ? " *" : ""}
+                </span>
+                <input
+                  type="text"
+                  disabled={disabled}
+                  className={`wf-input ${pulseCls}`}
+                  value={typeof val === "string" ? val : ""}
+                  placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
+                  onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && ctrl.action) {
+                      onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                    }
+                  }}
+                />
+              </label>
+            );
+
+          case "textarea":
+            return (
+              <label key={ctrl.id} className="wf-field" data-interactive="true">
+                <span className="wf-field-label">
+                  {ctrl.label}
+                  {ctrl.required ? " *" : ""}
+                </span>
+                <textarea
+                  rows={3}
+                  disabled={disabled}
+                  className={`wf-textarea ${pulseCls}`}
+                  value={typeof val === "string" ? val : ""}
+                  placeholder={ctrl.placeholder ?? `输入${ctrl.label}...`}
+                  onChange={(e) => onFieldChange(screen.baseScreenId, ctrl.id, e.target.value)}
+                />
+              </label>
+            );
+
+          case "switch":
+          case "checkbox": {
+            const checked = Boolean(val);
+            return (
+              <label
+                key={ctrl.id}
+                data-interactive="true"
+                className={`wf-toggle-row ${pulseCls}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span style={{ fontSize: 13.5, fontWeight: 500 }}>{ctrl.label}</span>
+                <input
+                  type="checkbox"
+                  disabled={disabled}
+                  checked={checked}
+                  style={{ width: 17, height: 17, accentColor: "#2563eb", cursor: disabled ? "not-allowed" : "pointer" }}
+                  onChange={(e) => {
+                    onFieldChange(screen.baseScreenId, ctrl.id, e.target.checked);
+                    if (ctrl.action) onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                  }}
+                />
+              </label>
+            );
+          }
+
+          case "card":
+            return (
+              <div key={ctrl.id} className="wf-card">
+                <div style={{ fontWeight: 600, fontSize: 14 }}>{ctrl.label}</div>
+                {ctrl.subtitle && (
+                  <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginTop: 4 }}>
+                    {ctrl.subtitle}
+                  </div>
+                )}
+              </div>
+            );
+
+          case "list":
+            return (
+              <div key={ctrl.id} className="wf-field">
+                <span className="wf-field-label">{ctrl.label}</span>
+                <div className="wf-card" style={{ padding: 0, overflow: "hidden" }}>
+                  {(ctrl.options ?? []).map((item, idx) => (
+                    <div
+                      key={item}
+                      style={{
+                        padding: "10px 12px",
+                        fontSize: 13,
+                        borderTop: idx > 0 ? "1px solid var(--border)" : "none",
+                      }}
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+
+          case "item":
+            return (
+              <button
+                key={ctrl.id}
+                type="button"
+                data-interactive="true"
+                disabled={disabled}
+                className={`wf-item-btn ${pulseCls}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                }}
+              >
+                <span>{ctrl.label}</span>
+                <ChevronRight size={15} color="#94a3b8" />
+              </button>
+            );
+
+          case "image":
+            return (
+              <div key={ctrl.id} className="wf-image" style={{ height: ctrl.height ?? 116 }}>
+                [占位图] {ctrl.label}
+              </div>
+            );
+
+          case "note":
+            return (
+              <div key={ctrl.id} className="wf-note">
+                备注：{ctrl.label}
+              </div>
+            );
+        }
+      })}
+    </div>
+  );
+};
+
+export const PlayView: React.FC<PlayViewProps> = ({
+  graph,
+  playState,
+  context,
+  onFieldChange,
+  onScrollChange,
+  onTriggerControl,
+  onSimulateResult,
+  onBack,
+  onJumpState,
+  onReset,
+  onDismissNotice,
+}) => {
+  const [hotspotActive, setHotspotActive] = useState(false);
+  const [selectedBranchByControl, setSelectedBranchByControl] = useState<Record<string, string>>({});
+  const hotspotTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { surface: activeSurface, isOverlay, hostPage } = useMemo(
+    () => getActiveSurface(graph, playState),
+    [graph, playState],
+  );
+
+  // Allow Escape key to trigger back (closes top overlay first)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onBack();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onBack]);
+
+  const flashHotspots = () => {
+    if (hotspotTimer.current) clearTimeout(hotspotTimer.current);
+    setHotspotActive(true);
+    hotspotTimer.current = setTimeout(() => setHotspotActive(false), 650);
+  };
+
+  // Detect conditional branches on active surface
+  const branchOptions = useMemo(() => {
+    if (!activeSurface) return [];
+    const list: Array<{ controlId: string; controlLabel: string; conditions: string[] }> = [];
+    for (const rule of activeSurface.rules) {
+      if (rule.controlId && rule.branches && rule.branches.length > 0) {
+        const ctrl = activeSurface.controls.find((c) => c.id === rule.controlId);
+        list.push({
+          controlId: rule.controlId,
+          controlLabel: ctrl?.label ?? rule.controlId,
+          conditions: rule.branches.map((b) => b.condition),
+        });
+      }
+    }
+    return list;
+  }, [activeSurface]);
+
+  // Variants of the current active surface's base screen
+  const availableStates = useMemo(() => {
+    if (!activeSurface) return [];
+    const baseId = activeSurface.baseScreenId;
+    const variantIds = graph.variantsByBase.get(baseId) ?? [];
+    if (variantIds.length === 0) return [];
+    return [baseId, ...variantIds].map((id) => graph.screens.get(id)!).filter(Boolean);
+  }, [graph, activeSurface]);
+
+  const topPageEntry = playState.pageStack[playState.pageStack.length - 1];
+  const preset = hostPage?.preset ?? graph.document.preset;
+  const canBackOnPage = Boolean(hostPage?.backRule) || playState.pageStack.length > 1;
+
+  const lastIgnoredEvent = useMemo(() => {
+    const last = playState.submitEvents[playState.submitEvents.length - 1];
+    return last?.ignored ? last : null;
+  }, [playState.submitEvents]);
+
+  const bottomDockControls = useMemo(
+    () =>
+      (hostPage?.controls ?? []).filter(
+        (c) => c.dock === "bottom" && (c.type === "button" || c.type === "item"),
+      ),
+    [hostPage],
+  );
+
+  return (
+    <div className="play-stage">
+      <div
+        className="play-canvas-area"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            flashHotspots();
+          }
+        }}
+      >
+        {playState.notice && (
+          <div className="play-notice-banner">
+            <AlertCircle size={15} />
+            <span>{playState.notice}</span>
+            <button
+              type="button"
+              onClick={onDismissNotice}
+              style={{ border: "none", background: "transparent", cursor: "pointer", color: "inherit", padding: 0 }}
+              aria-label="关闭提示"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {/* Low-Fidelity Product Viewport Frame */}
+        <div className={`device-frame ${preset}`}>
+          {hostPage ? (
+            <>
+              <div className="device-navbar">
+                <div style={{ minWidth: 56, flexShrink: 0 }}>
+                  {canBackOnPage && (
+                    <button
+                      type="button"
+                      className="device-nav-btn"
+                      onClick={onBack}
+                      disabled={isOverlay}
+                    >
+                      <ArrowLeft size={15} />
+                      <span>返回</span>
+                    </button>
+                  )}
+                </div>
+                <div className="device-nav-title" title={hostPage.title}>
+                  {hostPage.title}
+                </div>
+                <span className="device-nav-id mono" title={`#${hostPage.id}`}>
+                  #{hostPage.id}
+                </span>
+              </div>
+
+              <SurfaceBody
+                screen={hostPage}
+                values={playState.values}
+                hotspotActive={hotspotActive}
+                isTopActive={!isOverlay}
+                scrollTop={topPageEntry?.scrollTop ?? 0}
+                selectedBranchByControl={selectedBranchByControl}
+                onScroll={(top) =>
+                  onScrollChange(false, Math.max(0, playState.pageStack.length - 1), top)
+                }
+                onFieldChange={onFieldChange}
+                onTriggerControl={onTriggerControl}
+                onBlankClick={flashHotspots}
+              />
+
+              {bottomDockControls.length > 0 && (
+                <nav className="device-bottom-tabbar" aria-label="底部导航栏">
+                  {bottomDockControls.map((ctrl) => {
+                    const navStep = ctrl.action?.steps.find((s) => s.type === "navigate");
+                    const isActiveTab =
+                      navStep?.type === "navigate" && navStep.target === hostPage.baseScreenId;
+                    const pulseCls =
+                      hotspotActive && !isOverlay && !ctrl.effectiveDisabled && !isActiveTab
+                        ? "hotspot-pulse"
+                        : "";
+                    return (
+                      <button
+                        key={ctrl.id}
+                        type="button"
+                        data-interactive="true"
+                        aria-current={isActiveTab ? "page" : undefined}
+                        className={`device-tab-item ${isActiveTab ? "active" : ""} ${pulseCls}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isActiveTab) {
+                            onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+                          }
+                        }}
+                      >
+                        {ctrl.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
+            </>
+          ) : (
+            <div style={{ padding: 32, textAlign: "center", color: "var(--ink-muted)" }}>
+              流程未定义入口页面
+            </div>
+          )}
+
+          {/* Stacked Overlays (Modal / Right-Left-Bottom Drawer / Overlay Sheet) */}
+          {playState.overlays.map((ov, idx) => {
+            const ovScreen = graph.screens.get(ov.activeScreenId);
+            if (!ovScreen) return null;
+            const isTop = idx === playState.overlays.length - 1;
+            const layoutCls =
+              ov.kind === "modal"
+                ? "modal"
+                : ov.kind === "drawer"
+                  ? `drawer-${ov.placement ?? "right"}`
+                  : "overlay";
+
+            return (
+              <div
+                key={`${ov.baseScreenId}-${idx}`}
+                className={`overlay-scrim ${layoutCls}`}
+                onClick={() => {
+                  if (isTop) onBack();
+                }}
+              >
+                <div
+                  className={`overlay-surface ${layoutCls}`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="device-navbar">
+                    <button
+                      type="button"
+                      className="device-nav-btn"
+                      onClick={onBack}
+                      title="返回 / 关闭顶层 (Esc)"
+                    >
+                      <ArrowLeft size={14} />
+                      <span>返回</span>
+                    </button>
+                    <div className="device-nav-title">{ovScreen.title}</div>
+                    <button
+                      type="button"
+                      className="device-nav-btn"
+                      onClick={onBack}
+                      aria-label="关闭"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+
+                  <SurfaceBody
+                    screen={ovScreen}
+                    values={playState.values}
+                    hotspotActive={hotspotActive}
+                    isTopActive={isTop}
+                    scrollTop={ov.scrollTop}
+                    selectedBranchByControl={selectedBranchByControl}
+                    onScroll={(top) => onScrollChange(true, idx, top)}
+                    onFieldChange={onFieldChange}
+                    onTriggerControl={onTriggerControl}
+                    onBlankClick={flashHotspots}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* External Walkthrough Control Dock (outside product UI!) */}
+      <aside className="sim-rail" aria-label="演练控制工具">
+        <div className="sim-caption">
+          <span>演练工具 · 不属于产品界面</span>
+          <button
+            type="button"
+            className="icon-btn bordered"
+            style={{ height: 24, padding: "0 7px", fontSize: 11.5 }}
+            onClick={onReset}
+            title="重置演练状态与输入值"
+          >
+            <RotateCcw size={12} />
+            <span>重置</span>
+          </button>
+        </div>
+
+        {/* Live Path for Agent "这里" */}
+        <div className="sim-card">
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-secondary)" }}>
+            当前位置（Agent 读「这里」）
+          </div>
+          <div className="sim-path-box">{context.path || "—"}</div>
+          <div style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>
+            点击空白处可高亮可交互热区；演练输入仅保存在本次会话，不写回设计文件。
+          </div>
+        </div>
+
+        {/* Dynamic Result Simulator — shown ONLY when active state declares result rules */}
+        {activeSurface && activeSurface.resultRules.length > 0 && (
+          <div className="sim-card" style={{ borderColor: "#93c5fd", background: "#f8fbff" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)" }}>
+              模拟异步结果（当前处于等待态）
+            </div>
+            {activeSurface.resultRules.map((r) => {
+              const name = r.resultName ?? "result";
+              const isSuccess = name === "success" || name === "ok";
+              const isFailure = name === "failure" || name === "error" || name === "fail";
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={`sim-result-btn ${isSuccess ? "success" : isFailure ? "failure" : ""}`}
+                  onClick={() => onSimulateResult(name)}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    {isSuccess ? (
+                      <CheckCircle2 size={15} />
+                    ) : isFailure ? (
+                      <XCircle size={15} />
+                    ) : (
+                      <GitBranch size={14} />
+                    )}
+                    <span>
+                      {isSuccess
+                        ? "模拟成功 (success)"
+                        : isFailure
+                          ? "模拟失败 (failure)"
+                          : `模拟 ${name}`}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Dynamic Conditional Branch Selector */}
+        {branchOptions.length > 0 && (
+          <div className="sim-card">
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-secondary)" }}>
+              条件分支选择
+            </div>
+            {branchOptions.map((bo) => {
+              const cur = selectedBranchByControl[bo.controlId] ?? bo.conditions[0];
+              return (
+                <div key={bo.controlId}>
+                  <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginBottom: 4 }}>
+                    点击「{bo.controlLabel}」时走：
+                  </div>
+                  <div className="sim-chip-row">
+                    {bo.conditions.map((cond) => (
+                      <button
+                        key={cond}
+                        type="button"
+                        className={`sim-chip ${cur === cond ? "active" : ""}`}
+                        onClick={() =>
+                          setSelectedBranchByControl((prev) => ({
+                            ...prev,
+                            [bo.controlId]: cond,
+                          }))
+                        }
+                      >
+                        {cond}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Direct State Switcher */}
+        {availableStates.length > 1 && (
+          <div className="sim-card">
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-secondary)" }}>
+              直接切换当前屏状态
+            </div>
+            <div className="sim-chip-row">
+              {availableStates.map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  className={`sim-chip ${activeSurface?.id === st.id ? "active" : ""}`}
+                  onClick={() => onJumpState(st.id)}
+                >
+                  {st.stateName}
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize: 11, color: "var(--ink-muted)", lineHeight: 1.4 }}>
+              直接切状态仅用于检查该态呈现，不证明主路径可达。
+            </div>
+          </div>
+        )}
+
+        {/* Submit Event Monitor */}
+        <div className="sim-card">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize: 12,
+              fontWeight: 600,
+              color: "var(--ink-secondary)",
+            }}
+          >
+            <span>本地提交事件监测</span>
+            <span className="count-pill tabular">{playState.submitCount} 次</span>
+          </div>
+
+          {lastIgnoredEvent && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "6px 8px",
+                borderRadius: 6,
+                background: "var(--emerald-soft)",
+                color: "var(--emerald)",
+                fontSize: 11.5,
+                fontWeight: 500,
+              }}
+            >
+              <ShieldCheck size={14} />
+              <span>已拦截禁用控件的重复点击，未产生额外提交</span>
+            </div>
+          )}
+
+          {playState.lastAction && (
+            <div style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>
+              最近动作：{playState.lastAction}
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+};
