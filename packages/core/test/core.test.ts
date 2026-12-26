@@ -391,4 +391,90 @@ use bottom_tabs
     expect(html).not.toMatch(/<script[^>]+src=/i);
     expect(html).not.toMatch(/<link[^>]+href=/i);
   });
+
+  test("Static layout primitives (section, bar, tile, sm button, trigger searchbar) and row-safe variant anchors", () => {
+    const dsl = `flow "字花词典测试" preset:mobile
+
+# home (entry) "字花词典"
+searchbar#go_search "查汉字或拼音" -> navigate search
+bar
+  heading "第一单元 · 识字" sm
+  badge "免费"
+  button#print_u "打印本单元" secondary sm -> navigate search
+section
+  bar
+    text "1. 春夏秋冬"
+    button#play_l "▶ 连播本课" ghost sm -> navigate detail:playing
+  grid cols:4
+    tile#c1 "行" "xíng" badge:"多" -> navigate detail
+    tile#c2 "霜" "shuāng" badge:"✓" tone:success -> navigate detail
+    tile#c3 "道" "dào" -> navigate detail
+    tile#c4 "剥" "bō" badge:"多" -> navigate detail
+section dashed
+  bar
+    text "第 2–8 单元 · 待解锁"
+    badge "¥6.8 起"
+  button#unlock_all "解锁完整字库" primary -> navigate search
+
+# search "查字"
+back -> home
+searchbar#q "输入汉字" -> state default
+
+# detail "单字详情"
+back -> back
+row
+  button#play_char "朗读本字" primary -> state playing
+  button#play_lesson "连播本课" secondary -> state playing
+
+# detail:playing (variantOf: detail, playback)
+button#play_char "暂停朗读" primary -> state paused
+badge "伴读播放中" after:#play_char
+result success -> state default
+result failure -> state default
+
+# detail:paused (variantOf: detail)
+badge "已暂停" before:#play_char
+button#play_char "继续朗读" primary -> state playing
+button#restart "↺ 重听" secondary after:#play_char -> state playing
+`;
+    const parsed = parseTapuxDsl(dsl);
+    expect(parsed.errors).toEqual([]);
+    const graph = resolveTapuxGraph(parsed.document);
+    expect(graph.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+
+    // CRITICAL REGRESSION: `after:#play_char` & `before:#play_char` must NEVER split `row` into duplicate non-contiguous segments!
+    for (const sid of ["detail:playing", "detail:paused"]) {
+      const ctrls = graph.screens.get(sid)!.controls;
+      const seenClosed = new Set<string>();
+      let prevG: string | undefined;
+      for (const c of ctrls) {
+        const gid = c.group?.id;
+        if (gid && gid !== prevG) {
+          expect(seenClosed.has(gid)).toBe(false);
+        }
+        if (prevG && prevG !== gid) seenClosed.add(prevG);
+        prevG = gid;
+      }
+    }
+
+    // Verify section boxes, bar asymmetric layout, 4-col tiles, and zero layout overlaps
+    const layout = computeFlowLayout(graph);
+    expect(auditLayout(layout).ok).toBe(true);
+    expect(layout.sections.filter((s) => s.screenId === "home").length).toBe(2);
+
+    // 4 tiles in grid cols:4 sit side-by-side on the exact same Y
+    const c1 = layout.controls.get("home::c1")!;
+    const c4 = layout.controls.get("home::c4")!;
+    expect(c1.y).toBe(c4.y);
+    expect(c4.x).toBeGreaterThan(c1.x + c1.width * 2);
+
+    // Round-trip DSL preserves section, bar, tile, sm, badge
+    const reDsl = serializeTapuxDsl(parsed.document);
+    expect(reDsl).toContain("section");
+    expect(reDsl).toContain("bar");
+    expect(reDsl).toContain("tile#c1");
+    expect(reDsl).toContain('badge:"多"');
+    expect(reDsl).toContain(" sm");
+    expect(parseTapuxDsl(reDsl).errors).toEqual([]);
+  });
 });

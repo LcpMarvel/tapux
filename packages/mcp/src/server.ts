@@ -64,11 +64,11 @@ back -> upgrade
 \`\`\`
 
 ## 2. Controls & Layout Containers
-- Layout containers (indent children):
-  - \`row\` (side-by-side horizontal controls), \`grid cols:2|3|4\` (card/tile grid), \`split\` with \`left\` / \`right\` panes (Desktop sidebar + main)
+- Layout containers (indent children; \`section\` can wrap \`bar\`/\`row\`/\`grid\`):
+  - \`section ["title"] [muted|dashed]\` (visual bordered card grouping related controls), \`bar\` (asymmetric horizontal bar: left text/heading expands, right buttons/badges stay compact), \`row\` (equal-width horizontal controls), \`grid cols:2|3|4\` (card/tile grid), \`split\` with \`left\` / \`right\` panes (Desktop sidebar + main)
   - \`@shared nav_bar (bottom)\` pins as a sticky horizontal bottom tabbar in Play & Flow!
-- Display: \`heading\`, \`text [tone:muted|error|success|warning]\`, \`badge\`, \`divider\`, \`image "alt" h:120\`, \`card "title" "subtitle"\`, \`stat "label" "value" [tone:...]\`, \`stepper [s1, s2, s3] default:s1\`, \`empty "title" "subtitle"\`, \`list#id "label" [a, b]\`, \`note "background remark"\`
-- Interactive: \`button#id "label" [primary|secondary|danger|ghost] [disabled] -> <action>\`, \`item#id "label" -> <action>\`, \`searchbar#id "placeholder" -> <action>\`, \`table#id "title" [col1, col2] rows:["a | b", "c | d"] -> <action>\`, \`input#id "label" [placeholder:"..."] [required]\`, \`textarea#id "label"\`, \`select#id "label" [a, b] [default:a]\`, \`radio#id "label" [a, b]\`, \`switch#id "label" [on|off]\`, \`checkbox#id "label" [checked|unchecked]\`, \`tabs#id "label" [a, b] [default:a]\`
+- Display: \`heading [sm]\`, \`text [tone:muted|error|success|warning]\`, \`badge\`, \`divider\`, \`image "alt" h:120\`, \`card#id "title" "subtitle" [-> action]\`, \`tile#id "main" "sub" [badge:"多"] [tone:success|muted] [-> action]\`, \`stat "label" "value" [tone:...]\`, \`stepper [s1, s2, s3] default:s1\`, \`empty "title" "subtitle"\`, \`list#id "label" [a, b]\`, \`note "background remark"\`
+- Interactive: \`button#id "label" [primary|secondary|danger|ghost|link] [sm] [disabled] -> <action>\`, \`item#id "label" -> <action>\`, \`searchbar#id "placeholder" -> <action>\` (renders as rounded search trigger pill when navigating to a search screen, or full search bar when filtering), \`table#id "title" [col1, col2] rows:["a | b", "c | d"] -> <action>\`, \`input#id "label" [placeholder:"..."] [required]\`, \`textarea#id "label"\`, \`select#id "label" [a, b] [default:a]\`, \`radio#id "label" [a, b]\`, \`switch#id "label" [on|off]\`, \`checkbox#id "label" [checked|unchecked]\`, \`tabs#id "label" [a, b] [default:a]\`
 - Conditional visibility & inline anchors: \`visibleWhen:field="val"\` (or \`!=\` / \`~\` substring match); \`after:#ctrlId\` / \`before:#ctrlId\` inside \`variantOf\`.
 
 ## 3. Rules & Actions

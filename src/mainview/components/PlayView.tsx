@@ -6,6 +6,7 @@ import {
   ChevronRight,
   GitBranch,
   RotateCcw,
+  Search,
   ShieldCheck,
   X,
   XCircle,
@@ -46,7 +47,8 @@ function isInteractiveControl(ctrl: ResolvedControl): boolean {
     ctrl.type === "checkbox" ||
     ctrl.type === "tabs" ||
     ctrl.type === "item" ||
-    (ctrl.type === "table" && Boolean(ctrl.action))
+    ctrl.type === "tile" ||
+    ((ctrl.type === "table" || ctrl.type === "card") && Boolean(ctrl.action))
   );
 }
 
@@ -107,7 +109,10 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
     switch (ctrl.type) {
       case "heading":
         return (
-          <h2 key={ctrl.id} className="wf-heading">
+          <h2
+            key={ctrl.id}
+            className={`wf-heading ${ctrl.size === "sm" || ctrl.group?.kind === "bar" ? "sm" : ""}`}
+          >
             {ctrl.label}
           </h2>
         );
@@ -137,23 +142,24 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
         return <hr key={ctrl.id} style={{ border: "none", borderTop: "1px solid var(--border)", margin: "2px 0" }} />;
 
       case "button": {
+        const isCompact = ctrl.size === "sm" || ctrl.group?.kind === "bar";
         const variantCls = disabled
           ? "disabled-btn"
-          : ctrl.variant ?? (ctrl.action ? "primary" : "secondary");
+          : ctrl.variant ?? (!isCompact && ctrl.action ? "primary" : "secondary");
         return (
           <button
             key={ctrl.id}
             type="button"
             data-interactive="true"
             aria-disabled={disabled}
-            className={`wf-btn ${variantCls} ${pulseCls}`}
+            className={`wf-btn ${variantCls} ${isCompact ? "sm" : ""} ${pulseCls}`}
             onClick={(e) => {
               e.stopPropagation();
               onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
             }}
           >
             {ctrl.label}
-            {disabled ? "（处理中）" : ""}
+            {disabled && !isCompact ? "（处理中）" : ""}
           </button>
         );
       }
@@ -266,6 +272,30 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
         );
 
       case "searchbar": {
+        const isTrigger =
+          Boolean(ctrl.action) &&
+          !(ctrl.action?.branches && ctrl.action.branches.length > 0) &&
+          ctrl.action!.steps.some((s) => s.type === "navigate" || s.type === "open");
+        if (isTrigger) {
+          return (
+            <button
+              key={ctrl.id}
+              type="button"
+              data-interactive="true"
+              disabled={disabled}
+              className={`wf-searchbar-trigger ${pulseCls}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }}
+            >
+              <Search size={14} color="#64748b" style={{ flexShrink: 0 }} />
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {ctrl.placeholder ?? ctrl.label ?? "搜索..."}
+              </span>
+            </button>
+          );
+        }
         const strVal = typeof val === "string" ? val : "";
         return (
           <div
@@ -354,6 +384,28 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
       }
 
       case "card":
+        if (ctrl.action) {
+          return (
+            <button
+              key={ctrl.id}
+              type="button"
+              data-interactive="true"
+              disabled={disabled}
+              className={`wf-card clickable ${pulseCls}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }}
+            >
+              <div style={{ fontWeight: 600, fontSize: 14 }}>{ctrl.label}</div>
+              {ctrl.subtitle && (
+                <div style={{ fontSize: 12.5, color: "var(--ink-muted)", marginTop: 4 }}>
+                  {ctrl.subtitle}
+                </div>
+              )}
+            </button>
+          );
+        }
         return (
           <div key={ctrl.id} className="wf-card">
             <div style={{ fontWeight: 600, fontSize: 14 }}>{ctrl.label}</div>
@@ -363,6 +415,27 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
               </div>
             )}
           </div>
+        );
+
+      case "tile":
+        return (
+          <button
+            key={ctrl.id}
+            type="button"
+            data-interactive="true"
+            disabled={disabled}
+            className={`wf-tile ${ctrl.tone && ctrl.tone !== "default" ? ctrl.tone : ""} ${pulseCls}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (ctrl.action) {
+                onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }
+            }}
+          >
+            {ctrl.badge && <span className="wf-tile-badge">{ctrl.badge}</span>}
+            {ctrl.subtitle && <span className="wf-tile-sub">{ctrl.subtitle}</span>}
+            <span className="wf-tile-main">{ctrl.label}</span>
+          </button>
         );
 
       case "list":
@@ -507,29 +580,35 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
     }
   };
 
-  const renderLinearControls = (list: ResolvedControl[]): React.ReactNode[] => {
+  const renderFlowItems = (list: ResolvedControl[]): React.ReactNode[] => {
     const out: React.ReactNode[] = [];
     let i = 0;
     while (i < list.length) {
       const c = list[i];
       const g = c.group;
-      if (g && (g.kind === "row" || g.kind === "grid")) {
+      if (g && (g.kind === "row" || g.kind === "grid" || g.kind === "bar")) {
         const batch: ResolvedControl[] = [c];
         let j = i + 1;
         while (j < list.length && list[j].group?.id === g.id) {
           batch.push(list[j]);
           j++;
         }
-        if (g.kind === "row") {
+        if (g.kind === "bar") {
           out.push(
-            <div key={g.id} className="wf-row">
+            <div key={`${g.id}_${i}`} className="wf-bar">
+              {batch.map(renderControl)}
+            </div>,
+          );
+        } else if (g.kind === "row") {
+          out.push(
+            <div key={`${g.id}_${i}`} className="wf-row">
               {batch.map(renderControl)}
             </div>,
           );
         } else {
           out.push(
             <div
-              key={g.id}
+              key={`${g.id}_${i}`}
               className="wf-grid"
               style={{ gridTemplateColumns: `repeat(${g.cols ?? 2}, minmax(0, 1fr))` }}
             >
@@ -542,6 +621,39 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
       }
       out.push(renderControl(c));
       i++;
+    }
+    return out;
+  };
+
+  const renderLinearControls = (list: ResolvedControl[]): React.ReactNode[] => {
+    const out: React.ReactNode[] = [];
+    let i = 0;
+    while (i < list.length) {
+      const sec = list[i].section;
+      if (sec) {
+        const batch: ResolvedControl[] = [list[i]];
+        let j = i + 1;
+        while (j < list.length && list[j].section?.id === sec.id) {
+          batch.push(list[j]);
+          j++;
+        }
+        out.push(
+          <section key={`${sec.id}_${i}`} className={`wf-section ${sec.tone ?? ""}`}>
+            {sec.title && <div className="wf-section-title">{sec.title}</div>}
+            {renderFlowItems(batch)}
+          </section>,
+        );
+        i = j;
+        continue;
+      }
+      const run: ResolvedControl[] = [];
+      let j = i;
+      while (j < list.length && !list[j].section) {
+        run.push(list[j]);
+        j++;
+      }
+      out.push(...renderFlowItems(run));
+      i = j;
     }
     return out;
   };
@@ -736,6 +848,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
               </div>
 
               <SurfaceBody
+                key={hostPage.id}
                 screen={hostPage}
                 values={playState.values}
                 hotspotActive={hotspotActive}
@@ -840,6 +953,7 @@ export const PlayView: React.FC<PlayViewProps> = ({
                   </div>
 
                   <SurfaceBody
+                    key={ovScreen.id}
                     screen={ovScreen}
                     values={playState.values}
                     hotspotActive={hotspotActive}

@@ -879,6 +879,12 @@ select {
   border: 1px solid var(--border);
 }
 
+.wf-heading.sm {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
 .wf-btn {
   width: 100%;
   min-height: 40px;
@@ -887,7 +893,7 @@ select {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  border: 1.5px solid var(--ink-primary);
+  border: 1.5px solid var(--border-strong);
   background: #ffffff;
   color: var(--ink-primary);
   transition: transform 80ms ease, background 120ms ease, opacity 120ms ease;
@@ -899,6 +905,7 @@ select {
 
 .wf-btn.primary {
   background: var(--ink-primary);
+  border-color: var(--ink-primary);
   color: #ffffff;
 }
 
@@ -906,8 +913,13 @@ select {
   background: #1e293b;
 }
 
+.wf-btn.secondary {
+  border-color: var(--border-strong);
+}
+
 .wf-btn.secondary:hover:not(:disabled) {
   background: var(--bg-subtle);
+  border-color: #94a3b8;
 }
 
 .wf-btn.danger {
@@ -916,10 +928,29 @@ select {
   color: #ffffff;
 }
 
-.wf-btn.ghost {
-  border-color: transparent;
-  background: transparent;
+.wf-btn.ghost,
+.wf-btn.link {
+  border-color: var(--border);
+  background: var(--bg-hover);
   color: var(--accent);
+  font-weight: 500;
+}
+
+.wf-btn.ghost:hover:not(:disabled),
+.wf-btn.link:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.wf-btn.sm {
+  width: auto;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .wf-btn.disabled-btn {
@@ -1012,6 +1043,142 @@ select {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-subtle);
+}
+
+.wf-card.clickable {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.wf-card.clickable:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+/* Structural Low-Fi Layout Containers: section, bar, tile, trigger searchbar */
+.wf-section {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wf-section.muted {
+  background: var(--bg-subtle);
+}
+
+.wf-section.dashed {
+  background: var(--bg-subtle);
+  border-style: dashed;
+}
+
+.wf-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.wf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wf-bar > * {
+  min-width: 0;
+}
+
+.wf-bar > .wf-heading,
+.wf-bar > .wf-text {
+  flex: 1;
+}
+
+.wf-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 68px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, transform 80ms ease;
+}
+
+.wf-tile:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wf-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.wf-tile.success {
+  background: var(--emerald-soft);
+  border-color: #86efac;
+}
+
+.wf-tile.muted {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+}
+
+.wf-tile-sub {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+
+.wf-tile-main {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wf-tile-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.wf-tile.success .wf-tile-badge {
+  color: var(--emerald);
+}
+
+.wf-searchbar-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-hover);
+  color: var(--ink-muted);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.wf-searchbar-trigger:hover {
+  border-color: var(--accent-border);
+  background: #ffffff;
 }
 
 .wf-item-btn {

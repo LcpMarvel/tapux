@@ -86,8 +86,12 @@ export function exportStandaloneHtmlPrototype(
   .wf-callout.warning{background:var(--warn-s);border:1px solid #fcd34d;color:var(--warn)}
   .wf-callout.success{background:var(--ok-s);border:1px solid #86efac;color:var(--ok)}
   .wf-badge{display:inline-flex;align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:12px;background:var(--hover);color:var(--ink2);border:1px solid var(--border)}
-  .wf-btn{width:100%;min-height:38px;padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
-  .wf-btn.primary{background:var(--ink);color:#fff}.wf-btn.danger{background:var(--err);border-color:var(--err);color:#fff}.wf-btn.dis{background:#e2e8f0;border:1.5px dashed #94a3b8;color:#64748b;cursor:not-allowed}
+  .wf-btn{width:100%;min-height:38px;padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--border-s);background:#fff;color:var(--ink)}
+  .wf-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}.wf-btn.danger{background:var(--err);border-color:var(--err);color:#fff}.wf-btn.ghost,.wf-btn.link{background:var(--hover);border-color:var(--border);color:var(--accent);font-weight:500}.wf-btn.sm{width:auto;min-height:28px;padding:4px 10px;border-radius:6px;font-size:12px;white-space:nowrap;flex-shrink:0}.wf-btn.dis{background:#e2e8f0;border:1.5px dashed #94a3b8;color:#64748b;cursor:not-allowed}
+  .wf-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}.wf-bar>*{min-width:0}.wf-bar .wf-h,.wf-bar .wf-p{flex:1}
+  .wf-sec{padding:12px;border-radius:12px;border:1px solid var(--border-s);background:#fff;display:flex;flex-direction:column;gap:10px}.wf-sec.muted{background:var(--subtle)}.wf-sec.dashed{background:var(--subtle);border-style:dashed}.wf-sec-t{font-size:12px;font-weight:600;color:var(--ink2)}
+  .wf-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;padding:8px 4px;border-radius:10px;border:1px solid var(--border-s);background:#fff;cursor:pointer;color:var(--ink)}.wf-tile:hover{border-color:var(--accent);background:var(--accent-s)}.wf-tile.success{background:var(--ok-s);border-color:#86efac}.wf-tile.muted{background:var(--subtle);color:var(--muted)}.wf-tile-sub{font-size:10.5px;color:var(--muted)}.wf-tile-main{font-size:20px;font-weight:700;line-height:1.15}.wf-tile-bdg{position:absolute;top:4px;right:6px;font-size:10px;font-weight:700;color:var(--accent)}.wf-tile.success .wf-tile-bdg{color:var(--ok)}
+  .wf-sb-trig{width:100%;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;border:1px solid var(--border-s);background:var(--hover);color:var(--muted);font-size:13px;cursor:pointer;text-align:left}
   .wf-field{display:flex;flex-direction:column;gap:5px}.wf-lbl{font-size:12px;font-weight:600;color:var(--ink2)}
   .wf-in{width:100%;padding:8px 10px;border:1.5px solid var(--border-s);border-radius:8px;font-size:13.5px;outline:none}
   .wf-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
@@ -254,7 +258,11 @@ function triggerCtrl(ctrlId) {
     const matched = rules.find((r) => r.condition === chosenCond);
     if (matched) { steps = matched.steps; reset = matched.reset; }
   }
-  const entersWait = steps.some((s) => s.type === "state" && DATA.screens[resolveStateId(surface, s.state)]?.isWaitingState);
+  const entersWait = steps.some((s) => {
+    if (s.type !== "state") return false;
+    const t = DATA.screens[resolveStateId(surface, s.state)];
+    return Boolean(t?.isWaitingState && !t.passive);
+  });
   if (entersWait || (rules[0].trigger === "submit" && c.type !== "searchbar")) state.submitCount++;
   execSteps(steps, reset);
   render();
@@ -308,10 +316,10 @@ function renderCtrl(screen, c, isTop) {
   const key = screen.baseScreenId + "." + c.id;
   const val = state.values[key];
   const dis = c.effectiveDisabled;
-  const interactive = ["button","input","textarea","searchbar","select","radio","switch","checkbox","tabs","item"].includes(c.type) || (c.type === "table" && c.action);
+  const interactive = ["button","input","textarea","searchbar","select","radio","switch","checkbox","tabs","item","tile"].includes(c.type) || ((c.type === "table" || c.type === "card") && c.action);
   const pulse = state.hotspot && isTop && interactive && !dis ? " pulse" : "";
 
-  if (c.type === "heading") return el("h2", { class: "wf-h" }, c.label);
+  if (c.type === "heading") return el("h2", { class: "wf-h", style: c.size === "sm" || c.group?.kind === "bar" ? "font-size:14.5px" : "" }, c.label);
   if (c.type === "text") {
     if (["error","warning","success"].includes(c.tone)) return el("div", { class: "wf-callout " + c.tone }, c.label);
     return el("p", { class: "wf-p" + (c.tone === "muted" ? " muted" : "") }, c.label);
@@ -319,8 +327,10 @@ function renderCtrl(screen, c, isTop) {
   if (c.type === "badge") return el("span", { class: "wf-badge" }, c.label);
   if (c.type === "divider") return el("hr", { style: "border:none;border-top:1px solid var(--border);margin:2px 0" });
   if (c.type === "button") {
-    const cls = "wf-btn " + (dis ? "dis" : (c.variant || (c.action ? "primary" : ""))) + pulse;
-    return el("button", { class: cls, "data-i": "1", onClick: (e) => { e.stopPropagation(); triggerCtrl(c.id); } }, c.label + (dis ? "（处理中）" : ""));
+    const sm = c.size === "sm" || c.group?.kind === "bar";
+    const v = c.variant || (!sm && c.action ? "primary" : "secondary");
+    const cls = "wf-btn " + (dis ? "dis" : v) + (sm ? " sm" : "") + pulse;
+    return el("button", { class: cls, "data-i": "1", onClick: (e) => { e.stopPropagation(); triggerCtrl(c.id); } }, c.label + (dis && !sm ? "（处理中）" : ""));
   }
   if (c.type === "select" || c.type === "radio" || c.type === "tabs") {
     const cur = String(val ?? c.defaultValue ?? (c.options?.[0] ?? ""));
@@ -350,6 +360,10 @@ function renderCtrl(screen, c, isTop) {
     return el("div", { class: "wf-field" }, [el("span", { class: "wf-lbl" }, c.label), inp]);
   }
   if (c.type === "searchbar") {
+    const isTrigger = c.action && !(c.action.branches && c.action.branches.length) && c.action.steps.some((s) => s.type === "navigate" || s.type === "open");
+    if (isTrigger) {
+      return el("button", { class: "wf-sb-trig" + pulse, "data-i": "1", onClick: (e) => { e.stopPropagation(); triggerCtrl(c.id); } }, "🔍 " + (c.placeholder || c.label || "搜索..."));
+    }
     const inp = el("input", {
       "data-field-key": key,
       placeholder: c.placeholder || c.label || "搜索...",
@@ -373,7 +387,18 @@ function renderCtrl(screen, c, isTop) {
     chk.checked = Boolean(val); if (dis) chk.disabled = true;
     return el("label", { class: "wf-item" + pulse, "data-i": "1", onClick: (e) => e.stopPropagation() }, [el("span", null, c.label), chk]);
   }
-  if (c.type === "card") return el("div", { class: "wf-card" }, [el("div", { style: "font-weight:600" }, c.label), c.subtitle ? el("div", { style: "font-size:12px;color:var(--muted);margin-top:3px" }, c.subtitle) : null]);
+  if (c.type === "card") {
+    const body = [el("div", { style: "font-weight:600" }, c.label), c.subtitle ? el("div", { style: "font-size:12px;color:var(--muted);margin-top:3px" }, c.subtitle) : null];
+    if (c.action) return el("button", { class: "wf-card" + pulse, style: "width:100%;text-align:left;cursor:pointer", "data-i": "1", onClick: (e) => { e.stopPropagation(); triggerCtrl(c.id); } }, body);
+    return el("div", { class: "wf-card" }, body);
+  }
+  if (c.type === "tile") {
+    return el("button", { class: "wf-tile " + (c.tone || "") + pulse, "data-i": "1", onClick: (e) => { e.stopPropagation(); if (c.action) triggerCtrl(c.id); } }, [
+      c.badge ? el("span", { class: "wf-tile-bdg" }, c.badge) : null,
+      c.subtitle ? el("span", { class: "wf-tile-sub" }, c.subtitle) : null,
+      el("span", { class: "wf-tile-main" }, c.label)
+    ]);
+  }
   if (c.type === "stat") return el("div", { class: "wf-stat" }, [el("div", { style: "font-size:11.5px;color:var(--muted)" }, c.label), el("div", { class: "wf-stat-v " + (c.tone || "") }, c.subtitle || "—")]);
   if (c.type === "empty") return el("div", { class: "wf-empty" }, [el("div", { style: "font-weight:600;color:var(--ink2)" }, c.label), c.subtitle ? el("div", { style: "font-size:12px;color:var(--muted);margin-top:4px" }, c.subtitle) : null]);
   if (c.type === "stepper") {
@@ -400,17 +425,39 @@ function renderCtrl(screen, c, isTop) {
   return el("div", { class: "wf-card", style: "background:#fefce8;border-style:dashed;color:#854d0e;font-size:12px" }, "备注：" + c.label);
 }
 
-function renderLinear(screen, list, isTop) {
+function renderFlowItems(screen, list, isTop) {
   const out = [];
   for (let i = 0; i < list.length; ) {
     const g = list[i].group;
-    if (g && (g.kind === "row" || g.kind === "grid")) {
+    if (g && (g.kind === "row" || g.kind === "grid" || g.kind === "bar")) {
       const batch = [list[i]]; let j = i + 1;
       while (j < list.length && list[j].group?.id === g.id) { batch.push(list[j]); j++; }
-      out.push(el("div", { class: g.kind === "row" ? "wf-row" : "wf-grid", style: g.kind === "grid" ? "grid-template-columns:repeat(" + (g.cols || 2) + ",minmax(0,1fr))" : "" }, batch.map((c) => renderCtrl(screen, c, isTop))));
+      const cls = g.kind === "bar" ? "wf-bar" : (g.kind === "row" ? "wf-row" : "wf-grid");
+      out.push(el("div", { class: cls, style: g.kind === "grid" ? "grid-template-columns:repeat(" + (g.cols || 2) + ",minmax(0,1fr))" : "" }, batch.map((c) => renderCtrl(screen, c, isTop))));
       i = j; continue;
     }
     out.push(renderCtrl(screen, list[i], isTop)); i++;
+  }
+  return out;
+}
+
+function renderLinear(screen, list, isTop) {
+  const out = [];
+  for (let i = 0; i < list.length; ) {
+    const sec = list[i].section;
+    if (sec) {
+      const batch = [list[i]]; let j = i + 1;
+      while (j < list.length && list[j].section?.id === sec.id) { batch.push(list[j]); j++; }
+      out.push(el("section", { class: "wf-sec " + (sec.tone || "") }, [
+        sec.title ? el("div", { class: "wf-sec-t" }, sec.title) : null,
+        ...renderFlowItems(screen, batch, isTop)
+      ]));
+      i = j; continue;
+    }
+    const run = []; let j = i;
+    while (j < list.length && !list[j].section) { run.push(list[j]); j++; }
+    out.push(...renderFlowItems(screen, run, isTop));
+    i = j;
   }
   return out;
 }

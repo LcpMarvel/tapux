@@ -435,10 +435,12 @@ export function triggerControl(
   const entersWaiting = steps.some((st) => {
     if (st.type === "state") {
       const targetId = resolveStateTarget(surface, st.state, rawMap);
-      return Boolean(graph.screens.get(targetId)?.isWaitingState);
+      const t = graph.screens.get(targetId);
+      return Boolean(t?.isWaitingState && !t.passive);
     }
     if (st.type === "navigate" || st.type === "open") {
-      return Boolean(graph.screens.get(st.target)?.isWaitingState);
+      const t = graph.screens.get(st.target);
+      return Boolean(t?.isWaitingState && !t.passive);
     }
     return false;
   });

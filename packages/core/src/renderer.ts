@@ -89,16 +89,19 @@ function renderControlSvg(ctrl: ResolvedControl, box: ControlBox): string {
       break;
     }
     case "button": {
-      const isPrimary = ctrl.variant === "primary" || (!ctrl.variant && Boolean(ctrl.action));
+      const isCompact = ctrl.size === "sm" || ctrl.group?.kind === "bar";
+      const isGhost = ctrl.variant === "ghost" || ctrl.variant === "link";
+      const isPrimary = ctrl.variant === "primary" || (!ctrl.variant && !isCompact && Boolean(ctrl.action));
       const isDanger = ctrl.variant === "danger";
-      const bg = disabled ? "#e2e8f0" : isDanger ? "#ef4444" : isPrimary ? "#0f172a" : "#ffffff";
-      const stroke = disabled ? "#94a3b8" : isDanger ? "#dc2626" : "#0f172a";
-      const fg = disabled ? "#64748b" : isPrimary || isDanger ? "#ffffff" : "#0f172a";
+      const bg = disabled ? "#e2e8f0" : isDanger ? "#ef4444" : isPrimary ? "#0f172a" : isGhost ? "#f1f5f9" : "#ffffff";
+      const stroke = disabled ? "#94a3b8" : isDanger ? "#dc2626" : isGhost ? "#cbd5e1" : isPrimary ? "#0f172a" : "#94a3b8";
+      const fg = disabled ? "#64748b" : isPrimary || isDanger ? "#ffffff" : isGhost ? "#2563eb" : "#0f172a";
       const dash = disabled ? ` stroke-dasharray="4 3"` : "";
-      const txt = disabled ? `${ctrl.label} (已禁用)` : ctrl.label;
+      const fz = isCompact ? 12 : 14;
+      const txt = disabled && estimateTextWidth(`${ctrl.label} (已禁用)`, fz) <= box.width - 14 ? `${ctrl.label} (已禁用)` : truncateText(ctrl.label, box.width - 14, fz);
       parts.push(
-        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="${bg}" stroke="${stroke}" stroke-width="1.5"${dash}/>`,
-        `<text x="${box.x + box.width / 2}" y="${box.y + box.height / 2 + 5}" font-size="14" font-weight="500" text-anchor="middle" fill="${fg}">${escXml(txt)}</text>`,
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="${isCompact ? 6 : 8}" fill="${bg}" stroke="${stroke}" stroke-width="${isGhost ? 1 : 1.5}"${dash}/>`,
+        `<text x="${box.x + box.width / 2}" y="${box.y + box.height / 2 + (isCompact ? 4 : 5)}" font-size="${fz}" font-weight="500" text-anchor="middle" fill="${fg}">${escXml(txt)}</text>`,
       );
       break;
     }
@@ -268,12 +271,35 @@ function renderControlSvg(ctrl: ResolvedControl, box: ControlBox): string {
       break;
     }
     case "searchbar": {
+      const isTrigger =
+        Boolean(ctrl.action) &&
+        !(ctrl.action?.branches && ctrl.action.branches.length > 0) &&
+        ctrl.action!.steps.some((s) => s.type === "navigate" || s.type === "open");
       const ph = ctrl.placeholder ?? ctrl.label ?? "搜索...";
       parts.push(
-        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="#ffffff" stroke="#94a3b8"/>`,
-        `<text x="${box.x + 12}" y="${box.y + 25}" font-size="12.5" fill="#64748b">🔍 ${escXml(truncateText(ph, box.width - 86, 12.5))}</text>`,
-        `<rect x="${box.x + box.width - 54}" y="${box.y + 5}" width="48" height="${box.height - 10}" rx="6" fill="#0f172a"/>`,
-        `<text x="${box.x + box.width - 30}" y="${box.y + 25}" font-size="11.5" text-anchor="middle" fill="#ffffff">搜索</text>`,
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="${isTrigger ? 18 : 8}" fill="${isTrigger ? "#f1f5f9" : "#ffffff"}" stroke="${isTrigger ? "#cbd5e1" : "#94a3b8"}"/>`,
+        `<text x="${box.x + 12}" y="${box.y + Math.round(box.height / 2 + 4)}" font-size="12.5" fill="#64748b">🔍 ${escXml(truncateText(ph, box.width - (isTrigger ? 36 : 86), 12.5))}</text>`,
+      );
+      if (!isTrigger) {
+        parts.push(
+          `<rect x="${box.x + box.width - 54}" y="${box.y + 5}" width="48" height="${box.height - 10}" rx="6" fill="#0f172a"/>`,
+          `<text x="${box.x + box.width - 30}" y="${box.y + 25}" font-size="11.5" text-anchor="middle" fill="#ffffff">搜索</text>`,
+        );
+      }
+      break;
+    }
+    case "tile": {
+      const isDone = ctrl.tone === "success";
+      const isMuted = ctrl.tone === "muted";
+      parts.push(
+        `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" fill="${isDone ? "#f0fdf4" : isMuted ? "#f8fafc" : "#ffffff"}" stroke="${isDone ? "#86efac" : "#cbd5e1"}"/>`,
+        ctrl.subtitle
+          ? `<text x="${box.x + box.width / 2}" y="${box.y + 26}" font-size="10" text-anchor="middle" fill="#64748b">${escXml(truncateText(ctrl.subtitle, box.width - 8, 10))}</text>`
+          : "",
+        `<text x="${box.x + box.width / 2}" y="${box.y + (ctrl.subtitle ? 51 : 42)}" font-size="20" font-weight="700" text-anchor="middle" fill="${isMuted ? "#64748b" : "#0f172a"}">${escXml(truncateText(ctrl.label, box.width - 8, 20))}</text>`,
+        ctrl.badge
+          ? `<text x="${box.x + box.width - 5}" y="${box.y + 12}" font-size="9" font-weight="600" text-anchor="end" fill="${isDone ? "#15803d" : "#2563eb"}">${escXml(ctrl.badge.slice(0, 2))}</text>`
+          : "",
       );
       break;
     }
@@ -376,6 +402,17 @@ function renderScreenCardSvg(
     parts.push(
       `<rect x="${frame.x + frame.width - bw - 12}" y="${frame.y + 15}" width="${bw}" height="22" rx="6" fill="#ffffff" stroke="${border}"/>`,
       `<text x="${frame.x + frame.width - bw / 2 - 12}" y="${frame.y + 30}" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">${escXml(safeBadge)}</text>`,
+    );
+  }
+
+  for (const sec of layout.sections.filter((s) => s.screenId === screen.id)) {
+    const isDashed = sec.tone === "dashed";
+    const isMuted = sec.tone === "muted";
+    parts.push(
+      `<rect x="${sec.x}" y="${sec.y}" width="${sec.width}" height="${sec.height}" rx="10" fill="${isMuted || isDashed ? "#f8fafc" : "#ffffff"}" stroke="${isDashed ? "#94a3b8" : "#cbd5e1"}" stroke-width="1.25"${isDashed ? ' stroke-dasharray="5 4"' : ""}/>`,
+      sec.title
+        ? `<text x="${sec.x + 12}" y="${sec.y + 21}" font-size="12" font-weight="600" fill="#475569">${escXml(sec.title)}</text>`
+        : "",
     );
   }
 

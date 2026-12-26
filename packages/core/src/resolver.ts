@@ -306,8 +306,11 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
         const prevCtrl = controls[existingIdx];
         controls[existingIdx] = {
           ...ctrl,
-          // Preserve parent layout group & visibleWhen unless explicitly overridden
+          // Preserve parent layout group, section, size, badge & visibleWhen unless explicitly overridden
           ...(ctrl.group ? { group: ctrl.group } : prevCtrl.group ? { group: prevCtrl.group } : {}),
+          ...(ctrl.section ? { section: ctrl.section } : prevCtrl.section ? { section: prevCtrl.section } : {}),
+          ...(ctrl.size ? { size: ctrl.size } : prevCtrl.size ? { size: prevCtrl.size } : {}),
+          ...(ctrl.badge ? { badge: ctrl.badge } : prevCtrl.badge ? { badge: prevCtrl.badge } : {}),
           ...(ctrl.visibleWhen
             ? { visibleWhen: ctrl.visibleWhen }
             : prevCtrl.visibleWhen
@@ -330,10 +333,21 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
           inherited: false,
         };
 
-        // Explicit inline placement anchor (`after:#id` or `before:#id`)
+        // Explicit inline placement anchor (`after:#id` or `before:#id`).
+        // CRITICAL: Never split a contiguous `row`/`grid`/`bar` group in half when inserting an ungrouped sibling
+        // (splitting a row creates duplicate layout group IDs & broken visual alignment!).
         if (ctrl.before) {
-          const anchorIdx = controls.findIndex((c) => c.id === ctrl.before);
+          let anchorIdx = controls.findIndex((c) => c.id === ctrl.before);
           if (anchorIdx !== -1) {
+            const anchorGrp = controls[anchorIdx].group;
+            if (!ctrl.group && anchorGrp && anchorGrp.kind !== "split") {
+              while (anchorIdx > 0 && controls[anchorIdx - 1].group?.id === anchorGrp.id) {
+                anchorIdx--;
+              }
+            }
+            if (!resolvedCtrl.section && controls[anchorIdx].section) {
+              resolvedCtrl.section = controls[anchorIdx].section;
+            }
             controls.splice(anchorIdx, 0, resolvedCtrl);
             continue;
           }
@@ -341,8 +355,20 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
         if (ctrl.after) {
           // Preserve declaration order when multiple sibling controls share the same `after:#anchor`
           const tailId = lastAfterTail.get(ctrl.after) ?? ctrl.after;
-          const anchorIdx = controls.findIndex((c) => c.id === tailId);
+          let anchorIdx = controls.findIndex((c) => c.id === tailId);
           if (anchorIdx !== -1) {
+            const anchorGrp = controls[anchorIdx].group;
+            if (!ctrl.group && anchorGrp && anchorGrp.kind !== "split") {
+              while (
+                anchorIdx + 1 < controls.length &&
+                controls[anchorIdx + 1].group?.id === anchorGrp.id
+              ) {
+                anchorIdx++;
+              }
+            }
+            if (!resolvedCtrl.section && controls[anchorIdx].section) {
+              resolvedCtrl.section = controls[anchorIdx].section;
+            }
             controls.splice(anchorIdx + 1, 0, resolvedCtrl);
             lastAfterTail.set(ctrl.after, resolvedCtrl.id);
             continue;
@@ -374,9 +400,9 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
         if (insertAt === -1) {
           controls.push(...pendingVariantInsertions);
         } else {
-          // Never split a `row` or `grid` group apart when inserting error/status callout before an overridden button!
+          // Never split a `row`, `bar`, or `grid` group apart when inserting error/status callout before an overridden button!
           const grpId = controls[insertAt]?.group?.id;
-          if (grpId && (controls[insertAt].group?.kind === "row" || controls[insertAt].group?.kind === "grid")) {
+          if (grpId && controls[insertAt].group?.kind !== "split") {
             while (insertAt > 0 && controls[insertAt - 1].group?.id === grpId) {
               insertAt--;
             }

@@ -11,6 +11,7 @@ export type ControlType =
   | "divider"
   | "image"
   | "card"
+  | "tile"
   | "list"
   | "item"
   | "button"
@@ -33,9 +34,15 @@ export type ControlTone = "default" | "muted" | "error" | "success" | "warning";
 
 export interface ControlLayoutGroup {
   id: string;
-  kind: "row" | "grid" | "split";
+  kind: "row" | "grid" | "split" | "bar";
   cols?: number;
   slot?: "left" | "right";
+}
+
+export interface ControlSectionGroup {
+  id: string;
+  title?: string;
+  tone?: "default" | "muted" | "dashed";
 }
 
 export interface VisibleWhenExpr {
@@ -94,10 +101,15 @@ export interface ControlSpec {
   defaultValue?: string | boolean;
   variant?: ControlVariant;
   tone?: ControlTone;
+  size?: "sm" | "md";
+  /** Optional corner tag/badge on tile or card controls (e.g. badge:"多" or badge:"✓") */
+  badge?: string;
   required?: boolean;
   disabled?: boolean;
   height?: number;
-  /** Optional layout grouping for horizontal row, grid, or desktop split panes */
+  /** Optional visual card/panel section grouping multiple controls/rows/grids together */
+  section?: ControlSectionGroup;
+  /** Optional layout grouping for horizontal row, bar, grid, or desktop split panes */
   group?: ControlLayoutGroup;
   /** Declarative conditional visibility expression evaluated in Play (e.g. plan~"单册") */
   visibleWhen?: VisibleWhenExpr;
@@ -290,9 +302,21 @@ export interface ControlBox {
   height: number;
 }
 
+export interface SectionBox {
+  screenId: string;
+  sectionId: string;
+  title?: string;
+  tone?: "default" | "muted" | "dashed";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface LayoutResult {
   frames: Map<string, FrameBox>;
   controls: Map<string, ControlBox>;
+  sections: SectionBox[];
   bounds: { minX: number; minY: number; maxX: number; maxY: number; width: number; height: number };
 }
 

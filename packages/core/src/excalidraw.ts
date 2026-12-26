@@ -292,6 +292,31 @@ function buildScreenElements(
     );
   }
 
+  // 3.5 Section container boxes inside frame (drawn behind their child controls!)
+  for (const sec of layout.sections.filter((s) => s.screenId === screen.id)) {
+    const isMuted = sec.tone === "muted";
+    const isDashed = sec.tone === "dashed";
+    elements.push(
+      baseElement(`${frameId}-sec-${sec.sectionId}`, "rectangle", sec.x, sec.y, sec.width, sec.height, {
+        frameId,
+        strokeColor: isDashed ? "#94a3b8" : "#cbd5e1",
+        backgroundColor: isMuted || isDashed ? "#f8fafc" : "#ffffff",
+        strokeWidth: 1.25,
+        strokeStyle: isDashed ? "dashed" : "solid",
+        roundness: { type: 3, value: 10 },
+      }),
+    );
+    if (sec.title) {
+      elements.push(
+        makeTextEl(`${frameId}-sec-${sec.sectionId}-t`, sec.x + 12, sec.y + 9, sec.width - 24, 16, sec.title, {
+          fontSize: 12,
+          color: "#475569",
+          frameId,
+        }),
+      );
+    }
+  }
+
   // 4. Controls inside frame
   for (const ctrl of screen.controls) {
     const box = layout.controls.get(`${screen.id}::${ctrl.id}`);
@@ -376,10 +401,11 @@ function buildControlElements(
 
   switch (ctrl.type) {
     case "heading": {
-      const m = wrapText(ctrl.label, box.width, 18);
+      const fz = ctrl.size === "sm" || ctrl.group?.kind === "bar" ? 14.5 : 18;
+      const m = wrapText(ctrl.label, box.width, fz);
       els.push(
         makeTextEl(baseId, box.x, box.y + 2, box.width, m.height, m.lines.join("\n"), {
-          fontSize: 18,
+          fontSize: fz,
           color: "#0f172a",
           frameId,
           customData,
@@ -472,7 +498,9 @@ function buildControlElements(
     }
 
     case "button": {
-      const isPrimary = ctrl.variant === "primary" || (!ctrl.variant && Boolean(ctrl.action));
+      const isCompact = ctrl.size === "sm" || ctrl.group?.kind === "bar";
+      const isGhost = ctrl.variant === "ghost" || ctrl.variant === "link";
+      const isPrimary = ctrl.variant === "primary" || (!ctrl.variant && !isCompact && Boolean(ctrl.action));
       const isDanger = ctrl.variant === "danger";
       const bg = disabled
         ? "#e2e8f0"
@@ -480,45 +508,54 @@ function buildControlElements(
           ? "#ef4444"
           : isPrimary
             ? "#1e293b"
-            : "#ffffff";
+            : isGhost
+              ? "#f1f5f9"
+              : "#ffffff";
       const stroke = disabled
         ? "#94a3b8"
         : isDanger
           ? "#dc2626"
-          : "#1e293b";
+          : isGhost
+            ? "#cbd5e1"
+            : isPrimary
+              ? "#1e293b"
+              : "#94a3b8";
       const textColor = disabled
         ? "#64748b"
         : isPrimary || isDanger
           ? "#ffffff"
-          : "#0f172a";
+          : isGhost
+            ? "#2563eb"
+            : "#0f172a";
 
       els.push(
         baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
           frameId,
           strokeColor: stroke,
           backgroundColor: bg,
-          strokeWidth: 1.5,
+          strokeWidth: isGhost ? 1 : 1.5,
           strokeStyle: disabled ? "dashed" : "solid",
-          roundness: { type: 3, value: 8 },
+          roundness: { type: 3, value: isCompact ? 6 : 8 },
           customData,
         }),
       );
-      // Avoid mid-word "(已禁/用)" line-wrap inside narrow side-by-side buttons:
-      // only append "(已禁用)" when it fits cleanly on a single line; dashed border + muted fill already signals disabled.
+      const baseFontSize = isCompact ? 12 : 14;
       const fullDisabledLabel = `${ctrl.label} (已禁用)`;
-      const innerBtnW = Math.max(40, box.width - 20);
+      const innerBtnW = Math.max(36, box.width - 14);
       const displayLabel = disabled
-        ? estimateTextWidth(fullDisabledLabel, 13.5) <= innerBtnW
+        ? estimateTextWidth(fullDisabledLabel, baseFontSize) <= innerBtnW
           ? fullDisabledLabel
-          : truncateText(ctrl.label, innerBtnW, 13.5)
-        : ctrl.label;
-      const btnFontSize = disabled && displayLabel === fullDisabledLabel ? 13 : 14;
+          : truncateText(ctrl.label, innerBtnW, baseFontSize)
+        : isCompact
+          ? truncateText(ctrl.label, innerBtnW, baseFontSize)
+          : ctrl.label;
+      const btnFontSize = disabled && displayLabel === fullDisabledLabel ? 12.5 : baseFontSize;
       const m = wrapText(displayLabel, innerBtnW, btnFontSize);
       els.push(
         makeTextEl(
           `${baseId}-t`,
-          box.x + 10,
-          box.y + Math.max(10, (box.height - m.height) / 2),
+          box.x + 7,
+          box.y + Math.max(6, (box.height - m.height) / 2),
           innerBtnW,
           m.height,
           m.lines.join("\n"),
@@ -722,6 +759,56 @@ function buildControlElements(
       break;
     }
 
+    case "tile": {
+      const isDone = ctrl.tone === "success";
+      const isMuted = ctrl.tone === "muted";
+      els.push(
+        baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
+          frameId,
+          strokeColor: isDone ? "#86efac" : "#cbd5e1",
+          backgroundColor: isDone ? "#f0fdf4" : isMuted ? "#f8fafc" : "#ffffff",
+          strokeWidth: 1.25,
+          roundness: { type: 3, value: 8 },
+          customData,
+        }),
+      );
+      if (ctrl.subtitle) {
+        els.push(
+          makeTextEl(
+            `${baseId}-sub`,
+            box.x + 4,
+            box.y + 16,
+            box.width - 8,
+            14,
+            truncateText(ctrl.subtitle, box.width - 8, 10),
+            { fontSize: 10, color: "#64748b", align: "center", frameId },
+          ),
+        );
+      }
+      els.push(
+        makeTextEl(
+          `${baseId}-t`,
+          box.x + 4,
+          box.y + (ctrl.subtitle ? 33 : 22),
+          box.width - 8,
+          26,
+          truncateText(ctrl.label, box.width - 8, 20),
+          { fontSize: 20, color: isMuted ? "#64748b" : "#0f172a", align: "center", frameId },
+        ),
+      );
+      if (ctrl.badge) {
+        els.push(
+          makeTextEl(`${baseId}-bdg`, box.x + box.width - 20, box.y + 3, 16, 12, ctrl.badge.slice(0, 2), {
+            fontSize: 9,
+            color: isDone ? "#15803d" : "#2563eb",
+            align: "right",
+            frameId,
+          }),
+        );
+      }
+      break;
+    }
+
     case "item": {
       els.push(
         baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
@@ -872,41 +959,56 @@ function buildControlElements(
     }
 
     case "searchbar": {
+      const isTrigger =
+        Boolean(ctrl.action) &&
+        !(ctrl.action?.branches && ctrl.action.branches.length > 0) &&
+        ctrl.action!.steps.some((s) => s.type === "navigate" || s.type === "open");
       els.push(
         baseElement(baseId, "rectangle", box.x, box.y, box.width, box.height, {
           frameId,
-          strokeColor: "#94a3b8",
-          backgroundColor: "#ffffff",
+          strokeColor: isTrigger ? "#cbd5e1" : "#94a3b8",
+          backgroundColor: isTrigger ? "#f1f5f9" : "#ffffff",
           strokeWidth: 1.25,
-          roundness: { type: 3, value: 8 },
+          roundness: { type: 3, value: isTrigger ? 18 : 8 },
           customData,
         }),
       );
       const ph = ctrl.placeholder ?? ctrl.label ?? "搜索...";
+      const textW = isTrigger ? box.width - 24 : box.width - 74;
       els.push(
-        makeTextEl(`${baseId}-t`, box.x + 12, box.y + 12, box.width - 74, 18, `🔍 ${truncateText(ph, box.width - 90, 12.5)}`, {
-          fontSize: 12.5,
-          color: "#64748b",
-          frameId,
-        }),
+        makeTextEl(
+          `${baseId}-t`,
+          box.x + 12,
+          box.y + Math.max(9, (box.height - 18) / 2),
+          textW,
+          18,
+          `🔍 ${truncateText(ph, textW - 14, 12.5)}`,
+          {
+            fontSize: 12.5,
+            color: "#64748b",
+            frameId,
+          },
+        ),
       );
-      els.push(
-        baseElement(`${baseId}-go`, "rectangle", box.x + box.width - 54, box.y + 5, 48, box.height - 10, {
-          frameId,
-          strokeColor: "#1e293b",
-          backgroundColor: "#1e293b",
-          strokeWidth: 1,
-          roundness: { type: 3, value: 6 },
-        }),
-      );
-      els.push(
-        makeTextEl(`${baseId}-go-t`, box.x + box.width - 52, box.y + 12, 44, 16, "搜索", {
-          fontSize: 11.5,
-          color: "#ffffff",
-          align: "center",
-          frameId,
-        }),
-      );
+      if (!isTrigger) {
+        els.push(
+          baseElement(`${baseId}-go`, "rectangle", box.x + box.width - 54, box.y + 5, 48, box.height - 10, {
+            frameId,
+            strokeColor: "#1e293b",
+            backgroundColor: "#1e293b",
+            strokeWidth: 1,
+            roundness: { type: 3, value: 6 },
+          }),
+        );
+        els.push(
+          makeTextEl(`${baseId}-go-t`, box.x + box.width - 52, box.y + 12, 44, 16, "搜索", {
+            fontSize: 11.5,
+            color: "#ffffff",
+            align: "center",
+            frameId,
+          }),
+        );
+      }
       break;
     }
 

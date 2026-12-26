@@ -3,6 +3,7 @@ import type {
   ActionSpec,
   ActionStep,
   ControlLayoutGroup,
+  ControlSectionGroup,
   ControlSpec,
   ControlTone,
   ControlType,
@@ -30,6 +31,7 @@ const CONTROL_TYPES = new Set<ControlType>([
   "divider",
   "image",
   "card",
+  "tile",
   "list",
   "item",
   "button",
@@ -365,6 +367,7 @@ function parseControlLine(
   line: string,
   autoCounter: Map<string, number>,
   activeGroup?: ControlLayoutGroup,
+  activeSection?: ControlSectionGroup,
 ): { control: ControlSpec; rule?: TransitionRule } | null {
   const arrowIdx = indexOfOutsideQuotes(line, "->");
   const left = (arrowIdx === -1 ? line : line.slice(0, arrowIdx)).trim();
@@ -399,6 +402,8 @@ function parseControlLine(
   let defaultValue: string | boolean | undefined;
   let variant: ControlVariant | undefined;
   let tone: ControlTone | undefined;
+  let size: "sm" | "md" | undefined;
+  let badge: string | undefined;
   let required: boolean | undefined;
   let disabled: boolean | undefined;
   let height: number | undefined;
@@ -443,6 +448,13 @@ function parseControlLine(
     } else if (tok.startsWith("variant:")) {
       const v = tok.slice("variant:".length).toLowerCase() as ControlVariant;
       if (VARIANTS.has(v)) variant = v;
+    } else if (tok.startsWith("size:")) {
+      const sz = tok.slice("size:".length).toLowerCase();
+      if (sz === "sm" || sz === "md") size = sz;
+    } else if (tok.toLowerCase() === "sm") {
+      size = "sm";
+    } else if (tok.startsWith("badge:")) {
+      badge = unquote(tok.slice("badge:".length));
     } else if (tok.startsWith("h:") || tok.startsWith("height:")) {
       const num = Number(tok.split(":")[1]);
       if (Number.isFinite(num) && num > 0) height = num;
@@ -486,9 +498,12 @@ function parseControlLine(
     ...(defaultValue !== undefined ? { defaultValue } : {}),
     ...(variant ? { variant } : {}),
     ...(tone ? { tone } : {}),
+    ...(size ? { size } : {}),
+    ...(badge ? { badge } : {}),
     ...(required ? { required } : {}),
     ...(disabled ? { disabled } : {}),
     ...(height ? { height } : {}),
+    ...(activeSection ? { section: { ...activeSection } } : {}),
     ...(activeGroup ? { group: { ...activeGroup } } : {}),
     ...(visibleWhen ? { visibleWhen } : {}),
     ...(after ? { after } : {}),
@@ -622,8 +637,9 @@ export function parseTapuxDsl(source: string): ParseResult {
     | { mode: "shared"; layout: SharedLayoutSpec; counter: Map<string, number> }
     | null = null;
 
-  // Indentation-scoped container block (`row`, `grid cols:N`, `split` -> `left` / `right`)
+  // Indentation-scoped container blocks (`section`, `bar`, `row`, `grid cols:N`, `split` -> `left` / `right`)
   let activeBlock: { indent: number; group: ControlLayoutGroup } | null = null;
+  let activeSection: { indent: number; section: ControlSectionGroup } | null = null;
   let activeSplit: { indent: number; id: string; slotIndent: number; slot?: "left" | "right" } | null = null;
   let blockSeq = 0;
 
@@ -640,6 +656,9 @@ export function parseTapuxDsl(source: string): ParseResult {
     if (activeBlock && indent <= activeBlock.indent) {
       activeBlock = null;
     }
+    if (activeSection && indent <= activeSection.indent) {
+      activeSection = null;
+    }
     if (activeSplit && indent <= activeSplit.indent) {
       activeSplit = null;
     }
@@ -647,6 +666,7 @@ export function parseTapuxDsl(source: string): ParseResult {
     // Flow header
     if (line.startsWith("flow ")) {
       activeBlock = null;
+      activeSection = null;
       activeSplit = null;
       const tokens = tokenizeControlArgs(line.slice("flow ".length));
       for (const tok of tokens) {
@@ -706,6 +726,7 @@ export function parseTapuxDsl(source: string): ParseResult {
       screens.push(screen);
       activeTarget = { mode: "screen", screen, counter: new Map() };
       activeBlock = null;
+      activeSection = null;
       activeSplit = null;
       continue;
     }
@@ -719,7 +740,47 @@ export function parseTapuxDsl(source: string): ParseResult {
       continue;
     }
 
-    // Container layout blocks inside screen/shared: `row`, `grid cols:2|3|4`, `split` -> `left` / `right`
+    // Container layout blocks inside screen/shared: `section`, `bar`, `row`, `grid cols:2|3|4`, `split` -> `left` / `right`
+    if (line === "section" || line.startsWith("section ") || line === "panel" || line.startsWith("panel ")) {
+      blockSeq++;
+      const rest = line.replace(/^(?:section|panel)\s*/, "").trim();
+      const tokens = rest ? tokenizeControlArgs(rest) : [];
+      let secTitle: string | undefined;
+      let secTone: "default" | "muted" | "dashed" | undefined;
+      for (const tok of tokens) {
+        if ((tok.startsWith('"') && tok.endsWith('"')) || (tok.startsWith("'") && tok.endsWith("'"))) {
+          secTitle = unquote(tok);
+        } else if (tok === "muted" || tok === "tone:muted") {
+          secTone = "muted";
+        } else if (tok === "dashed" || tok === "tone:dashed") {
+          secTone = "dashed";
+        }
+      }
+      activeBlock = null;
+      activeSection = {
+        indent,
+        section: {
+          id: `sec_${blockSeq}`,
+          ...(secTitle ? { title: secTitle } : {}),
+          ...(secTone ? { tone: secTone } : {}),
+        },
+      };
+      continue;
+    }
+
+    if (line === "bar" || line.startsWith("bar ")) {
+      blockSeq++;
+      activeBlock = {
+        indent,
+        group: {
+          id: `bar_${blockSeq}`,
+          kind: "bar",
+          ...(activeSplit?.slot ? { slot: activeSplit.slot } : {}),
+        },
+      };
+      continue;
+    }
+
     if (line === "row" || line.startsWith("row ")) {
       blockSeq++;
       activeBlock = {
@@ -752,12 +813,14 @@ export function parseTapuxDsl(source: string): ParseResult {
     if (line === "split") {
       blockSeq++;
       activeBlock = null;
+      activeSection = null;
       activeSplit = { indent, id: `split_${blockSeq}`, slotIndent: -1 };
       continue;
     }
 
     if (activeSplit && (line === "left" || line === "right")) {
       activeBlock = null;
+      activeSection = null;
       activeSplit = { ...activeSplit, slotIndent: indent, slot: line };
       continue;
     }
@@ -915,7 +978,12 @@ export function parseTapuxDsl(source: string): ParseResult {
       : activeSplit?.slot
         ? { id: activeSplit.id, kind: "split", slot: activeSplit.slot }
         : undefined;
-    const parsedCtrl = parseControlLine(line, activeTarget.counter, effectiveGroup);
+    const parsedCtrl = parseControlLine(
+      line,
+      activeTarget.counter,
+      effectiveGroup,
+      activeSection?.section,
+    );
     if (parsedCtrl) {
       if (activeTarget.mode === "screen") {
         activeTarget.screen.controls.push(parsedCtrl.control);
@@ -1020,6 +1088,8 @@ export function serializeControl(ctrl: ControlSpec): string {
   }
   if (ctrl.variant) parts.push(ctrl.variant);
   if (ctrl.tone && ctrl.tone !== "default") parts.push(`tone:${ctrl.tone}`);
+  if (ctrl.size === "sm") parts.push("sm");
+  if (ctrl.badge) parts.push(`badge:"${ctrl.badge.replace(/"/g, '\\"')}"`);
   if (ctrl.required) parts.push("required");
   if (ctrl.disabled) parts.push("disabled");
   if (ctrl.height) parts.push(`h:${ctrl.height}`);
@@ -1071,6 +1141,7 @@ export function serializeScreenDsl(screen: ScreenSpec): string {
   }
 
   let openGroupId: string | null = null;
+  let openSectionId: string | null = null;
   let openSplitId: string | null = null;
   let openSplitSlot: "left" | "right" | null = null;
 
@@ -1078,48 +1149,73 @@ export function serializeScreenDsl(screen: ScreenSpec): string {
     const slotIds = slotsByIndex.get(i);
     if (slotIds && slotIds.length > 0) {
       openGroupId = null;
+      openSectionId = null;
       openSplitId = null;
       openSplitSlot = null;
       lines.push(`use ${slotIds.join(", ")}`);
     }
     const ctrl = screen.controls[i];
     const g = ctrl.group;
-    if (!g) {
-      openGroupId = null;
+    const sec = ctrl.section;
+
+    // Handle split slot header if needed
+    const inSlot = g?.slot ?? null;
+    if (inSlot) {
+      if (!openSplitId) {
+        lines.push("split");
+        openSplitId = g?.kind === "split" ? g.id : "split_auto";
+        openSplitSlot = null;
+        openSectionId = null;
+        openGroupId = null;
+      }
+      if (openSplitSlot !== inSlot) {
+        lines.push(`  ${inSlot}`);
+        openSplitSlot = inSlot;
+        openSectionId = null;
+        openGroupId = null;
+      }
+    } else if (openSplitId) {
       openSplitId = null;
       openSplitSlot = null;
-      lines.push(serializeControl(ctrl));
-    } else if (g.kind === "split") {
+      openSectionId = null;
       openGroupId = null;
-      if (openSplitId !== g.id) {
-        lines.push("split");
-        openSplitId = g.id;
-        openSplitSlot = null;
+    }
+
+    const splitPad = inSlot ? "    " : "";
+
+    // Handle section wrapper header if needed
+    if (sec) {
+      if (openSectionId !== sec.id) {
+        const secParts = ["section"];
+        if (sec.title) secParts.push(`"${sec.title.replace(/"/g, '\\"')}"`);
+        if (sec.tone && sec.tone !== "default") secParts.push(sec.tone);
+        lines.push(`${splitPad}${secParts.join(" ")}`);
+        openSectionId = sec.id;
+        openGroupId = null;
       }
-      if (g.slot && openSplitSlot !== g.slot) {
-        lines.push(`  ${g.slot}`);
-        openSplitSlot = g.slot;
-      }
-      lines.push(`    ${serializeControl(ctrl)}`);
-    } else {
-      // row or grid (may be standalone or nested inside a split slot)
-      const baseIndent = g.slot ? "    " : "";
-      if (g.slot && openSplitSlot !== g.slot) {
-        if (!openSplitId) {
-          lines.push("split");
-          openSplitId = "split_auto";
-        }
-        lines.push(`  ${g.slot}`);
-        openSplitSlot = g.slot;
-      } else if (!g.slot) {
-        openSplitId = null;
-        openSplitSlot = null;
-      }
+    } else if (openSectionId) {
+      openSectionId = null;
+      openGroupId = null;
+    }
+
+    const secPad = sec ? `${splitPad}  ` : splitPad;
+
+    // Handle bar / row / grid inside current context
+    if (g && g.kind !== "split") {
       if (openGroupId !== g.id) {
-        lines.push(`${baseIndent}${g.kind === "grid" ? `grid cols:${g.cols ?? 2}` : "row"}`);
+        const gHeader =
+          g.kind === "grid"
+            ? `grid cols:${g.cols ?? 2}`
+            : g.kind === "bar"
+              ? "bar"
+              : "row";
+        lines.push(`${secPad}${gHeader}`);
         openGroupId = g.id;
       }
-      lines.push(`${baseIndent}  ${serializeControl(ctrl)}`);
+      lines.push(`${secPad}  ${serializeControl(ctrl)}`);
+    } else {
+      openGroupId = null;
+      lines.push(`${secPad}${serializeControl(ctrl)}`);
     }
   }
   const trailingSlots = slotsByIndex.get(screen.controls.length);

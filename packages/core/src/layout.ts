@@ -5,6 +5,7 @@ import type {
   ResolvedControl,
   ResolvedGraph,
   ResolvedScreen,
+  SectionBox,
 } from "./types.ts";
 
 export interface TextMetrics {
@@ -221,8 +222,9 @@ export function measureControlHeight(
   let base = 40;
   switch (ctrl.type) {
     case "heading": {
-      const m = wrapText(ctrl.label, innerWidth, 18, measurer);
-      base = Math.max(28, m.height + 6);
+      const fz = ctrl.size === "sm" || ctrl.group?.kind === "bar" ? 14.5 : 18;
+      const m = wrapText(ctrl.label, innerWidth, fz, measurer);
+      base = Math.max(fz <= 15 ? 24 : 28, m.height + 4);
       break;
     }
     case "text": {
@@ -232,7 +234,7 @@ export function measureControlHeight(
       break;
     }
     case "badge":
-      base = 28;
+      base = 24;
       break;
     case "divider":
       base = 12;
@@ -241,8 +243,13 @@ export function measureControlHeight(
       base = ctrl.height ?? 110;
       break;
     case "button": {
-      const m = wrapText(ctrl.label, Math.max(48, innerWidth - 20), 13.5, measurer);
-      base = Math.max(40, m.height + 20);
+      const compact = ctrl.size === "sm" || ctrl.group?.kind === "bar";
+      if (compact) {
+        base = 30;
+      } else {
+        const m = wrapText(ctrl.label, Math.max(48, innerWidth - 20), 13.5, measurer);
+        base = Math.max(40, m.height + 20);
+      }
       break;
     }
     case "input":
@@ -285,6 +292,10 @@ export function measureControlHeight(
       base = Math.max(58, 22 + titleM.height + (subM ? subM.height + 6 : 0));
       break;
     }
+    case "tile": {
+      base = 68;
+      break;
+    }
     case "list": {
       const count = Math.max(1, (ctrl.options ?? []).length);
       base = 26 + count * 34;
@@ -299,9 +310,14 @@ export function measureControlHeight(
       base = (hasLbl ? 22 : 0) + 32 + rowCount * 32;
       break;
     }
-    case "searchbar":
-      base = 42;
+    case "searchbar": {
+      const isTrigger =
+        Boolean(ctrl.action) &&
+        !(ctrl.action?.branches && ctrl.action.branches.length > 0) &&
+        ctrl.action!.steps.some((s) => s.type === "navigate" || s.type === "open");
+      base = isTrigger ? 38 : 42;
       break;
+    }
     case "stepper":
       base = 44;
       break;
@@ -328,7 +344,17 @@ interface PlacedControlOffset {
   h: number;
 }
 
-function layoutLinearPane(
+interface PlacedSectionOffset {
+  sectionId: string;
+  title?: string;
+  tone?: "default" | "muted" | "dashed";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function layoutFlowItems(
   controls: ResolvedControl[],
   paneX: number,
   startY: number,
@@ -345,7 +371,7 @@ function layoutLinearPane(
     const ctrl = controls[i];
     const g = ctrl.group;
 
-    if (g && (g.kind === "row" || g.kind === "grid")) {
+    if (g && (g.kind === "row" || g.kind === "grid" || g.kind === "bar")) {
       const batch: ResolvedControl[] = [ctrl];
       let j = i + 1;
       while (j < controls.length && controls[j].group?.id === g.id) {
@@ -353,10 +379,57 @@ function layoutLinearPane(
         j++;
       }
 
-      if (g.kind === "row") {
+      if (g.kind === "bar") {
+        // Asymmetric horizontal bar: compact intrinsic widths for buttons/badges, flex remaining width for text/heading!
+        const n = batch.length;
+        const totalGap = gapX * Math.max(0, n - 1);
+        const fixedWidths: Array<number | null> = batch.map((c) => {
+          if (c.type === "badge") {
+            return Math.min(paneWidth * 0.42, Math.max(46, Math.ceil(measurer(c.label, 11.5) + 18)));
+          }
+          if (c.type === "button") {
+            return Math.min(paneWidth * 0.45, Math.max(58, Math.ceil(measurer(c.label, 12) + 22)));
+          }
+          return null;
+        });
+
+        let fixedSum = fixedWidths.reduce<number>((acc, w) => acc + (w ?? 0), 0);
+        const flexCount = fixedWidths.filter((w) => w === null).length;
+
+        // Guard overflow if fixed items exceed paneWidth
+        if (fixedSum + totalGap > paneWidth - (flexCount > 0 ? 52 * flexCount : 0)) {
+          const maxFixedTotal = Math.max(40, paneWidth - totalGap - flexCount * 52);
+          const scale = fixedSum > 0 ? maxFixedTotal / fixedSum : 1;
+          for (let k = 0; k < fixedWidths.length; k++) {
+            if (fixedWidths[k] !== null) fixedWidths[k] = Math.max(36, Math.floor(fixedWidths[k]! * scale));
+          }
+          fixedSum = fixedWidths.reduce<number>((acc, w) => acc + (w ?? 0), 0);
+        }
+
+        const flexW =
+          flexCount > 0 ? Math.max(44, (paneWidth - totalGap - fixedSum) / flexCount) : 0;
+        const widths = fixedWidths.map((w) => (w !== null ? w : flexW));
+        const itemHeights = batch.map((c, idx) => measureControlHeight(c, widths[idx], measurer));
+        const rowH = Math.max(28, ...itemHeights);
+
+        let curX = paneX;
+        batch.forEach((c, idx) => {
+          const w = widths[idx];
+          const h = itemHeights[idx];
+          offsets.push({
+            ctrl: c,
+            x: curX,
+            y: cursorY + Math.round((rowH - h) / 2),
+            w,
+            h,
+          });
+          curX += w + gapX;
+        });
+        cursorY += rowH + gapY;
+      } else if (g.kind === "row") {
         const n = batch.length;
         const cellW = Math.max(44, (paneWidth - gapX * (n - 1)) / n);
-        const rowH = batch.reduce((m, c) => Math.max(m, measureControlHeight(c, cellW, measurer)), 38);
+        const rowH = batch.reduce((m, c) => Math.max(m, measureControlHeight(c, cellW, measurer)), 36);
         batch.forEach((c, idx) => {
           offsets.push({
             ctrl: c,
@@ -369,7 +442,7 @@ function layoutLinearPane(
         cursorY += rowH + gapY;
       } else {
         const cols = Math.min(Math.max(1, g.cols ?? 2), batch.length);
-        const cellW = Math.max(44, (paneWidth - gapX * (cols - 1)) / cols);
+        const cellW = Math.max(40, (paneWidth - gapX * (cols - 1)) / cols);
         for (let r = 0; r < batch.length; r += cols) {
           const rowSlice = batch.slice(r, r + cols);
           const rowH = rowSlice.reduce((m, c) => Math.max(m, measureControlHeight(c, cellW, measurer)), 38);
@@ -400,11 +473,77 @@ function layoutLinearPane(
   return { offsets, endY: cursorY };
 }
 
+function layoutLinearPane(
+  controls: ResolvedControl[],
+  paneX: number,
+  startY: number,
+  paneWidth: number,
+  gapY: number,
+  measurer: TextWidthMeasurer,
+): { offsets: PlacedControlOffset[]; sections: PlacedSectionOffset[]; endY: number } {
+  const offsets: PlacedControlOffset[] = [];
+  const sections: PlacedSectionOffset[] = [];
+  let cursorY = startY;
+
+  let i = 0;
+  while (i < controls.length) {
+    const sec = controls[i].section;
+    if (sec) {
+      const batch: ResolvedControl[] = [controls[i]];
+      let j = i + 1;
+      while (j < controls.length && controls[j].section?.id === sec.id) {
+        batch.push(controls[j]);
+        j++;
+      }
+      const padX = 12;
+      const padTop = sec.title ? 32 : 12;
+      const padBottom = 12;
+      const innerGap = Math.max(8, gapY - 2);
+      const innerRes = layoutFlowItems(
+        batch,
+        paneX + padX,
+        cursorY + padTop,
+        Math.max(80, paneWidth - padX * 2),
+        innerGap,
+        measurer,
+      );
+      const contentBottom = innerRes.endY > cursorY + padTop ? innerRes.endY - innerGap : cursorY + padTop + 20;
+      const secH = Math.max(44, contentBottom - cursorY + padBottom);
+      sections.push({
+        sectionId: sec.id,
+        title: sec.title,
+        tone: sec.tone,
+        x: paneX,
+        y: cursorY,
+        w: paneWidth,
+        h: secH,
+      });
+      offsets.push(...innerRes.offsets);
+      cursorY += secH + gapY;
+      i = j;
+      continue;
+    }
+
+    const run: ResolvedControl[] = [];
+    let j = i;
+    while (j < controls.length && !controls[j].section) {
+      run.push(controls[j]);
+      j++;
+    }
+    const res = layoutFlowItems(run, paneX, cursorY, paneWidth, gapY, measurer);
+    offsets.push(...res.offsets);
+    cursorY = res.endY;
+    i = j;
+  }
+
+  return { offsets, sections, endY: cursorY };
+}
+
 function layoutScreenControls(
   screen: ResolvedScreen,
   dims: FramePresetDims,
   measurer: TextWidthMeasurer,
-): { offsets: PlacedControlOffset[]; endY: number } {
+): { offsets: PlacedControlOffset[]; sections: PlacedSectionOffset[]; endY: number } {
   const innerWidth = dims.width - dims.paddingX * 2;
   const bodyControls = screen.controls.filter((c) => c.dock !== "bottom");
   const bottomControls = screen.controls.filter(
@@ -412,6 +551,7 @@ function layoutScreenControls(
   );
 
   const offsets: PlacedControlOffset[] = [];
+  const sections: PlacedSectionOffset[] = [];
   let cursorY = dims.headerHeight + 12;
   const isDesktopWide = dims.width >= 500;
 
@@ -445,6 +585,7 @@ function layoutScreenControls(
           measurer,
         );
         offsets.push(...leftRes.offsets, ...rightRes.offsets);
+        sections.push(...leftRes.sections, ...rightRes.sections);
         cursorY = Math.max(leftRes.endY, rightRes.endY);
       } else {
         const merged = layoutLinearPane(
@@ -456,6 +597,7 @@ function layoutScreenControls(
           measurer,
         );
         offsets.push(...merged.offsets);
+        sections.push(...merged.sections);
         cursorY = merged.endY;
       }
 
@@ -472,6 +614,7 @@ function layoutScreenControls(
     }
     const res = layoutLinearPane(run, dims.paddingX, cursorY, innerWidth, dims.controlGap, measurer);
     offsets.push(...res.offsets);
+    sections.push(...res.sections);
     cursorY = res.endY;
     i = j;
   }
@@ -494,7 +637,7 @@ function layoutScreenControls(
     cursorY += tabH + dims.controlGap;
   }
 
-  return { offsets, endY: cursorY };
+  return { offsets, sections, endY: cursorY };
 }
 
 export interface LayoutOptions {
@@ -637,14 +780,19 @@ export function computeFlowLayout(
     {
       width: number;
       height: number;
-      controlOffsets: Array<{ ctrl: ResolvedControl; y: number; h: number; x: number; w: number }>;
+      controlOffsets: PlacedControlOffset[];
+      sectionOffsets: PlacedSectionOffset[];
     }
   >();
 
   for (const screenId of graph.screenOrder) {
     const screen = graph.screens.get(screenId)!;
     const dims = getFramePresetDims(screen);
-    const { offsets: controlOffsets, endY: cursorY } = layoutScreenControls(screen, dims, measurer);
+    const { offsets: controlOffsets, sections: sectionOffsets, endY: cursorY } = layoutScreenControls(
+      screen,
+      dims,
+      measurer,
+    );
 
     const hasFooterBadges = Boolean(screen.backRule || screen.closeRule || screen.disabledControlIds.length > 0);
     const footerExtra = hasFooterBadges ? 34 : 0;
@@ -654,6 +802,7 @@ export function computeFlowLayout(
       width: dims.width,
       height,
       controlOffsets,
+      sectionOffsets,
     });
   }
 
@@ -723,10 +872,23 @@ export function computeFlowLayout(
     bandTopY = bandMaxBottom + bandGapY;
   }
 
-  // 4. Compute absolute ControlBox coordinates
+  // 4. Compute absolute ControlBox & SectionBox coordinates
+  const sections: SectionBox[] = [];
   for (const [screenId, frame] of frames.entries()) {
     const sz = screenSizes.get(screenId);
     if (!sz) continue;
+    for (const so of sz.sectionOffsets) {
+      sections.push({
+        screenId,
+        sectionId: so.sectionId,
+        ...(so.title ? { title: so.title } : {}),
+        ...(so.tone ? { tone: so.tone } : {}),
+        x: frame.x + so.x,
+        y: frame.y + so.y,
+        width: so.w,
+        height: so.h,
+      });
+    }
     for (const co of sz.controlOffsets) {
       controls.set(`${screenId}::${co.ctrl.id}`, {
         screenId,
@@ -762,6 +924,7 @@ export function computeFlowLayout(
   return {
     frames,
     controls,
+    sections,
     bounds: {
       minX,
       minY,
