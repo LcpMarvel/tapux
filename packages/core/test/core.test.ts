@@ -5,6 +5,7 @@ import {
   buildPlayUserContext,
   computeFlowLayout,
   createPlayState,
+  exportStandaloneHtmlPrototype,
   generateAcceptanceChecklist,
   M2_BENCHMARK_FLOWS,
   parseTapuxDsl,
@@ -352,5 +353,20 @@ use bottom_tabs
     expect(reDsl).toContain("visibleWhen:");
     expect(reDsl).toContain('toast "订单处理已完成"');
     expect(parseTapuxDsl(reDsl).errors).toEqual([]);
+  });
+
+  test("P1 offline standalone HTML prototype export is self-contained and includes checklist & runtime", () => {
+    const saas = M2_BENCHMARK_FLOWS.find((s) => s.id === "11-saas-admin-console")!;
+    const graph = resolveTapuxGraph(parseTapuxDsl(saas.dsl).document);
+    const html = exportStandaloneHtmlPrototype(graph);
+
+    expect(html.startsWith("<!doctype html>")).toBe(true);
+    expect(html).toContain("TapUX 离线可点原型");
+    expect(html).toContain("订单管理后台");
+    expect(html).toContain("订单处理已完成");
+    expect(html).toContain("验收清单");
+    // Zero external CDN script or stylesheet dependencies
+    expect(html).not.toMatch(/<script[^>]+src=/i);
+    expect(html).not.toMatch(/<link[^>]+href=/i);
   });
 });

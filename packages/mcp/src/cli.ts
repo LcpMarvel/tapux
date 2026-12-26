@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
+  exportStandaloneHtmlPrototype,
   generateAcceptanceChecklist,
   parseTapuxDsl,
   readTapuxFromExcalidraw,
@@ -46,6 +47,18 @@ if (!sub || sub === "stdio" || sub === "serve") {
   console.log(checklist.markdown);
   const hasError = graph.diagnostics.some((d) => d.severity === "error");
   process.exit(hasError ? 1 : 0);
+} else if (sub === "export") {
+  const src = args[1];
+  if (!src || !existsSync(src)) {
+    console.error("Usage: tapux-mcp export <file.tapux.excalidraw> [out.html]");
+    process.exit(1);
+  }
+  const outPath = resolve(process.cwd(), args[2] || src.replace(/\.tapux\.excalidraw$|\.excalidraw$/i, "") + ".prototype.html");
+  const loaded = readTapuxFromExcalidraw(readFileSync(src, "utf8"));
+  const graph = resolveTapuxGraph(loaded.document);
+  const html = exportStandaloneHtmlPrototype(graph);
+  writeFileSync(outPath, html, "utf8");
+  console.log(`Exported offline clickable prototype: ${outPath} (${(html.length / 1024).toFixed(1)} KB)`);
 } else {
   console.log(`TapUX CLI & MCP Server
 
@@ -54,5 +67,6 @@ Usage:
   tapux-mcp setup [client]        Print MCP config for claude | codex | cursor | antigravity
   tapux-mcp init [path]           Create starter subscription-upgrade .tapux.excalidraw file
   tapux-mcp check <file>          Print auto-generated acceptance checklist and diagnostics
+  tapux-mcp export <file> [out]   Export standalone offline clickable HTML prototype
 `);
 }

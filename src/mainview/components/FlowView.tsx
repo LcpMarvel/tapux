@@ -1,6 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Excalidraw } from "@excalidraw/excalidraw";
-import { Crosshair, GitCommitHorizontal, Maximize2, Minus, Play, Plus, X } from "lucide-react";
+import {
+  Crosshair,
+  FoldVertical,
+  GitCommitHorizontal,
+  Maximize2,
+  Minus,
+  Play,
+  Plus,
+  UnfoldVertical,
+  X,
+} from "lucide-react";
 import {
   summarizeRule,
   type ControlType,
@@ -27,6 +37,9 @@ interface FlowViewProps {
   selection: FlowSelection | null;
   onSelect: (sel: FlowSelection | null) => void;
   focusRequest: { screenId: string; seq: number } | null;
+  collapsedBases: Set<string>;
+  onToggleCollapseAll: () => void;
+  recentChangedIds: Set<string>;
   onJumpToPlay: (screenId: string) => void;
 }
 
@@ -44,6 +57,9 @@ export const FlowView: React.FC<FlowViewProps> = ({
   selection,
   onSelect,
   focusRequest,
+  collapsedBases,
+  onToggleCollapseAll,
+  recentChangedIds,
   onJumpToPlay,
 }) => {
   const apiRef = useRef<any>(null);
@@ -75,18 +91,75 @@ export const FlowView: React.FC<FlowViewProps> = ({
     }
   }, [filePath, arrowCount]);
 
-  // Progressive disclosure & selection highlighting on Excalidraw scene elements
+  const hasAnyVariants = useMemo(
+    () => Array.from(graph.variantsByBase.values()).some((v) => v.length > 0),
+    [graph],
+  );
+  const allCollapsed = useMemo(() => {
+    const basesWithVariants = Array.from(graph.variantsByBase.entries())
+      .filter(([, v]) => v.length > 0)
+      .map(([b]) => b);
+    return basesWithVariants.length > 0 && basesWithVariants.every((b) => collapsedBases.has(b));
+  }, [graph, collapsedBases]);
+
+  // Progressive disclosure, per-column variant collapse, Agent diff glow & selection highlighting
   const decoratedElements = useMemo(() => {
     const raw = excalidraw.elements ?? [];
     const selScreenId = selection?.screenId;
     const selCtrlId = selection?.control?.controlId;
     const hideLabelsWhenFarOut = !selection && zoomPct < 42;
 
+    // Identify hidden variant screenIds when their base column is collapsed
+    const hiddenVariantScreenIds = new Set<string>();
+    const hiddenFrameIds = new Set<string>();
+    const collapsedBaseFrames = new Map<string, { x: number; y: number; width: number; height: number; count: number }>();
+
+    for (const baseId of collapsedBases) {
+      const variants = graph.variantsByBase.get(baseId) ?? [];
+      if (variants.length === 0) continue;
+      for (const vId of variants) {
+        hiddenVariantScreenIds.add(vId);
+        hiddenFrameIds.add(`tapux-frame-${vId}`);
+      }
+      const bf = raw.find((e) => e.id === `tapux-frame-${baseId}`);
+      if (bf) {
+        collapsedBaseFrames.set(baseId, {
+          x: bf.x,
+          y: bf.y,
+          width: bf.width,
+          height: bf.height,
+          count: variants.length,
+        });
+      }
+    }
+
     const result: Record<string, any>[] = [];
     let highlightBox: { x: number; y: number; width: number; height: number } | null = null;
+    const diffBoxes: Array<{ id: string; x: number; y: number; width: number; height: number }> = [];
 
     for (const el of raw) {
+      // Skip elements inside collapsed variant frames
+      if (el.frameId && hiddenFrameIds.has(el.frameId)) continue;
+      if (hiddenFrameIds.has(el.id)) continue;
+
+      // Shrink swimlane backdrop height cleanly when its base column is collapsed
+      if (typeof el.id === "string" && el.id.startsWith("tapux-lane-")) {
+        const laneBaseId = el.id.slice("tapux-lane-".length);
+        const collapsedInfo = collapsedBaseFrames.get(laneBaseId);
+        if (collapsedInfo) {
+          result.push({
+            ...el,
+            height: collapsedInfo.height + 116,
+          });
+          continue;
+        }
+      }
+
       const tapux = el.customData?.tapux;
+
+      if (tapux?.role === "screen" && recentChangedIds.has(tapux.screenId)) {
+        diffBoxes.push({ id: tapux.screenId, x: el.x, y: el.y, width: el.width, height: el.height });
+      }
 
       if (
         selCtrlId &&
@@ -100,6 +173,10 @@ export const FlowView: React.FC<FlowViewProps> = ({
       }
 
       if (tapux?.role === "edge") {
+        // Hide edges whose endpoints are hidden inside a collapsed variant column
+        if (hiddenVariantScreenIds.has(tapux.fromScreenId) || hiddenVariantScreenIds.has(tapux.toScreenId)) {
+          continue;
+        }
         const isLabelPart = tapux.subrole === "edge-label";
         const isSecondary = tapux.tier === "secondary";
 
@@ -114,7 +191,6 @@ export const FlowView: React.FC<FlowViewProps> = ({
             : tapux.fromScreenId === selScreenId || tapux.toScreenId === selScreenId;
 
           if (!isRelated) {
-            // Hide unrelated labels and secondary edges completely while focusing a target
             if (isLabelPart || isSecondary || edgeMode === "selected") {
               continue;
             }
@@ -130,7 +206,6 @@ export const FlowView: React.FC<FlowViewProps> = ({
           continue;
         }
 
-        // Nothing selected: honor progressive disclosure mode + zoom-aware label cleanliness
         if (edgeMode === "selected") continue;
         if (edgeMode === "primary" && isSecondary) continue;
         if (isLabelPart && hideLabelsWhenFarOut) continue;
@@ -140,6 +215,107 @@ export const FlowView: React.FC<FlowViewProps> = ({
       }
 
       result.push(el);
+    }
+
+    // Add compact "▶ N 个状态已折叠" badge below each collapsed base screen
+    for (const [baseId, info] of collapsedBaseFrames.entries()) {
+      const pillW = Math.min(info.width, 196);
+      const px = info.x + (info.width - pillW) / 2;
+      const py = info.y + info.height + 14;
+      result.push({
+        id: `__tapux-collapsed-pill-${baseId}`,
+        type: "rectangle",
+        x: px,
+        y: py,
+        width: pillW,
+        height: 26,
+        angle: 0,
+        strokeColor: "#94a3b8",
+        backgroundColor: "#ffffff",
+        fillStyle: "solid",
+        strokeWidth: 1.25,
+        strokeStyle: "dashed",
+        roughness: 0,
+        opacity: 96,
+        groupIds: [],
+        frameId: null,
+        roundness: { type: 3, value: 12 },
+        seed: 77,
+        version: 1,
+        versionNonce: 77,
+        isDeleted: false,
+        boundElements: null,
+        updated: Date.now(),
+        link: null,
+        locked: true,
+      });
+      result.push({
+        id: `__tapux-collapsed-txt-${baseId}`,
+        type: "text",
+        x: px + 8,
+        y: py + 6,
+        width: pillW - 16,
+        height: 15,
+        angle: 0,
+        strokeColor: "#475569",
+        backgroundColor: "transparent",
+        fillStyle: "solid",
+        strokeWidth: 1,
+        strokeStyle: "solid",
+        roughness: 0,
+        opacity: 100,
+        groupIds: [],
+        frameId: null,
+        roundness: null,
+        seed: 78,
+        version: 1,
+        versionNonce: 78,
+        isDeleted: false,
+        boundElements: null,
+        updated: Date.now(),
+        link: null,
+        locked: true,
+        text: `▸ 已折叠 ${info.count} 个状态`,
+        originalText: `▸ 已折叠 ${info.count} 个状态`,
+        fontSize: 11.5,
+        fontFamily: 2,
+        textAlign: "center",
+        verticalAlign: "top",
+        lineHeight: 1.35,
+        containerId: null,
+        autoResize: true,
+      });
+    }
+
+    // Add emerald Agent recent-edit highlight rings around freshly changed screens
+    for (const db of diffBoxes) {
+      result.push({
+        id: `__tapux-diff-ring-${db.id}`,
+        type: "rectangle",
+        x: db.x - 8,
+        y: db.y - 8,
+        width: db.width + 16,
+        height: db.height + 16,
+        angle: 0,
+        strokeColor: "#16a34a",
+        backgroundColor: "rgba(22, 163, 74, 0.06)",
+        fillStyle: "solid",
+        strokeWidth: 3,
+        strokeStyle: "solid",
+        roughness: 0,
+        opacity: 100,
+        groupIds: [],
+        frameId: null,
+        roundness: { type: 3, value: 12 },
+        seed: 88,
+        version: 1,
+        versionNonce: 88,
+        isDeleted: false,
+        boundElements: null,
+        updated: Date.now(),
+        link: null,
+        locked: true,
+      });
     }
 
     if (highlightBox) {
@@ -173,7 +349,7 @@ export const FlowView: React.FC<FlowViewProps> = ({
     }
 
     return result;
-  }, [excalidraw, selection, edgeMode, zoomPct]);
+  }, [excalidraw, graph, selection, edgeMode, zoomPct, collapsedBases, recentChangedIds]);
 
   // Compute exact continuous viewport fit (avoids Excalidraw snapping 20% zoom all the way down to 10%)
   const fitElementsSmooth = (targetEls: Record<string, any>[], maxZoom = 1, rightReservePx = 0) => {
@@ -454,6 +630,22 @@ export const FlowView: React.FC<FlowViewProps> = ({
         >
           全部
         </button>
+
+        {hasAnyVariants && (
+          <>
+            <div style={{ width: 1, height: 18, background: "var(--border)", margin: "0 3px" }} />
+            <button
+              type="button"
+              className={`icon-btn ${allCollapsed ? "active" : ""}`}
+              style={{ height: 26, padding: "0 8px", fontSize: 12 }}
+              onClick={onToggleCollapseAll}
+              title={allCollapsed ? "展开所有页面的状态变体" : "折叠所有状态变体，仅看主页面架构"}
+            >
+              {allCollapsed ? <UnfoldVertical size={13} /> : <FoldVertical size={13} />}
+              <span>{allCollapsed ? "展开状态" : "折叠状态"}</span>
+            </button>
+          </>
+        )}
       </div>
 
       {/* Floating Rule Inspector when a Screen or Control is selected */}

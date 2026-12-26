@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   buildPlayUserContext,
   createPlayState,
+  exportStandaloneHtmlPrototype,
   generateAcceptanceChecklist,
   getActiveSurface,
   jumpToScreenOrState,
@@ -13,6 +14,7 @@ import {
   simulateResult,
   triggerBack,
   triggerControl,
+  type PatchImpact,
   type PlayState,
   type UserContext,
 } from "../../packages/core/src/index.ts";
@@ -25,6 +27,19 @@ import { FlowView, type FlowSelection } from "./components/FlowView.tsx";
 import { PlayView } from "./components/PlayView.tsx";
 import { ChecklistDrawer } from "./components/ChecklistDrawer.tsx";
 import { McpSetupModal } from "./components/McpSetupModal.tsx";
+import { QuickJumpModal, type QuickJumpTarget } from "./components/QuickJumpModal.tsx";
+
+function triggerBrowserDownload(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 async function svgToPngBase64InBrowser(
   svg: string,
@@ -74,6 +89,10 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
+  const [collapsedBases, setCollapsedBases] = useState<Set<string>>(() => new Set());
+  const [recentDiff, setRecentDiff] = useState<{ impact: PatchImpact; at: number } | null>(null);
+  const diffTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [flowSelection, setFlowSelection] = useState<FlowSelection | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ screenId: string; seq: number } | null>(null);
@@ -100,6 +119,16 @@ export default function App() {
     lastFilePathRef.current = payload.filePath;
 
     setActiveFlow(payload);
+    if (!isSameFile) {
+      setCollapsedBases(new Set());
+    }
+
+    // Surface live Agent edit diff banner + green highlight rings on canvas when updated via MCP
+    if (isSameFile && payload.lastImpact && payload.lastImpact.changed.length > 0) {
+      setRecentDiff({ impact: payload.lastImpact, at: Date.now() });
+      if (diffTimerRef.current) clearTimeout(diffTimerRef.current);
+      diffTimerRef.current = setTimeout(() => setRecentDiff(null), 6500);
+    }
 
     // Keep Flow selection if the selected screen/control still exists
     setFlowSelection((prev) => {
@@ -173,7 +202,7 @@ export default function App() {
     });
   }, [bridge, graph]);
 
-  // Keyboard shortcuts: Cmd+1 -> Flow, Cmd+2 -> Play
+  // Keyboard shortcuts: Cmd+1 -> Flow, Cmd+2 -> Play, Cmd+K -> Quick Jump
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey) {
@@ -183,6 +212,9 @@ export default function App() {
         } else if (e.key === "2") {
           e.preventDefault();
           setMode("play");
+        } else if (e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          setQuickJumpOpen((v) => !v);
         }
       }
     };
@@ -245,6 +277,15 @@ export default function App() {
   }, [mode, flowSelection, graph, playState]);
 
   const handleSidebarSelect = (screenId: string) => {
+    // Auto-expand column if user jumps directly to a collapsed variant
+    const sc = graph?.screens.get(screenId);
+    if (sc?.variantOf && collapsedBases.has(sc.baseScreenId)) {
+      setCollapsedBases((prev) => {
+        const next = new Set(prev);
+        next.delete(sc.baseScreenId);
+        return next;
+      });
+    }
     if (mode === "flow") {
       setFlowSelection({ screenId });
       setFocusRequest((prev) => ({ screenId, seq: (prev?.seq ?? 0) + 1 }));
@@ -252,6 +293,65 @@ export default function App() {
       setPlayState(jumpToScreenOrState(graph, playState, screenId));
     }
   };
+
+  const handleToggleCollapseBase = (baseId: string) => {
+    setCollapsedBases((prev) => {
+      const next = new Set(prev);
+      if (next.has(baseId)) next.delete(baseId);
+      else next.add(baseId);
+      return next;
+    });
+  };
+
+  const handleToggleCollapseAll = () => {
+    if (!graph) return;
+    const basesWithVariants = Array.from(graph.variantsByBase.entries())
+      .filter(([, v]) => v.length > 0)
+      .map(([b]) => b);
+    const allCollapsedNow =
+      basesWithVariants.length > 0 && basesWithVariants.every((b) => collapsedBases.has(b));
+    setCollapsedBases(allCollapsedNow ? new Set() : new Set(basesWithVariants));
+  };
+
+  const handleQuickJump = (target: QuickJumpTarget) => {
+    const sc = graph?.screens.get(target.screenId);
+    if (sc?.variantOf && collapsedBases.has(sc.baseScreenId)) {
+      setCollapsedBases((prev) => {
+        const next = new Set(prev);
+        next.delete(sc.baseScreenId);
+        return next;
+      });
+    }
+    if (mode === "flow") {
+      setFlowSelection(
+        target.control
+          ? { screenId: target.screenId, control: target.control }
+          : { screenId: target.screenId },
+      );
+      setFocusRequest((prev) => ({ screenId: target.screenId, seq: (prev?.seq ?? 0) + 1 }));
+    } else if (graph && playState) {
+      setPlayState(jumpToScreenOrState(graph, playState, target.screenId));
+    }
+  };
+
+  const handleExportHtml = () => {
+    if (!graph) return;
+    const html = exportStandaloneHtmlPrototype(graph, checklist);
+    const slug = (activeFlow?.fileName || "tapux-flow").replace(/\.tapux\.excalidraw$|\.excalidraw$/i, "");
+    triggerBrowserDownload(`${slug}.prototype.html`, html, "text/html;charset=utf-8");
+  };
+
+  const handleExportSvg = () => {
+    if (!graph) return;
+    const { svg } = renderScreenToSvg(graph);
+    const slug = (activeFlow?.fileName || "tapux-flow").replace(/\.tapux\.excalidraw$|\.excalidraw$/i, "");
+    triggerBrowserDownload(`${slug}.flow.svg`, svg, "image/svg+xml;charset=utf-8");
+  };
+
+  const recentChangedIds = useMemo(
+    () => new Set(recentDiff?.impact.changed ?? []),
+    [recentDiff],
+  );
 
   const handleJumpToPlay = (screenId: string) => {
     if (!graph) return;
@@ -301,6 +401,9 @@ export default function App() {
         onPickFile={handlePickFile}
         onSelectFile={handleSelectFile}
         onLoadSample={handleLoadSample}
+        onOpenQuickJump={() => setQuickJumpOpen(true)}
+        onExportHtml={handleExportHtml}
+        onExportSvg={handleExportSvg}
       />
 
       <div className="workspace-body">
@@ -309,11 +412,41 @@ export default function App() {
             graph={graph}
             activeScreenId={activeSidebarScreenId}
             mode={mode}
+            collapsedBases={collapsedBases}
+            onToggleCollapseBase={handleToggleCollapseBase}
             onSelectScreen={handleSidebarSelect}
           />
         )}
 
         <main className="stage">
+          {recentDiff && (
+            <div
+              className="play-notice-banner"
+              style={{
+                background: "var(--emerald-soft)",
+                borderColor: "#86efac",
+                color: "var(--emerald)",
+              }}
+            >
+              <span>
+                Agent 已更新：{recentDiff.impact.changed.join(", ")}
+                {recentDiff.impact.impacted.length > 0
+                  ? `（联动影响 ${recentDiff.impact.impacted.length} 处）`
+                  : ""}
+              </span>
+              {recentDiff.impact.changed[0] && (
+                <button
+                  type="button"
+                  className="icon-btn bordered"
+                  style={{ height: 22, padding: "0 8px", fontSize: 11.5 }}
+                  onClick={() => handleSidebarSelect(recentDiff.impact.changed[0])}
+                >
+                  定位改动
+                </button>
+              )}
+            </div>
+          )}
+
           {!activeFlow || !graph ? (
             <div
               style={{
@@ -359,6 +492,9 @@ export default function App() {
               selection={flowSelection}
               onSelect={setFlowSelection}
               focusRequest={focusRequest}
+              collapsedBases={collapsedBases}
+              onToggleCollapseAll={handleToggleCollapseAll}
+              recentChangedIds={recentChangedIds}
               onJumpToPlay={handleJumpToPlay}
             />
           ) : (
@@ -411,6 +547,15 @@ export default function App() {
           context={userContext}
           onCopy={bridge.copyText}
           onClose={() => setMcpModalOpen(false)}
+        />
+      )}
+
+      {quickJumpOpen && graph && (
+        <QuickJumpModal
+          graph={graph}
+          mode={mode}
+          onJump={handleQuickJump}
+          onClose={() => setQuickJumpOpen(false)}
         />
       )}
     </div>

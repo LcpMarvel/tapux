@@ -2,12 +2,15 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   CheckSquare,
   ChevronDown,
+  Download,
   FileCode2,
   FolderOpen,
-  Layers,
+  Globe,
+  Image,
   PanelLeft,
   Play,
   Plug,
+  Search,
   Sparkles,
   Workflow,
 } from "lucide-react";
@@ -34,6 +37,9 @@ interface TopBarProps {
   onPickFile: () => void;
   onSelectFile: (path: string) => void;
   onLoadSample: (sampleId: string) => void;
+  onOpenQuickJump: () => void;
+  onExportHtml: () => void;
+  onExportSvg: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -55,20 +61,28 @@ export const TopBar: React.FC<TopBarProps> = ({
   onPickFile,
   onSelectFile,
   onLoadSample,
+  onOpenQuickJump,
+  onExportHtml,
+  onExportSvg,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !exportOpen) return;
     const onDocClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
+        setExportOpen(false);
+      }
     };
     window.addEventListener("mousedown", onDocClick);
     return () => window.removeEventListener("mousedown", onDocClick);
-  }, [menuOpen]);
+  }, [menuOpen, exportOpen]);
 
   const recentMcpPulse =
     mcpActivity && Date.now() - mcpActivity.timestamp < 8000;
@@ -215,6 +229,63 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       <div className="topbar-right">
+        <button
+          type="button"
+          className="icon-btn bordered"
+          onClick={onOpenQuickJump}
+          title="快速搜索定位页面或控件 (⌘K)"
+          aria-label="快速搜索定位页面或控件"
+        >
+          <Search size={13.5} />
+          <span className="mono" style={{ fontSize: 11, color: "var(--ink-muted)" }}>
+            ⌘K
+          </span>
+        </button>
+
+        <div className="file-menu-wrap" ref={exportRef}>
+          <button
+            type="button"
+            className="icon-btn bordered"
+            onClick={() => setExportOpen((v) => !v)}
+            title="导出离线可点原型或矢量总览图"
+          >
+            <Download size={13.5} />
+            <span>导出</span>
+          </button>
+
+          {exportOpen && (
+            <div className="popover-menu" style={{ left: "auto", right: 0, width: 256 }}>
+              <div className="menu-section-label">分享与导出</div>
+              <button
+                type="button"
+                className="menu-item"
+                onClick={() => {
+                  setExportOpen(false);
+                  onExportHtml();
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <Globe size={14} color="#2563eb" />
+                  <span>离线可点 HTML 原型</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="menu-item"
+                onClick={() => {
+                  setExportOpen(false);
+                  onExportSvg();
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <Image size={14} color="#64748b" />
+                  <span>Flow 全貌矢量 SVG</span>
+                </span>
+              </button>
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
           className={`icon-btn bordered ${checklistOpen ? "active" : ""}`}

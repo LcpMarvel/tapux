@@ -8,4 +8,5 @@ export * from "./layout.ts";
 export * from "./excalidraw.ts";
 export * from "./runtime.ts";
 export * from "./renderer.ts";
+export * from "./export-html.ts";
 export * from "./samples.ts";

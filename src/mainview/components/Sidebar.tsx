@@ -1,6 +1,8 @@
 import React from "react";
 import {
   AlertTriangle,
+  ChevronDown,
+  ChevronRight,
   CornerDownRight,
   Flag,
   Layers,
@@ -14,6 +16,8 @@ interface SidebarProps {
   graph: ResolvedGraph | null;
   activeScreenId?: string;
   mode: "flow" | "play";
+  collapsedBases: Set<string>;
+  onToggleCollapseBase: (baseId: string) => void;
   onSelectScreen: (screenId: string) => void;
 }
 
@@ -29,6 +33,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   graph,
   activeScreenId,
   mode,
+  collapsedBases,
+  onToggleCollapseBase,
   onSelectScreen,
 }) => {
   if (!graph) {
@@ -64,27 +70,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
           if (!base) return null;
           const variants = graph.variantsByBase.get(baseId) ?? [];
           const isBaseActive = activeScreenId === base.id;
+          const isCollapsed = collapsedBases.has(baseId);
 
           return (
             <div key={baseId} className="tree-group">
-              <button
-                type="button"
-                className={`tree-row ${isBaseActive ? "active" : ""}`}
-                onClick={() => onSelectScreen(base.id)}
-                title={mode === "flow" ? `定位并选中 #${base.id}` : `在 Play 中试玩 #${base.id}`}
-              >
-                <ScreenIcon screen={base} />
-                <span className="tree-label">{base.title}</span>
-                {base.isEntry && <span className="kind-chip entry">入口</span>}
-                {base.kind === "drawer" && <span className="kind-chip drawer">抽屉</span>}
-                {base.kind === "modal" && <span className="kind-chip modal">弹窗</span>}
-                {base.kind === "overlay" && <span className="kind-chip">浮层</span>}
-                {diagByScreen.has(base.id) && (
-                  <span className="status-dot warn" title="存在规则检查提示" />
+              <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                {variants.length > 0 ? (
+                  <button
+                    type="button"
+                    aria-label={isCollapsed ? `展开 ${base.title} 的状态` : `折叠 ${base.title} 的状态`}
+                    title={isCollapsed ? `展开 ${variants.length} 个状态` : `折叠 ${variants.length} 个状态`}
+                    onClick={() => onToggleCollapseBase(baseId)}
+                    style={{
+                      border: "none",
+                      background: "transparent",
+                      color: "#94a3b8",
+                      padding: "4px 2px",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    {isCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+                  </button>
+                ) : (
+                  <span style={{ width: 17, flexShrink: 0 }} />
                 )}
-              </button>
+                <button
+                  type="button"
+                  className={`tree-row ${isBaseActive ? "active" : ""}`}
+                  style={{ flex: 1, minWidth: 0 }}
+                  onClick={() => onSelectScreen(base.id)}
+                  title={mode === "flow" ? `定位并选中 #${base.id}` : `在 Play 中试玩 #${base.id}`}
+                >
+                  <ScreenIcon screen={base} />
+                  <span className="tree-label">{base.title}</span>
+                  {variants.length > 0 && isCollapsed && (
+                    <span className="kind-chip">+{variants.length}</span>
+                  )}
+                  {base.isEntry && <span className="kind-chip entry">入口</span>}
+                  {base.kind === "drawer" && <span className="kind-chip drawer">抽屉</span>}
+                  {base.kind === "modal" && <span className="kind-chip modal">弹窗</span>}
+                  {base.kind === "overlay" && <span className="kind-chip">浮层</span>}
+                  {diagByScreen.has(base.id) && (
+                    <span className="status-dot warn" title="存在规则检查提示" />
+                  )}
+                </button>
+              </div>
 
-              {variants.map((vId) => {
+              {!isCollapsed &&
+                variants.map((vId) => {
                 const variant = graph.screens.get(vId);
                 if (!variant) return null;
                 const isVarActive = activeScreenId === variant.id;
