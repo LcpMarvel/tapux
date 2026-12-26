@@ -5,13 +5,12 @@
  * - 5 live clickable offline TapUX prototypes (desktop & mobile 390px responsive)
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   exportStandaloneHtmlPrototype,
   M2_BENCHMARK_FLOWS,
   parseTapuxDsl,
-  readTapuxFromExcalidraw,
   resolveTapuxGraph,
 } from "../packages/core/src/index.ts";
 
@@ -36,10 +35,6 @@ function fromSample(id: string) {
   const graph = resolveTapuxGraph(parseTapuxDsl(sample.dsl).document);
   return exportStandaloneHtmlPrototype(graph);
 }
-
-const ziziGraph = resolveTapuxGraph(
-  readTapuxFromExcalidraw(readFileSync(join(root, "design/zizi-bloom.tapux"), "utf8")).document,
-);
 
 const demos: DemoEntry[] = [
   {
@@ -79,13 +74,13 @@ const demos: DemoEntry[] = [
     html: fromSample("03-oauth-login-branch"),
   },
   {
-    slug: "zizi-bloom",
-    title: "字花词典微信小程序",
-    tag: "移动端 · 格阵传参 + 伴读",
+    slug: "checkout-coupon",
+    title: "电商结算与优惠券浮层",
+    tag: "移动端 · 浮层叠加 + 状态保留",
     preset: "mobile",
-    summary: "多屏真实小程序原型：点击「行 / 霜 / 道 / 剥」任意字格携带拼音与释义参数进入单字详情页，体验伴读播放、查字空态与底部抽屉。",
-    tryHint: "试试点击「霜」或「剥」字格，观察详情页标题与字头自动切换",
-    html: exportStandaloneHtmlPrototype(ziziGraph),
+    summary: "切换配送方式与电子发票开关，叠加优惠券浮层选择后关闭；提交下单进入等待态，模拟失败保留已选配送与发票状态并重试成功。",
+    tryHint: "试试切换「次日达」与电子发票 → 选择优惠券 → 提交并模拟失败",
+    html: fromSample("05-checkout-coupon"),
   },
 ];
 

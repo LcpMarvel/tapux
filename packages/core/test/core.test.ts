@@ -1,6 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   applyTapuxPatch,
   auditLayout,
@@ -1003,32 +1001,52 @@ heading "欢迎游客"
     expect(html).toContain("collectControlBranches");
   });
 
-  test("Round 2: design/zizi-bloom.tapux keeps full character data consistent across 霜/行/剥/道/波 and zero raw templates", () => {
-    const raw = readFileSync(join(import.meta.dir, "../../../design/zizi-bloom.tapux"), "utf8");
-    const parsed = readTapuxFromExcalidraw(raw);
+  test("Round 2: multi-field tile with-params stay consistent across detail & state variants and render zero raw templates", () => {
+    const dsl = `flow "多字段格阵传参" preset:mobile
+
+# home (entry) "词条网格"
+grid cols:2
+  tile#item_a "行" "xíng" -> navigate detail with word="行", reading="多音字 · xíng / háng", sense="排成的横排 / 竖排", idiom="一目十行", tip="一眼看十行，形容读书极快。"
+  tile#item_b "霜" "shuāng" -> navigate detail with word="霜", reading="单音字 · shuāng", sense="秋冬季凝结的白色冰晶", idiom="雪上加霜", tip="下雪之后又结霜，比喻接连遇挫。"
+
+# detail "详情 · {{word | 行}}"
+back -> back
+heading "{{word | 行}} · {{reading | 多音字 · xíng / háng}}"
+card#sense "义项：{{sense | 排成的横排 / 竖排}}"
+button#show_tip "{{idiom | 一目十行}} · 释义" secondary -> state tip
+
+# detail:tip (variantOf: detail)
+card#tip_card "{{idiom | 一目十行}} · 白话" "{{tip | 一眼看十行，形容读书极快。}}" after:#show_tip
+button#close_tip "关闭" secondary after:#show_tip -> state default
+`;
+    const parsed = parseTapuxDsl(dsl);
+    expect(parsed.errors).toEqual([]);
     const graph = resolveTapuxGraph(parsed.document);
     expect(graph.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
 
-    // Click 霜 on home -> every detail control + paused_tip card must reflect 霜 with zero 行 leakage
+    // Excalidraw serialization must interpolate lane headers, frame titles, controls & edge labels with zero raw {{...}}
+    const { file } = serializeToExcalidraw(graph);
+    const rawTemplateEls = file.elements.filter(
+      (e: any) => (e.type === "text" || e.type === "frame") && String(e.text ?? e.name ?? "").includes("{{"),
+    );
+    expect(rawTemplateEls).toEqual([]);
+
+    // Click item_b (霜) -> every control on detail & detail:tip reflects 霜 with zero 行 leakage
     let st = createPlayState(graph);
-    st = triggerControl(graph, st, "char_shuang");
+    st = triggerControl(graph, st, "item_b");
     const params = getActiveParams(st);
     const detail = graph.screens.get("detail")!;
-    expect(interpolateTemplate(detail.title, params)).toBe("单字开花 · 霜");
-    const renderedTexts = detail.controls.map((c) => `${interpolateTemplate(c.label, params)} ${interpolateTemplate(c.subtitle ?? "", params)}`).join(" | ");
-    expect(renderedTexts).toContain("霜 · shuāng");
-    expect(renderedTexts).toContain("17 画");
-    expect(renderedTexts).toContain("单音字 · shuāng");
-    expect(renderedTexts).toContain("雪上加霜 · 释义");
-    expect(renderedTexts).not.toContain("xíng");
-    expect(renderedTexts).not.toContain("háng");
-    expect(renderedTexts).not.toContain("一目十行");
+    expect(interpolateTemplate(detail.title, params)).toBe("详情 · 霜");
+    const rendered = detail.controls.map((c) => interpolateTemplate(c.label, params)).join(" | ");
+    expect(rendered).toContain("单音字 · shuāng");
+    expect(rendered).toContain("白色冰晶");
+    expect(rendered).toContain("雪上加霜 · 释义");
+    expect(rendered).not.toContain("xíng");
+    expect(rendered).not.toContain("一目十行");
 
-    // Open paused_tip -> tip_card also reflects 雪上加霜
-    st = triggerControl(graph, st, "tip_ymsh");
-    const tipScreen = graph.screens.get("detail:paused_tip")!;
-    const tipCard = tipScreen.controls.find((c) => c.id === "tip_card")!;
+    st = triggerControl(graph, st, "show_tip");
+    const tipCard = graph.screens.get("detail:tip")!.controls.find((c) => c.id === "tip_card")!;
     expect(interpolateTemplate(tipCard.label, getActiveParams(st))).toContain("雪上加霜");
-    expect(interpolateTemplate(tipCard.subtitle ?? "", getActiveParams(st))).toContain("接连遇到困难");
+    expect(interpolateTemplate(tipCard.subtitle ?? "", getActiveParams(st))).toContain("接连遇挫");
   });
 });
