@@ -114,7 +114,7 @@
       "x": 976,
       "y": 96,
       "width": 428,
-      "height": 1843,
+      "height": 1791,
       "angle": 0,
       "strokeColor": "#c4b5fd",
       "backgroundColor": "#f5f3ff",
@@ -3579,9 +3579,9 @@
     {
       "id": "tapux-ctrl-dashboard:empty-clear_q-t",
       "type": "text",
-      "x": 116,
+      "x": 114,
       "y": 978,
-      "width": 608,
+      "width": 612,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -4624,9 +4624,9 @@
     {
       "id": "tapux-ctrl-order_drawer-cancel-t",
       "type": "text",
-      "x": 1032,
+      "x": 1030,
       "y": 539,
-      "width": 142,
+      "width": 146,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -4702,9 +4702,9 @@
     {
       "id": "tapux-ctrl-order_drawer-submit-t",
       "type": "text",
-      "x": 1206,
+      "x": 1204,
       "y": 539,
-      "width": 142,
+      "width": 146,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -5715,10 +5715,10 @@
     {
       "id": "tapux-ctrl-order_drawer:pending-cancel-t",
       "type": "text",
-      "x": 1032,
-      "y": 1106,
-      "width": 142,
-      "height": 20,
+      "x": 1030,
+      "y": 1107,
+      "width": 146,
+      "height": 18,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -5741,7 +5741,7 @@
       "locked": false,
       "text": "关闭 (已禁用)",
       "originalText": "关闭 (已禁用)",
-      "fontSize": 14,
+      "fontSize": 13,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -5793,10 +5793,10 @@
     {
       "id": "tapux-ctrl-order_drawer:pending-submit-t",
       "type": "text",
-      "x": 1206,
-      "y": 1106,
-      "width": 142,
-      "height": 20,
+      "x": 1204,
+      "y": 1107,
+      "width": 146,
+      "height": 18,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -5819,7 +5819,7 @@
       "locked": false,
       "text": "提交处理 (已禁用)",
       "originalText": "提交处理 (已禁用)",
-      "fontSize": 14,
+      "fontSize": 13,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -5917,7 +5917,7 @@
       "x": 1000,
       "y": 1332,
       "width": 380,
-      "height": 581,
+      "height": 529,
       "angle": 0,
       "strokeColor": "#7c3aed",
       "backgroundColor": "transparent",
@@ -5999,7 +5999,7 @@
       "x": 1000,
       "y": 1332,
       "width": 380,
-      "height": 581,
+      "height": 529,
       "angle": 0,
       "strokeColor": "#f87171",
       "backgroundColor": "#fffbfb",
@@ -6798,88 +6798,10 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-order_drawer:error-cancel",
-      "type": "rectangle",
-      "x": 1020,
-      "y": 1701,
-      "width": 340,
-      "height": 40,
-      "angle": 0,
-      "strokeColor": "#1e293b",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-order_drawer:error",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 8
-      },
-      "seed": 2041839336,
-      "version": 1,
-      "versionNonce": 1839815799,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "customData": {
-        "tapux": {
-          "version": 1,
-          "role": "control",
-          "screenId": "order_drawer:error",
-          "controlId": "cancel",
-          "controlType": "button",
-          "label": "关闭"
-        }
-      }
-    },
-    {
-      "id": "tapux-ctrl-order_drawer:error-cancel-t",
-      "type": "text",
-      "x": 1032,
-      "y": 1711,
-      "width": 316,
-      "height": 20,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-order_drawer:error",
-      "index": null,
-      "roundness": null,
-      "seed": 936578623,
-      "version": 1,
-      "versionNonce": 34445550,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "关闭",
-      "originalText": "关闭",
-      "fontSize": 14,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-order_drawer:error-text_1",
       "type": "rectangle",
       "x": 1020,
-      "y": 1753,
+      "y": 1701,
       "width": 340,
       "height": 38,
       "angle": 0,
@@ -6920,7 +6842,7 @@
       "id": "tapux-ctrl-order_drawer:error-text_1-t",
       "type": "text",
       "x": 1032,
-      "y": 1762,
+      "y": 1710,
       "width": 316,
       "height": 20,
       "angle": 0,
@@ -6954,11 +6876,89 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-order_drawer:error-submit",
+      "id": "tapux-ctrl-order_drawer:error-cancel",
       "type": "rectangle",
       "x": 1020,
-      "y": 1803,
-      "width": 340,
+      "y": 1751,
+      "width": 166,
+      "height": 40,
+      "angle": 0,
+      "strokeColor": "#1e293b",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-order_drawer:error",
+      "index": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 2041839336,
+      "version": 1,
+      "versionNonce": 1839815799,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "control",
+          "screenId": "order_drawer:error",
+          "controlId": "cancel",
+          "controlType": "button",
+          "label": "关闭"
+        }
+      }
+    },
+    {
+      "id": "tapux-ctrl-order_drawer:error-cancel-t",
+      "type": "text",
+      "x": 1030,
+      "y": 1761,
+      "width": 146,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-order_drawer:error",
+      "index": null,
+      "roundness": null,
+      "seed": 936578623,
+      "version": 1,
+      "versionNonce": 34445550,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "关闭",
+      "originalText": "关闭",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "id": "tapux-ctrl-order_drawer:error-submit",
+      "type": "rectangle",
+      "x": 1194,
+      "y": 1751,
+      "width": 166,
       "height": 40,
       "angle": 0,
       "strokeColor": "#1e293b",
@@ -6997,9 +6997,9 @@
     {
       "id": "tapux-ctrl-order_drawer:error-submit-t",
       "type": "text",
-      "x": 1032,
-      "y": 1813,
-      "width": 316,
+      "x": 1204,
+      "y": 1761,
+      "width": 146,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -7035,7 +7035,7 @@
       "id": "tapux-frame-order_drawer:error-footer",
       "type": "text",
       "x": 1016,
-      "y": 1885,
+      "y": 1833,
       "width": 348,
       "height": 18,
       "angle": 0,
@@ -7912,9 +7912,9 @@
     {
       "id": "tapux-ctrl-plans-save_plan-t",
       "type": "text",
-      "x": 1843,
+      "x": 1841,
       "y": 362,
-      "width": 421,
+      "width": 425,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -7949,10 +7949,10 @@
     {
       "id": "tapux-edge-edge_dashboard_click:nav_plans_2",
       "type": "arrow",
-      "x": 372,
-      "y": 160,
-      "width": 1636,
-      "height": 88,
+      "x": 760,
+      "y": 344,
+      "width": 860,
+      "height": 272,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -7979,16 +7979,24 @@
           0
         ],
         [
-          0,
-          -88
-        ],
-        [
-          1636,
-          -88
-        ],
-        [
-          1636,
+          40,
           0
+        ],
+        [
+          40,
+          -272
+        ],
+        [
+          820,
+          -272
+        ],
+        [
+          820,
+          -140
+        ],
+        [
+          860,
+          -140
         ]
       ],
       "startBinding": null,
@@ -8015,7 +8023,7 @@
     {
       "id": "tapux-edge-edge_dashboard_click:nav_plans_2-lbl-bg",
       "type": "rectangle",
-      "x": 1111,
+      "x": 1041,
       "y": 61,
       "width": 159,
       "height": 22,
@@ -8063,7 +8071,7 @@
     {
       "id": "tapux-edge-edge_dashboard_click:nav_plans_2-lbl-t",
       "type": "text",
-      "x": 1117,
+      "x": 1047,
       "y": 65,
       "width": 147,
       "height": 15,
@@ -9084,9 +9092,9 @@
       "id": "tapux-edge-edge_order_drawer:error_click:submit_14",
       "type": "arrow",
       "x": 1380,
-      "y": 1823,
+      "y": 1771,
       "width": 48,
-      "height": 775,
+      "height": 723,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -9118,11 +9126,11 @@
         ],
         [
           48,
-          -775.46
+          -723.46
         ],
         [
           0,
-          -775.46
+          -723.46
         ]
       ],
       "startBinding": null,
@@ -9150,7 +9158,7 @@
       "id": "tapux-edge-edge_order_drawer:error_click:submit_14-lbl-bg",
       "type": "rectangle",
       "x": 1337,
-      "y": 1424,
+      "y": 1398,
       "width": 183,
       "height": 22,
       "angle": 0,
@@ -9198,7 +9206,7 @@
       "id": "tapux-edge-edge_order_drawer:error_click:submit_14-lbl-t",
       "type": "text",
       "x": 1343,
-      "y": 1428,
+      "y": 1402,
       "width": 171,
       "height": 15,
       "angle": 0,
@@ -9251,10 +9259,10 @@
     {
       "id": "tapux-edge-edge_plans_click:nav_orders_15",
       "type": "arrow",
-      "x": 1936,
-      "y": 160,
-      "width": 1492,
-      "height": 112,
+      "x": 1620,
+      "y": 290,
+      "width": 860,
+      "height": 242,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -9281,16 +9289,24 @@
           0
         ],
         [
-          0,
-          -112
-        ],
-        [
-          -1492,
-          -112
-        ],
-        [
-          -1492,
+          -54,
           0
+        ],
+        [
+          -54,
+          -242
+        ],
+        [
+          -806,
+          -242
+        ],
+        [
+          -806,
+          -62
+        ],
+        [
+          -860,
+          -62
         ]
       ],
       "startBinding": null,
@@ -9317,7 +9333,7 @@
     {
       "id": "tapux-edge-edge_plans_click:nav_orders_15-lbl-bg",
       "type": "rectangle",
-      "x": 1098,
+      "x": 1129,
       "y": 7,
       "width": 184,
       "height": 22,
@@ -9365,7 +9381,7 @@
     {
       "id": "tapux-edge-edge_plans_click:nav_orders_15-lbl-t",
       "type": "text",
-      "x": 1104,
+      "x": 1135,
       "y": 11,
       "width": 172,
       "height": 15,

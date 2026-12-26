@@ -162,10 +162,17 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
       case "radio": {
         const opts = ctrl.options ?? [];
         const currentVal = typeof val === "string" ? val : String(ctrl.defaultValue ?? opts[0] ?? "");
+        const compactGrid4 = opts.length >= 6 && opts.length <= 8 && opts.every((o) => o.length <= 5);
         return (
           <div key={ctrl.id} className="wf-field" data-interactive="true">
             <span className="wf-field-label">{ctrl.label}</span>
-            <div className={`wf-options-grid ${pulseCls}`} style={{ borderRadius: 8 }}>
+            <div
+              className={`wf-options-grid ${pulseCls}`}
+              style={{
+                borderRadius: 8,
+                ...(compactGrid4 ? { gridTemplateColumns: "repeat(4, minmax(0, 1fr))" } : {}),
+              }}
+            >
               {opts.map((opt) => {
                 const selected = currentVal === opt;
                 return (
@@ -453,23 +460,36 @@ const SurfaceBody: React.FC<SurfaceBodyProps> = ({
           </div>
         );
 
-      case "item":
+      case "item": {
+        const navStep = ctrl.action?.steps.find((s) => s.type === "navigate");
+        const isLeftNavActive =
+          ctrl.group?.slot === "left" &&
+          navStep?.type === "navigate" &&
+          navStep.target === screen.baseScreenId;
         return (
           <button
             key={ctrl.id}
             type="button"
             data-interactive="true"
             disabled={disabled}
-            className={`wf-item-btn ${pulseCls}`}
+            aria-current={isLeftNavActive ? "page" : undefined}
+            className={`wf-item-btn ${isLeftNavActive ? "nav-active" : ""} ${pulseCls}`}
             onClick={(e) => {
               e.stopPropagation();
-              onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              if (!isLeftNavActive) {
+                onTriggerControl(ctrl.id, selectedBranchByControl[ctrl.id]);
+              }
             }}
           >
-            <span>{ctrl.label}</span>
-            <ChevronRight size={15} color="#94a3b8" />
+            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{ctrl.label}</span>
+            <ChevronRight
+              size={15}
+              color={isLeftNavActive ? "#2563eb" : "#94a3b8"}
+              style={{ flexShrink: 0 }}
+            />
           </button>
         );
+      }
 
       case "image":
         return (

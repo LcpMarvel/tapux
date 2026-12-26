@@ -374,6 +374,13 @@ export function resolveTapuxGraph(doc: TapuxDocument): ResolvedGraph {
         if (insertAt === -1) {
           controls.push(...pendingVariantInsertions);
         } else {
+          // Never split a `row` or `grid` group apart when inserting error/status callout before an overridden button!
+          const grpId = controls[insertAt]?.group?.id;
+          if (grpId && (controls[insertAt].group?.kind === "row" || controls[insertAt].group?.kind === "grid")) {
+            while (insertAt > 0 && controls[insertAt - 1].group?.id === grpId) {
+              insertAt--;
+            }
+          }
           controls.splice(insertAt, 0, ...pendingVariantInsertions);
         }
       }
@@ -620,4 +627,55 @@ export function summarizeRule(rule: TransitionRule): string {
             ? `${rule.trigger}#${rule.controlId}${rule.condition ? ` when "${rule.condition}"` : ""}`
             : rule.trigger;
   return `${lhs} -> ${formatActionSpec(rule)}`;
+}
+
+/**
+ * Formats a transition rule into concise, user-friendly Chinese for UI inspectors.
+ */
+export function formatRuleReadable(rule: TransitionRule, screen?: ResolvedScreen): string {
+  const triggerText =
+    rule.trigger === "back"
+      ? "返回"
+      : rule.trigger === "close"
+        ? "关闭"
+        : rule.trigger === "result"
+          ? rule.resultName === "success" || rule.resultName === "ok"
+            ? "操作成功"
+            : rule.resultName === "failure" || rule.resultName === "error"
+              ? "操作失败"
+              : `结果 ${rule.resultName ?? ""}`
+          : rule.controlId
+            ? `点「${screen?.controls.find((c) => c.id === rule.controlId)?.label || rule.controlId}」`
+            : rule.trigger;
+
+  const surfaceKindLabel =
+    screen?.kind === "drawer"
+      ? "抽屉"
+      : screen?.kind === "modal"
+        ? "弹窗"
+        : screen?.kind === "overlay"
+          ? "浮层"
+          : "当前页";
+
+  const stepTexts = rule.steps.map((s) => {
+    switch (s.type) {
+      case "close":
+        return s.all ? "关闭全部浮层" : `关闭${surfaceKindLabel}`;
+      case "back":
+        return "返回上一页";
+      case "navigate":
+        return `跳 ${s.target}`;
+      case "open":
+        return `${s.kind === "modal" ? "弹窗" : s.kind === "drawer" ? "抽屉" : "浮层"} ${s.target}`;
+      case "state":
+        return `切状态 ${s.state}`;
+      case "toast":
+        return `提示「${s.message}」`;
+    }
+  });
+  const rhs = stepTexts.join(" + ") || "保持当前状态";
+  const extras: string[] = [];
+  if (rule.keep?.length) extras.push(`保留 ${rule.keep.join("、")}`);
+  if (rule.reset?.length) extras.push(`重置 ${rule.reset.join("、")}`);
+  return `${triggerText} → ${rhs}${extras.length ? `（${extras.join("；")}）` : ""}`;
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Excalidraw } from "@excalidraw/excalidraw";
+import { Excalidraw, viewportCoordsToSceneCoords } from "@excalidraw/excalidraw";
 import {
   Crosshair,
   FoldVertical,
@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  summarizeRule,
+  formatRuleReadable,
   type ControlType,
   type ResolvedGraph,
   type TapuxExcalidrawFile,
@@ -352,7 +352,13 @@ export const FlowView: React.FC<FlowViewProps> = ({
   }, [excalidraw, graph, selection, edgeMode, zoomPct, collapsedBases, recentChangedIds]);
 
   // Compute exact continuous viewport fit (avoids Excalidraw snapping 20% zoom all the way down to 10%)
-  const fitElementsSmooth = (targetEls: Record<string, any>[], maxZoom = 1, rightReservePx = 0) => {
+  const fitElementsSmooth = (
+    targetEls: Record<string, any>[],
+    maxZoom = 1,
+    rightReservePx = 0,
+    leftReservePx = 0,
+    scenePad = 0,
+  ) => {
     const api = apiRef.current;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!api || !rect || targetEls.length === 0) return;
@@ -382,15 +388,20 @@ export const FlowView: React.FC<FlowViewProps> = ({
     }
     if (!Number.isFinite(minX)) return;
 
+    minX -= scenePad;
+    maxX += scenePad;
+    minY -= scenePad * 0.7;
+    maxY += scenePad * 0.7;
+
     const boundsW = Math.max(100, maxX - minX);
     const boundsH = Math.max(100, maxY - minY);
-    const availW = Math.max(240, rect.width - rightReservePx);
-    const availH = Math.max(200, rect.height - 48);
-    const zoom = Math.min(maxZoom, Math.max(0.14, Math.min((availW * 0.92) / boundsW, (availH * 0.9) / boundsH)));
+    const availW = Math.max(240, rect.width - leftReservePx - rightReservePx);
+    const availH = Math.max(200, rect.height - 72);
+    const zoom = Math.min(maxZoom, Math.max(0.14, Math.min((availW * 0.9) / boundsW, (availH * 0.88) / boundsH)));
     const centerX = (minX + maxX) / 2;
     const centerY = (minY + maxY) / 2;
-    const scrollX = availW / (2 * zoom) - centerX;
-    const scrollY = (rect.height - 20) / (2 * zoom) - centerY;
+    const scrollX = (leftReservePx + availW / 2) / zoom - centerX;
+    const scrollY = (rect.height - 28) / (2 * zoom) - centerY;
 
     api.updateScene({
       appState: {
@@ -425,7 +436,7 @@ export const FlowView: React.FC<FlowViewProps> = ({
     }
   }, [decoratedElements, filePath, apiReady]);
 
-  // Handle explicit focus/locate requests from Sidebar or Inspector (leaving room on right for Rule Inspector)
+  // Handle explicit focus/locate requests from Sidebar or QuickJump (leave generous margins for Sidebar & Inspector)
   useEffect(() => {
     const api = apiRef.current;
     if (!api || !apiReady || !focusRequest) return;
@@ -434,7 +445,7 @@ export const FlowView: React.FC<FlowViewProps> = ({
     );
     if (frameEl) {
       try {
-        fitElementsSmooth([frameEl], 0.92, 340);
+        fitElementsSmooth([frameEl], 0.85, 348, 56, 72);
       } catch {}
     }
   }, [focusRequest, apiReady, excalidraw]);
@@ -459,27 +470,32 @@ export const FlowView: React.FC<FlowViewProps> = ({
 
     const appState = api.getAppState();
     const zoom = appState?.zoom?.value ?? 1;
-    const scrollX = appState?.scrollX ?? 0;
-    const scrollY = appState?.scrollY ?? 0;
-    const rect = containerRef.current?.getBoundingClientRect();
-    const offsetLeft = appState?.offsetLeft ?? rect?.left ?? 0;
-    const offsetTop = appState?.offsetTop ?? rect?.top ?? 0;
+    const canvasEl = containerRef.current?.querySelector("canvas");
+    const rect = canvasEl?.getBoundingClientRect() ?? containerRef.current?.getBoundingClientRect();
+    const { x: sceneX, y: sceneY } = viewportCoordsToSceneCoords(
+      { clientX: e.clientX, clientY: e.clientY },
+      {
+        zoom: appState?.zoom ?? { value: zoom },
+        offsetLeft: rect ? rect.left : (appState?.offsetLeft ?? 0),
+        offsetTop: rect ? rect.top : (appState?.offsetTop ?? 0),
+        scrollX: appState?.scrollX ?? 0,
+        scrollY: appState?.scrollY ?? 0,
+      },
+    );
 
-    const sceneX = (e.clientX - offsetLeft) / zoom - scrollX;
-    const sceneY = (e.clientY - offsetTop) / zoom - scrollY;
+    const els = decoratedElements;
+    const slop = Math.min(8, 3 / Math.max(0.2, zoom));
 
-    const els = excalidraw.elements ?? [];
-
-    // 1. Hit-test controls first
+    // 1. Hit-test visible controls first (with subtle zoom-aware hit padding)
     for (let i = els.length - 1; i >= 0; i--) {
       const el = els[i];
       const tapux = el.customData?.tapux;
       if (tapux?.role !== "control") continue;
       if (
-        sceneX >= el.x &&
-        sceneX <= el.x + el.width &&
-        sceneY >= el.y &&
-        sceneY <= el.y + el.height
+        sceneX >= el.x - slop &&
+        sceneX <= el.x + el.width + slop &&
+        sceneY >= el.y - slop &&
+        sceneY <= el.y + el.height + slop
       ) {
         onSelect({
           screenId: tapux.screenId,
@@ -494,7 +510,7 @@ export const FlowView: React.FC<FlowViewProps> = ({
       }
     }
 
-    // 2. Hit-test frames
+    // 2. Hit-test visible frames
     for (let i = els.length - 1; i >= 0; i--) {
       const el = els[i];
       const tapux = el.customData?.tapux;
@@ -682,6 +698,17 @@ export const FlowView: React.FC<FlowViewProps> = ({
           </div>
 
           <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+            {selection?.control && (
+              <button
+                type="button"
+                className="icon-btn bordered"
+                style={{ flexShrink: 0 }}
+                onClick={() => onSelect({ screenId: selectedScreen.id })}
+                title="返回整屏规则视图"
+              >
+                整屏
+              </button>
+            )}
             <button
               type="button"
               className="icon-btn bordered"
@@ -692,6 +719,44 @@ export const FlowView: React.FC<FlowViewProps> = ({
               <span>在 Play 中从此屏演练</span>
             </button>
           </div>
+
+          {!selection?.control && (() => {
+            const actionCtrls = selectedScreen.controls.filter(
+              (c) =>
+                !c.effectiveDisabled &&
+                selectedScreen.rules.some((r) => r.controlId === c.id),
+            );
+            if (actionCtrls.length === 0) return null;
+            return (
+              <div style={{ marginBottom: 8 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 5 }}>
+                  按控件聚焦连线（也可直接点画布控件）
+                </div>
+                <div className="sim-chip-row">
+                  {actionCtrls.slice(0, 10).map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="sim-chip"
+                      onClick={() =>
+                        onSelect({
+                          screenId: selectedScreen.id,
+                          control: {
+                            screenId: selectedScreen.id,
+                            controlId: c.id,
+                            controlType: c.type,
+                            label: c.label || c.id,
+                          },
+                        })
+                      }
+                    >
+                      {c.label || `#${c.id}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {selectedScreen.disabledControlIds.length > 0 && !selection?.control && (
             <div className="rule-card" style={{ marginBottom: 6, background: "#f8fafc" }}>
@@ -718,8 +783,8 @@ export const FlowView: React.FC<FlowViewProps> = ({
 
             {!selection?.control && selectedScreen.backRule && (
               <div className="rule-card">
-                <div className="mono" style={{ fontSize: 12 }}>
-                  {summarizeRule(selectedScreen.backRule)}
+                <div style={{ fontWeight: 500, color: "var(--ink-primary)" }}>
+                  {formatRuleReadable(selectedScreen.backRule, selectedScreen)}
                 </div>
               </div>
             )}

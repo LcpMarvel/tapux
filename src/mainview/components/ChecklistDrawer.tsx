@@ -46,7 +46,7 @@ export const ChecklistDrawer: React.FC<ChecklistDrawerProps> = ({
           <div style={{ fontWeight: 600, fontSize: 14 }}>自动验收清单</div>
           <div style={{ fontSize: 11.5, color: "var(--ink-muted)", marginTop: 2 }}>
             由交互规则自动派生 · 本地勾选进度{" "}
-            <span className="tabular">
+            <span className="tabular" style={{ whiteSpace: "nowrap" }}>
               {doneCount}/{checklist.items.length}
             </span>
           </div>

@@ -31,44 +31,52 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const activeItemRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    activeItemRef.current?.scrollIntoView({ block: "nearest" });
+  }, [activeIdx]);
+
   const allTargets = useMemo<QuickJumpTarget[]>(() => {
-    const items: QuickJumpTarget[] = [];
+    const screenItems: QuickJumpTarget[] = [];
+    const controlItems: QuickJumpTarget[] = [];
     for (const sId of graph.screenOrder) {
       const sc = graph.screens.get(sId);
       if (!sc) continue;
-      items.push({
+      screenItems.push({
         kind: "screen",
         screenId: sc.id,
         title: sc.stateName !== "default" ? `${sc.title} · ${sc.stateName}` : sc.title,
         subtitle: `#${sc.id} · ${sc.kind}${sc.isEntry ? " · 入口" : ""}`,
       });
-      for (const ctrl of sc.controls) {
-        if (ctrl.inherited || ctrl.type === "divider") continue;
-        items.push({
-          kind: "control",
-          screenId: sc.id,
-          title: ctrl.label || ctrl.id,
-          subtitle: `${ctrl.type}#${ctrl.id} @ #${sc.id}`,
-          control: {
+      if (mode === "flow") {
+        for (const ctrl of sc.controls) {
+          if (ctrl.inherited || ctrl.type === "divider") continue;
+          controlItems.push({
+            kind: "control",
             screenId: sc.id,
-            controlId: ctrl.id,
-            controlType: ctrl.type,
-            label: ctrl.label,
-          },
-        });
+            title: ctrl.label || ctrl.id,
+            subtitle: `${ctrl.type}#${ctrl.id} @ #${sc.id}`,
+            control: {
+              screenId: sc.id,
+              controlId: ctrl.id,
+              controlType: ctrl.type,
+              label: ctrl.label,
+            },
+          });
+        }
       }
     }
-    return items;
-  }, [graph]);
+    return [...screenItems, ...controlItems];
+  }, [graph, mode]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allTargets.slice(0, 14);
+    if (!q) return allTargets.slice(0, 18);
     return allTargets
       .filter(
         (t) =>
@@ -76,7 +84,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
           t.subtitle.toLowerCase().includes(q) ||
           t.screenId.toLowerCase().includes(q),
       )
-      .slice(0, 16);
+      .slice(0, 18);
   }, [allTargets, query]);
 
   useEffect(() => {
@@ -154,6 +162,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
             filtered.map((item, idx) => (
               <button
                 key={`${item.kind}-${item.screenId}-${item.control?.controlId ?? ""}-${idx}`}
+                ref={idx === activeIdx ? activeItemRef : undefined}
                 type="button"
                 className={`menu-item ${idx === activeIdx ? "active" : ""}`}
                 onMouseEnter={() => setActiveIdx(idx)}
@@ -193,7 +202,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
         >
           <span>↑↓ 选择 · Enter 跳转 · Esc 关闭</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <CornerDownLeft size={12} /> {mode === "flow" ? "定位并高亮规则" : "进入 Play 演练"}
+            <CornerDownLeft size={12} /> {mode === "flow" ? "定位并高亮规则" : "直接跳转该屏"}
           </span>
         </div>
       </div>

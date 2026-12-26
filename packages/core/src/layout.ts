@@ -1102,40 +1102,37 @@ export function routeFlowEdges(graph: ResolvedGraph, layout: LayoutResult): Rout
         [endX - startX, endY - startY],
       ];
     } else {
-      // Long-range cross-column arrow: route cleanly via top skyway bus above all swimlane headers!
+      // Long-range cross-column arrow: ALWAYS exit horizontally into the empty inter-column corridor,
+      // rise cleanly ABOVE all swimlane borders & headers (padTop=64 -> bus at minY - 86 - lane*22),
+      // travel along the top skyway, drop down the target's empty side corridor, and enter horizontally!
+      // This guarantees zero arrows ever cross any screen title or subtitle text.
       const lane = skywayLane++;
-      const topBusY = 72 - (lane % 7) * 24 - Math.floor(lane / 7) * 14;
-      const anchorShift = ((lane % 5) - 2) * 24;
+      const topRefY = Math.min(fromFrame.y, toFrame.y);
+      const topBusY = topRefY - 88 - (lane % 6) * 24 - Math.floor(lane / 6) * 14;
+      const goingLeft = colDelta < 0;
 
-      if (!fromScreen.variantOf && !toScreen.variantOf) {
-        startX = fromFrame.x + fromFrame.width * 0.5 + anchorShift;
-        startY = fromFrame.y;
-        const endX = toFrame.x + toFrame.width * 0.5 - anchorShift;
-        const endY = toFrame.y;
-        points = [
-          [0, 0],
-          [0, topBusY - startY],
-          [endX - startX, topBusY - startY],
-          [endX - startX, endY - startY],
-        ];
-      } else {
-        // Exit toward target direction cleanly outside swimlane border (+/-48px)
-        const goingLeft = colDelta < 0;
-        startX = goingLeft ? fromFrame.x : fromFrame.x + fromFrame.width;
-        startY = fromCtrl ? fromCtrl.y + fromCtrl.height / 2 : fromFrame.y + fromFrame.height * 0.45;
-        const exitGutterX = goingLeft ? startX - 48 - (lane % 3) * 16 : startX + 48 + (lane % 3) * 16;
-        const endX = goingLeft ? toFrame.x + toFrame.width : toFrame.x;
-        const endY = toFrame.y + 44 + (lane % 3) * 22;
-        const entryGutterX = goingLeft ? endX + 48 + (lane % 3) * 16 : endX - 48 - (lane % 3) * 16;
-        points = [
-          [0, 0],
-          [exitGutterX - startX, 0],
-          [exitGutterX - startX, topBusY - startY],
-          [entryGutterX - startX, topBusY - startY],
-          [entryGutterX - startX, endY - startY],
-          [endX - startX, endY - startY],
-        ];
-      }
+      startX = goingLeft ? fromFrame.x : fromFrame.x + fromFrame.width;
+      startY = fromCtrl
+        ? fromCtrl.y + fromCtrl.height / 2
+        : fromFrame.y + Math.min(fromFrame.height * 0.35, 96) + (lane % 4) * 22;
+      const exitGutterX = goingLeft
+        ? startX - 40 - (lane % 3) * 14
+        : startX + 40 + (lane % 3) * 14;
+
+      const endX = goingLeft ? toFrame.x + toFrame.width : toFrame.x;
+      const endY = toFrame.y + 44 + (lane % 4) * 24;
+      const entryGutterX = goingLeft
+        ? endX + 40 + (lane % 3) * 14
+        : endX - 40 - (lane % 3) * 14;
+
+      points = [
+        [0, 0],
+        [exitGutterX - startX, 0],
+        [exitGutterX - startX, topBusY - startY],
+        [entryGutterX - startX, topBusY - startY],
+        [entryGutterX - startX, endY - startY],
+        [endX - startX, endY - startY],
+      ];
     }
 
     const strokeColor =

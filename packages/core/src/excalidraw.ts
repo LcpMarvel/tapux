@@ -503,17 +503,26 @@ function buildControlElements(
           customData,
         }),
       );
-      const displayLabel = disabled ? `${ctrl.label} (已禁用)` : ctrl.label;
-      const m = wrapText(displayLabel, box.width - 24, 14);
+      // Avoid mid-word "(已禁/用)" line-wrap inside narrow side-by-side buttons:
+      // only append "(已禁用)" when it fits cleanly on a single line; dashed border + muted fill already signals disabled.
+      const fullDisabledLabel = `${ctrl.label} (已禁用)`;
+      const innerBtnW = Math.max(40, box.width - 20);
+      const displayLabel = disabled
+        ? estimateTextWidth(fullDisabledLabel, 13.5) <= innerBtnW
+          ? fullDisabledLabel
+          : truncateText(ctrl.label, innerBtnW, 13.5)
+        : ctrl.label;
+      const btnFontSize = disabled && displayLabel === fullDisabledLabel ? 13 : 14;
+      const m = wrapText(displayLabel, innerBtnW, btnFontSize);
       els.push(
         makeTextEl(
           `${baseId}-t`,
-          box.x + 12,
+          box.x + 10,
           box.y + Math.max(10, (box.height - m.height) / 2),
-          box.width - 24,
+          innerBtnW,
           m.height,
           m.lines.join("\n"),
-          { fontSize: 14, color: textColor, align: "center", frameId },
+          { fontSize: btnFontSize, color: textColor, align: "center", frameId },
         ),
       );
       break;

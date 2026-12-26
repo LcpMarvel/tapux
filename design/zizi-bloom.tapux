@@ -219,7 +219,7 @@
       "x": 3936,
       "y": 96,
       "width": 368,
-      "height": 4047,
+      "height": 4099,
       "angle": 0,
       "strokeColor": "#cbd5e1",
       "backgroundColor": "#edf2f7",
@@ -429,7 +429,7 @@
       "x": 3376,
       "y": 96,
       "width": 368,
-      "height": 2328,
+      "height": 2276,
       "angle": 0,
       "strokeColor": "#cbd5e1",
       "backgroundColor": "#edf2f7",
@@ -534,7 +534,7 @@
       "x": 1716,
       "y": 96,
       "width": 368,
-      "height": 2934,
+      "height": 2858,
       "angle": 0,
       "strokeColor": "#cbd5e1",
       "backgroundColor": "#edf2f7",
@@ -639,7 +639,7 @@
       "x": 616,
       "y": 96,
       "width": 348,
-      "height": 1336,
+      "height": 1286,
       "angle": 0,
       "strokeColor": "#c4b5fd",
       "backgroundColor": "#f5f3ff",
@@ -744,7 +744,7 @@
       "x": 2276,
       "y": 96,
       "width": 348,
-      "height": 1756,
+      "height": 1714,
       "angle": 0,
       "strokeColor": "#c4b5fd",
       "backgroundColor": "#f5f3ff",
@@ -1880,9 +1880,9 @@
     {
       "id": "tapux-ctrl-home-go_search-t",
       "type": "text",
-      "x": 112,
+      "x": 110,
       "y": 342,
-      "width": 256,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -2036,9 +2036,9 @@
     {
       "id": "tapux-ctrl-home-unit1_print-t",
       "type": "text",
-      "x": 112,
+      "x": 110,
       "y": 434,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -2114,9 +2114,9 @@
     {
       "id": "tapux-ctrl-home-unit1_play-t",
       "type": "text",
-      "x": 256,
+      "x": 254,
       "y": 434,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -2630,9 +2630,9 @@
     {
       "id": "tapux-ctrl-home-unlock_u2-t",
       "type": "text",
-      "x": 112,
+      "x": 110,
       "y": 650,
-      "width": 256,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -2708,9 +2708,9 @@
     {
       "id": "tapux-ctrl-home-nav_home-t",
       "type": "text",
-      "x": 112,
+      "x": 110,
       "y": 706,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -2786,9 +2786,9 @@
     {
       "id": "tapux-ctrl-home-nav_fav-t",
       "type": "text",
-      "x": 207,
+      "x": 205,
       "y": 706,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -2864,9 +2864,9 @@
     {
       "id": "tapux-ctrl-home-nav_my-t",
       "type": "text",
-      "x": 303,
+      "x": 301,
       "y": 706,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -3169,7 +3169,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -3467,9 +3468,9 @@
     {
       "id": "tapux-ctrl-search-clear_q-t",
       "type": "text",
-      "x": 2872,
+      "x": 2870,
       "y": 292,
-      "width": 256,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -3905,7 +3906,8 @@
             "hide": [
               "res_bo1",
               "res_bo2"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -4271,9 +4273,9 @@
     {
       "id": "tapux-ctrl-search:empty-clear_q-t",
       "type": "text",
-      "x": 2872,
+      "x": 2870,
       "y": 800,
-      "width": 256,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -4843,7 +4845,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -5459,9 +5462,9 @@
     {
       "id": "tapux-ctrl-detail-play_char-t",
       "type": "text",
-      "x": 3992,
+      "x": 3990,
       "y": 519,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -5537,9 +5540,9 @@
     {
       "id": "tapux-ctrl-detail-play_lesson-t",
       "type": "text",
-      "x": 4136,
+      "x": 4134,
       "y": 519,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -5778,9 +5781,9 @@
     {
       "id": "tapux-ctrl-detail-play_sense1-t",
       "type": "text",
-      "x": 3992,
+      "x": 3990,
       "y": 672,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -5856,9 +5859,9 @@
     {
       "id": "tapux-ctrl-detail-tip_ymsh-t",
       "type": "text",
-      "x": 4136,
+      "x": 4134,
       "y": 672,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -5933,7 +5936,7 @@
       "x": 3960,
       "y": 860,
       "width": 320,
-      "height": 670,
+      "height": 722,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -5975,7 +5978,7 @@
                 "id": "badge_1",
                 "type": "badge",
                 "label": "伴读播放中 · 高亮跟随",
-                "before": "play_char"
+                "after": "play_char"
               },
               {
                 "id": "play_char",
@@ -6079,7 +6082,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -6090,7 +6094,7 @@
       "x": 3960,
       "y": 860,
       "width": 320,
-      "height": 670,
+      "height": 722,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -6720,10 +6724,88 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-detail:playing-badge_1",
+      "id": "tapux-ctrl-detail:playing-play_char",
       "type": "rectangle",
       "x": 3980,
       "y": 1209,
+      "width": 280,
+      "height": 40,
+      "angle": 0,
+      "strokeColor": "#1e293b",
+      "backgroundColor": "#1e293b",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-detail:playing",
+      "index": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 1016860826,
+      "version": 1,
+      "versionNonce": 509498653,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "control",
+          "screenId": "detail:playing",
+          "controlId": "play_char",
+          "controlType": "button",
+          "label": "暂停朗读"
+        }
+      }
+    },
+    {
+      "id": "tapux-ctrl-detail:playing-play_char-t",
+      "type": "text",
+      "x": 3990,
+      "y": 1219,
+      "width": 260,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#ffffff",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-detail:playing",
+      "index": null,
+      "roundness": null,
+      "seed": 513781769,
+      "version": 1,
+      "versionNonce": 259168916,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "暂停朗读",
+      "originalText": "暂停朗读",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "id": "tapux-ctrl-detail:playing-badge_1",
+      "type": "rectangle",
+      "x": 3980,
+      "y": 1261,
       "width": 152,
       "height": 26,
       "angle": 0,
@@ -6764,7 +6846,7 @@
       "id": "tapux-ctrl-detail:playing-badge_1-t",
       "type": "text",
       "x": 3988,
-      "y": 1214,
+      "y": 1266,
       "width": 136,
       "height": 16,
       "angle": 0,
@@ -6798,89 +6880,11 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-detail:playing-play_char",
-      "type": "rectangle",
-      "x": 3980,
-      "y": 1249,
-      "width": 136,
-      "height": 40,
-      "angle": 0,
-      "strokeColor": "#1e293b",
-      "backgroundColor": "#1e293b",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:playing",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 8
-      },
-      "seed": 1016860826,
-      "version": 1,
-      "versionNonce": 509498653,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "customData": {
-        "tapux": {
-          "version": 1,
-          "role": "control",
-          "screenId": "detail:playing",
-          "controlId": "play_char",
-          "controlType": "button",
-          "label": "暂停朗读"
-        }
-      }
-    },
-    {
-      "id": "tapux-ctrl-detail:playing-play_char-t",
-      "type": "text",
-      "x": 3992,
-      "y": 1259,
-      "width": 112,
-      "height": 20,
-      "angle": 0,
-      "strokeColor": "#ffffff",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-detail:playing",
-      "index": null,
-      "roundness": null,
-      "seed": 513781769,
-      "version": 1,
-      "versionNonce": 259168916,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "暂停朗读",
-      "originalText": "暂停朗读",
-      "fontSize": 14,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-detail:playing-play_lesson",
       "type": "rectangle",
-      "x": 4124,
-      "y": 1249,
-      "width": 136,
+      "x": 3980,
+      "y": 1301,
+      "width": 280,
       "height": 40,
       "angle": 0,
       "strokeColor": "#1e293b",
@@ -6919,9 +6923,9 @@
     {
       "id": "tapux-ctrl-detail:playing-play_lesson-t",
       "type": "text",
-      "x": 4136,
-      "y": 1259,
-      "width": 112,
+      "x": 3990,
+      "y": 1311,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -6957,7 +6961,7 @@
       "id": "tapux-ctrl-detail:playing-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 1307,
+      "y": 1359,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -7005,7 +7009,7 @@
       "id": "tapux-ctrl-detail:playing-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 1325,
+      "y": 1377,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -7046,7 +7050,7 @@
       "id": "tapux-ctrl-detail:playing-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 1335,
+      "y": 1387,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -7083,7 +7087,7 @@
       "id": "tapux-ctrl-detail:playing-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 1357,
+      "y": 1409,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -7120,7 +7124,7 @@
       "id": "tapux-ctrl-detail:playing-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 1402,
+      "y": 1454,
       "width": 136,
       "height": 58,
       "angle": 0,
@@ -7160,9 +7164,9 @@
     {
       "id": "tapux-ctrl-detail:playing-play_sense1-t",
       "type": "text",
-      "x": 3992,
-      "y": 1421,
-      "width": 112,
+      "x": 3990,
+      "y": 1473,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -7198,7 +7202,7 @@
       "id": "tapux-ctrl-detail:playing-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 1402,
+      "y": 1454,
       "width": 136,
       "height": 58,
       "angle": 0,
@@ -7238,9 +7242,9 @@
     {
       "id": "tapux-ctrl-detail:playing-tip_ymsh-t",
       "type": "text",
-      "x": 4136,
-      "y": 1412,
-      "width": 112,
+      "x": 4134,
+      "y": 1464,
+      "width": 116,
       "height": 40,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -7276,7 +7280,7 @@
       "id": "tapux-frame-detail:playing-footer",
       "type": "text",
       "x": 3976,
-      "y": 1502,
+      "y": 1554,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -7313,7 +7317,7 @@
       "id": "tapux-frame-detail:paused",
       "type": "frame",
       "x": 3960,
-      "y": 1618,
+      "y": 1670,
       "width": 320,
       "height": 756,
       "angle": 0,
@@ -7439,7 +7443,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -7448,7 +7453,7 @@
       "id": "tapux-frame-detail:paused-bg",
       "type": "rectangle",
       "x": 3960,
-      "y": 1618,
+      "y": 1670,
       "width": 320,
       "height": 756,
       "angle": 0,
@@ -7486,7 +7491,7 @@
       "id": "tapux-frame-detail:paused-hdr",
       "type": "rectangle",
       "x": 3960,
-      "y": 1618,
+      "y": 1670,
       "width": 320,
       "height": 54,
       "angle": 0,
@@ -7514,7 +7519,7 @@
       "id": "tapux-frame-detail:paused-title",
       "type": "text",
       "x": 3976,
-      "y": 1634,
+      "y": 1686,
       "width": 224,
       "height": 22,
       "angle": 0,
@@ -7551,7 +7556,7 @@
       "id": "tapux-frame-detail:paused-badge-bg",
       "type": "rectangle",
       "x": 4206,
-      "y": 1632,
+      "y": 1684,
       "width": 62,
       "height": 22,
       "angle": 0,
@@ -7582,7 +7587,7 @@
       "id": "tapux-frame-detail:paused-badge-txt",
       "type": "text",
       "x": 4210,
-      "y": 1636,
+      "y": 1688,
       "width": 54,
       "height": 15,
       "angle": 0,
@@ -7619,7 +7624,7 @@
       "id": "tapux-ctrl-detail:paused-heading_1",
       "type": "text",
       "x": 3980,
-      "y": 1688,
+      "y": 1740,
       "width": 280,
       "height": 25,
       "angle": 0,
@@ -7666,7 +7671,7 @@
       "id": "tapux-ctrl-detail:paused-tianzige",
       "type": "rectangle",
       "x": 3980,
-      "y": 1729,
+      "y": 1781,
       "width": 280,
       "height": 104,
       "angle": 0,
@@ -7707,7 +7712,7 @@
       "id": "tapux-ctrl-detail:paused-tianzige-t",
       "type": "text",
       "x": 3992,
-      "y": 1772,
+      "y": 1824,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -7744,7 +7749,7 @@
       "id": "tapux-ctrl-detail:paused-reading-lbl",
       "type": "text",
       "x": 3980,
-      "y": 1845,
+      "y": 1897,
       "width": 280,
       "height": 16,
       "angle": 0,
@@ -7781,7 +7786,7 @@
       "id": "tapux-ctrl-detail:paused-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 1865,
+      "y": 1917,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -7822,7 +7827,7 @@
       "id": "tapux-ctrl-detail:paused-reading-tab-0-t",
       "type": "text",
       "x": 3987,
-      "y": 1875,
+      "y": 1927,
       "width": 130,
       "height": 16,
       "angle": 0,
@@ -7859,7 +7864,7 @@
       "id": "tapux-ctrl-detail:paused-reading-tab-1",
       "type": "rectangle",
       "x": 4120,
-      "y": 1869,
+      "y": 1921,
       "width": 136,
       "height": 32,
       "angle": 0,
@@ -7890,7 +7895,7 @@
       "id": "tapux-ctrl-detail:paused-reading-tab-1-t",
       "type": "text",
       "x": 4123,
-      "y": 1875,
+      "y": 1927,
       "width": 130,
       "height": 16,
       "angle": 0,
@@ -7927,7 +7932,7 @@
       "id": "tapux-ctrl-detail:paused-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 1917,
+      "y": 1969,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -7968,7 +7973,7 @@
       "id": "tapux-ctrl-detail:paused-star-t",
       "type": "text",
       "x": 3992,
-      "y": 1927,
+      "y": 1979,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -8005,7 +8010,7 @@
       "id": "tapux-ctrl-detail:paused-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 1917,
+      "y": 1969,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -8046,7 +8051,7 @@
       "id": "tapux-ctrl-detail:paused-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 1927,
+      "y": 1979,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -8083,7 +8088,7 @@
       "id": "tapux-ctrl-detail:paused-badge_1",
       "type": "rectangle",
       "x": 3980,
-      "y": 1967,
+      "y": 2019,
       "width": 72,
       "height": 26,
       "angle": 0,
@@ -8124,7 +8129,7 @@
       "id": "tapux-ctrl-detail:paused-badge_1-t",
       "type": "text",
       "x": 3988,
-      "y": 1972,
+      "y": 2024,
       "width": 56,
       "height": 16,
       "angle": 0,
@@ -8161,7 +8166,7 @@
       "id": "tapux-ctrl-detail:paused-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2007,
+      "y": 2059,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -8201,9 +8206,9 @@
     {
       "id": "tapux-ctrl-detail:paused-play_char-t",
       "type": "text",
-      "x": 3992,
-      "y": 2017,
-      "width": 256,
+      "x": 3990,
+      "y": 2069,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -8239,7 +8244,7 @@
       "id": "tapux-ctrl-detail:paused-restart_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2059,
+      "y": 2111,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -8279,9 +8284,9 @@
     {
       "id": "tapux-ctrl-detail:paused-restart_char-t",
       "type": "text",
-      "x": 3992,
-      "y": 2069,
-      "width": 256,
+      "x": 3990,
+      "y": 2121,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -8317,7 +8322,7 @@
       "id": "tapux-ctrl-detail:paused-play_lesson",
       "type": "rectangle",
       "x": 3980,
-      "y": 2111,
+      "y": 2163,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -8357,9 +8362,9 @@
     {
       "id": "tapux-ctrl-detail:paused-play_lesson-t",
       "type": "text",
-      "x": 3992,
-      "y": 2121,
-      "width": 256,
+      "x": 3990,
+      "y": 2173,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -8395,7 +8400,7 @@
       "id": "tapux-ctrl-detail:paused-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 2169,
+      "y": 2221,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -8443,7 +8448,7 @@
       "id": "tapux-ctrl-detail:paused-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2187,
+      "y": 2239,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -8484,7 +8489,7 @@
       "id": "tapux-ctrl-detail:paused-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 2197,
+      "y": 2249,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -8521,7 +8526,7 @@
       "id": "tapux-ctrl-detail:paused-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 2219,
+      "y": 2271,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -8558,7 +8563,7 @@
       "id": "tapux-ctrl-detail:paused-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2264,
+      "y": 2316,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -8598,9 +8603,9 @@
     {
       "id": "tapux-ctrl-detail:paused-play_sense1-t",
       "type": "text",
-      "x": 3992,
-      "y": 2274,
-      "width": 112,
+      "x": 3990,
+      "y": 2326,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -8636,7 +8641,7 @@
       "id": "tapux-ctrl-detail:paused-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 2264,
+      "y": 2316,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -8676,9 +8681,9 @@
     {
       "id": "tapux-ctrl-detail:paused-tip_ymsh-t",
       "type": "text",
-      "x": 4136,
-      "y": 2274,
-      "width": 112,
+      "x": 4134,
+      "y": 2326,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -8714,7 +8719,7 @@
       "id": "tapux-frame-detail:paused-footer",
       "type": "text",
       "x": 3976,
-      "y": 2346,
+      "y": 2398,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -8751,7 +8756,7 @@
       "id": "tapux-frame-detail:paused_tip",
       "type": "frame",
       "x": 3960,
-      "y": 2462,
+      "y": 2514,
       "width": 320,
       "height": 885,
       "angle": 0,
@@ -8886,7 +8891,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -8895,7 +8901,7 @@
       "id": "tapux-frame-detail:paused_tip-bg",
       "type": "rectangle",
       "x": 3960,
-      "y": 2462,
+      "y": 2514,
       "width": 320,
       "height": 885,
       "angle": 0,
@@ -8933,7 +8939,7 @@
       "id": "tapux-frame-detail:paused_tip-hdr",
       "type": "rectangle",
       "x": 3960,
-      "y": 2462,
+      "y": 2514,
       "width": 320,
       "height": 54,
       "angle": 0,
@@ -8961,7 +8967,7 @@
       "id": "tapux-frame-detail:paused_tip-title",
       "type": "text",
       "x": 3976,
-      "y": 2478,
+      "y": 2530,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -8998,7 +9004,7 @@
       "id": "tapux-frame-detail:paused_tip-badge-bg",
       "type": "rectangle",
       "x": 4196,
-      "y": 2476,
+      "y": 2528,
       "width": 72,
       "height": 22,
       "angle": 0,
@@ -9029,7 +9035,7 @@
       "id": "tapux-frame-detail:paused_tip-badge-txt",
       "type": "text",
       "x": 4200,
-      "y": 2480,
+      "y": 2532,
       "width": 64,
       "height": 15,
       "angle": 0,
@@ -9066,7 +9072,7 @@
       "id": "tapux-ctrl-detail:paused_tip-heading_1",
       "type": "text",
       "x": 3980,
-      "y": 2532,
+      "y": 2584,
       "width": 280,
       "height": 25,
       "angle": 0,
@@ -9113,7 +9119,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tianzige",
       "type": "rectangle",
       "x": 3980,
-      "y": 2573,
+      "y": 2625,
       "width": 280,
       "height": 104,
       "angle": 0,
@@ -9154,7 +9160,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tianzige-t",
       "type": "text",
       "x": 3992,
-      "y": 2616,
+      "y": 2668,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -9191,7 +9197,7 @@
       "id": "tapux-ctrl-detail:paused_tip-reading-lbl",
       "type": "text",
       "x": 3980,
-      "y": 2689,
+      "y": 2741,
       "width": 280,
       "height": 16,
       "angle": 0,
@@ -9228,7 +9234,7 @@
       "id": "tapux-ctrl-detail:paused_tip-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 2709,
+      "y": 2761,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -9269,7 +9275,7 @@
       "id": "tapux-ctrl-detail:paused_tip-reading-tab-0-t",
       "type": "text",
       "x": 3987,
-      "y": 2719,
+      "y": 2771,
       "width": 130,
       "height": 16,
       "angle": 0,
@@ -9306,7 +9312,7 @@
       "id": "tapux-ctrl-detail:paused_tip-reading-tab-1",
       "type": "rectangle",
       "x": 4120,
-      "y": 2713,
+      "y": 2765,
       "width": 136,
       "height": 32,
       "angle": 0,
@@ -9337,7 +9343,7 @@
       "id": "tapux-ctrl-detail:paused_tip-reading-tab-1-t",
       "type": "text",
       "x": 4123,
-      "y": 2719,
+      "y": 2771,
       "width": 130,
       "height": 16,
       "angle": 0,
@@ -9374,7 +9380,7 @@
       "id": "tapux-ctrl-detail:paused_tip-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 2761,
+      "y": 2813,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -9415,7 +9421,7 @@
       "id": "tapux-ctrl-detail:paused_tip-star-t",
       "type": "text",
       "x": 3992,
-      "y": 2771,
+      "y": 2823,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -9452,7 +9458,7 @@
       "id": "tapux-ctrl-detail:paused_tip-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 2761,
+      "y": 2813,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -9493,7 +9499,7 @@
       "id": "tapux-ctrl-detail:paused_tip-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 2771,
+      "y": 2823,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -9530,7 +9536,7 @@
       "id": "tapux-ctrl-detail:paused_tip-badge_1",
       "type": "rectangle",
       "x": 3980,
-      "y": 2811,
+      "y": 2863,
       "width": 150,
       "height": 26,
       "angle": 0,
@@ -9571,7 +9577,7 @@
       "id": "tapux-ctrl-detail:paused_tip-badge_1-t",
       "type": "text",
       "x": 3988,
-      "y": 2816,
+      "y": 2868,
       "width": 134,
       "height": 16,
       "angle": 0,
@@ -9608,7 +9614,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2851,
+      "y": 2903,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -9648,9 +9654,9 @@
     {
       "id": "tapux-ctrl-detail:paused_tip-play_char-t",
       "type": "text",
-      "x": 3992,
-      "y": 2861,
-      "width": 256,
+      "x": 3990,
+      "y": 2913,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -9686,7 +9692,7 @@
       "id": "tapux-ctrl-detail:paused_tip-restart_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 2903,
+      "y": 2955,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -9726,9 +9732,9 @@
     {
       "id": "tapux-ctrl-detail:paused_tip-restart_char-t",
       "type": "text",
-      "x": 3992,
-      "y": 2913,
-      "width": 256,
+      "x": 3990,
+      "y": 2965,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -9764,7 +9770,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_lesson",
       "type": "rectangle",
       "x": 3980,
-      "y": 2955,
+      "y": 3007,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -9804,9 +9810,9 @@
     {
       "id": "tapux-ctrl-detail:paused_tip-play_lesson-t",
       "type": "text",
-      "x": 3992,
-      "y": 2965,
-      "width": 256,
+      "x": 3990,
+      "y": 3017,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -9842,7 +9848,7 @@
       "id": "tapux-ctrl-detail:paused_tip-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 3013,
+      "y": 3065,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -9890,7 +9896,7 @@
       "id": "tapux-ctrl-detail:paused_tip-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3031,
+      "y": 3083,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -9931,7 +9937,7 @@
       "id": "tapux-ctrl-detail:paused_tip-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 3041,
+      "y": 3093,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -9968,7 +9974,7 @@
       "id": "tapux-ctrl-detail:paused_tip-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 3063,
+      "y": 3115,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -10005,7 +10011,7 @@
       "id": "tapux-ctrl-detail:paused_tip-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3108,
+      "y": 3160,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -10045,9 +10051,9 @@
     {
       "id": "tapux-ctrl-detail:paused_tip-play_sense1-t",
       "type": "text",
-      "x": 3992,
-      "y": 3118,
-      "width": 112,
+      "x": 3990,
+      "y": 3170,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -10083,7 +10089,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 3108,
+      "y": 3160,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -10123,9 +10129,9 @@
     {
       "id": "tapux-ctrl-detail:paused_tip-tip_ymsh-t",
       "type": "text",
-      "x": 4136,
-      "y": 3118,
-      "width": 112,
+      "x": 4134,
+      "y": 3170,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -10161,7 +10167,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_card",
       "type": "rectangle",
       "x": 3980,
-      "y": 3160,
+      "y": 3212,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -10202,7 +10208,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_card-t",
       "type": "text",
       "x": 3992,
-      "y": 3170,
+      "y": 3222,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -10239,7 +10245,7 @@
       "id": "tapux-ctrl-detail:paused_tip-tip_card-sub",
       "type": "text",
       "x": 3992,
-      "y": 3192,
+      "y": 3244,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -10276,7 +10282,7 @@
       "id": "tapux-ctrl-detail:paused_tip-close_tip",
       "type": "rectangle",
       "x": 3980,
-      "y": 3237,
+      "y": 3289,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -10316,9 +10322,9 @@
     {
       "id": "tapux-ctrl-detail:paused_tip-close_tip-t",
       "type": "text",
-      "x": 3992,
-      "y": 3247,
-      "width": 256,
+      "x": 3990,
+      "y": 3299,
+      "width": 260,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -10354,7 +10360,7 @@
       "id": "tapux-frame-detail:paused_tip-footer",
       "type": "text",
       "x": 3976,
-      "y": 3319,
+      "y": 3371,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -10391,7 +10397,7 @@
       "id": "tapux-frame-detail:audio_error",
       "type": "frame",
       "x": 3960,
-      "y": 3435,
+      "y": 3487,
       "width": 320,
       "height": 682,
       "angle": 0,
@@ -10464,7 +10470,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -10473,7 +10480,7 @@
       "id": "tapux-frame-detail:audio_error-bg",
       "type": "rectangle",
       "x": 3960,
-      "y": 3435,
+      "y": 3487,
       "width": 320,
       "height": 682,
       "angle": 0,
@@ -10511,7 +10518,7 @@
       "id": "tapux-frame-detail:audio_error-hdr",
       "type": "rectangle",
       "x": 3960,
-      "y": 3435,
+      "y": 3487,
       "width": 320,
       "height": 54,
       "angle": 0,
@@ -10539,7 +10546,7 @@
       "id": "tapux-frame-detail:audio_error-title",
       "type": "text",
       "x": 3976,
-      "y": 3451,
+      "y": 3503,
       "width": 208,
       "height": 22,
       "angle": 0,
@@ -10576,7 +10583,7 @@
       "id": "tapux-frame-detail:audio_error-badge-bg",
       "type": "rectangle",
       "x": 4190,
-      "y": 3449,
+      "y": 3501,
       "width": 78,
       "height": 22,
       "angle": 0,
@@ -10607,7 +10614,7 @@
       "id": "tapux-frame-detail:audio_error-badge-txt",
       "type": "text",
       "x": 4194,
-      "y": 3453,
+      "y": 3505,
       "width": 70,
       "height": 15,
       "angle": 0,
@@ -10644,7 +10651,7 @@
       "id": "tapux-ctrl-detail:audio_error-heading_1",
       "type": "text",
       "x": 3980,
-      "y": 3505,
+      "y": 3557,
       "width": 280,
       "height": 25,
       "angle": 0,
@@ -10691,7 +10698,7 @@
       "id": "tapux-ctrl-detail:audio_error-tianzige",
       "type": "rectangle",
       "x": 3980,
-      "y": 3546,
+      "y": 3598,
       "width": 280,
       "height": 104,
       "angle": 0,
@@ -10732,7 +10739,7 @@
       "id": "tapux-ctrl-detail:audio_error-tianzige-t",
       "type": "text",
       "x": 3992,
-      "y": 3589,
+      "y": 3641,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -10769,7 +10776,7 @@
       "id": "tapux-ctrl-detail:audio_error-reading-lbl",
       "type": "text",
       "x": 3980,
-      "y": 3662,
+      "y": 3714,
       "width": 280,
       "height": 16,
       "angle": 0,
@@ -10806,7 +10813,7 @@
       "id": "tapux-ctrl-detail:audio_error-reading",
       "type": "rectangle",
       "x": 3980,
-      "y": 3682,
+      "y": 3734,
       "width": 280,
       "height": 40,
       "angle": 0,
@@ -10847,7 +10854,7 @@
       "id": "tapux-ctrl-detail:audio_error-reading-tab-0-t",
       "type": "text",
       "x": 3987,
-      "y": 3692,
+      "y": 3744,
       "width": 130,
       "height": 16,
       "angle": 0,
@@ -10884,7 +10891,7 @@
       "id": "tapux-ctrl-detail:audio_error-reading-tab-1",
       "type": "rectangle",
       "x": 4120,
-      "y": 3686,
+      "y": 3738,
       "width": 136,
       "height": 32,
       "angle": 0,
@@ -10915,7 +10922,7 @@
       "id": "tapux-ctrl-detail:audio_error-reading-tab-1-t",
       "type": "text",
       "x": 4123,
-      "y": 3692,
+      "y": 3744,
       "width": 130,
       "height": 16,
       "angle": 0,
@@ -10952,7 +10959,7 @@
       "id": "tapux-ctrl-detail:audio_error-star",
       "type": "rectangle",
       "x": 3980,
-      "y": 3734,
+      "y": 3786,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -10993,7 +11000,7 @@
       "id": "tapux-ctrl-detail:audio_error-star-t",
       "type": "text",
       "x": 3992,
-      "y": 3744,
+      "y": 3796,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -11030,7 +11037,7 @@
       "id": "tapux-ctrl-detail:audio_error-learned",
       "type": "rectangle",
       "x": 4124,
-      "y": 3734,
+      "y": 3786,
       "width": 136,
       "height": 38,
       "angle": 0,
@@ -11071,7 +11078,7 @@
       "id": "tapux-ctrl-detail:audio_error-learned-t",
       "type": "text",
       "x": 4136,
-      "y": 3744,
+      "y": 3796,
       "width": 112,
       "height": 18,
       "angle": 0,
@@ -11108,7 +11115,7 @@
       "id": "tapux-ctrl-detail:audio_error-text_1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3784,
+      "y": 3836,
       "width": 280,
       "height": 58,
       "angle": 0,
@@ -11149,7 +11156,7 @@
       "id": "tapux-ctrl-detail:audio_error-text_1-t",
       "type": "text",
       "x": 3992,
-      "y": 3793,
+      "y": 3845,
       "width": 256,
       "height": 40,
       "angle": 0,
@@ -11186,7 +11193,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_char",
       "type": "rectangle",
       "x": 3980,
-      "y": 3854,
+      "y": 3906,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11226,9 +11233,9 @@
     {
       "id": "tapux-ctrl-detail:audio_error-play_char-t",
       "type": "text",
-      "x": 3992,
-      "y": 3864,
-      "width": 112,
+      "x": 3990,
+      "y": 3916,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -11264,7 +11271,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_lesson",
       "type": "rectangle",
       "x": 4124,
-      "y": 3854,
+      "y": 3906,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11304,9 +11311,9 @@
     {
       "id": "tapux-ctrl-detail:audio_error-play_lesson-t",
       "type": "text",
-      "x": 4136,
-      "y": 3864,
-      "width": 112,
+      "x": 4134,
+      "y": 3916,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -11342,7 +11349,7 @@
       "id": "tapux-ctrl-detail:audio_error-divider_1",
       "type": "line",
       "x": 3980,
-      "y": 3912,
+      "y": 3964,
       "width": 280,
       "height": 0,
       "angle": 0,
@@ -11390,7 +11397,7 @@
       "id": "tapux-ctrl-detail:audio_error-sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 3930,
+      "y": 3982,
       "width": 280,
       "height": 65,
       "angle": 0,
@@ -11431,7 +11438,7 @@
       "id": "tapux-ctrl-detail:audio_error-sense1-t",
       "type": "text",
       "x": 3992,
-      "y": 3940,
+      "y": 3992,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -11468,7 +11475,7 @@
       "id": "tapux-ctrl-detail:audio_error-sense1-sub",
       "type": "text",
       "x": 3992,
-      "y": 3962,
+      "y": 4014,
       "width": 256,
       "height": 18,
       "angle": 0,
@@ -11505,7 +11512,7 @@
       "id": "tapux-ctrl-detail:audio_error-play_sense1",
       "type": "rectangle",
       "x": 3980,
-      "y": 4007,
+      "y": 4059,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11545,9 +11552,9 @@
     {
       "id": "tapux-ctrl-detail:audio_error-play_sense1-t",
       "type": "text",
-      "x": 3992,
-      "y": 4017,
-      "width": 112,
+      "x": 3990,
+      "y": 4069,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -11583,7 +11590,7 @@
       "id": "tapux-ctrl-detail:audio_error-tip_ymsh",
       "type": "rectangle",
       "x": 4124,
-      "y": 4007,
+      "y": 4059,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -11623,9 +11630,9 @@
     {
       "id": "tapux-ctrl-detail:audio_error-tip_ymsh-t",
       "type": "text",
-      "x": 4136,
-      "y": 4017,
-      "width": 112,
+      "x": 4134,
+      "y": 4069,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -11661,7 +11668,7 @@
       "id": "tapux-frame-detail:audio_error-footer",
       "type": "text",
       "x": 3976,
-      "y": 4089,
+      "y": 4141,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -11891,7 +11898,8 @@
                 "sharedId": "wx_tabbar",
                 "beforeControlIndex": 5
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -12232,9 +12240,9 @@
     {
       "id": "tapux-ctrl-favorites-fav_play-t",
       "type": "text",
-      "x": 1212,
+      "x": 1210,
       "y": 310,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -12310,9 +12318,9 @@
     {
       "id": "tapux-ctrl-favorites-fav_print-t",
       "type": "text",
-      "x": 1356,
+      "x": 1354,
       "y": 310,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -12544,9 +12552,9 @@
     {
       "id": "tapux-ctrl-favorites-nav_home-t",
       "type": "text",
-      "x": 1212,
+      "x": 1210,
       "y": 418,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -12622,9 +12630,9 @@
     {
       "id": "tapux-ctrl-favorites-nav_fav-t",
       "type": "text",
-      "x": 1307,
+      "x": 1305,
       "y": 418,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -12700,9 +12708,9 @@
     {
       "id": "tapux-ctrl-favorites-nav_my-t",
       "type": "text",
-      "x": 1403,
+      "x": 1401,
       "y": 418,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -12792,7 +12800,8 @@
             "hide": [
               "fav_xing",
               "fav_shuang"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -13201,9 +13210,9 @@
     {
       "id": "tapux-ctrl-favorites:empty-fav_play-t",
       "type": "text",
-      "x": 1212,
+      "x": 1210,
       "y": 818,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -13279,10 +13288,10 @@
     {
       "id": "tapux-ctrl-favorites:empty-fav_print-t",
       "type": "text",
-      "x": 1356,
+      "x": 1354,
       "y": 818,
-      "width": 112,
-      "height": 40,
+      "width": 116,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -13303,8 +13312,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "生成打印单（3）\n(已禁用)",
-      "originalText": "生成打印单（3）\n(已禁用)",
+      "text": "生成打印单（3）",
+      "originalText": "生成打印单（3）",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",
@@ -13357,9 +13366,9 @@
     {
       "id": "tapux-ctrl-favorites:empty-nav_home-t",
       "type": "text",
-      "x": 1212,
+      "x": 1210,
       "y": 974,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -13435,9 +13444,9 @@
     {
       "id": "tapux-ctrl-favorites:empty-nav_fav-t",
       "type": "text",
-      "x": 1307,
+      "x": 1305,
       "y": 974,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -13513,9 +13522,9 @@
     {
       "id": "tapux-ctrl-favorites:empty-nav_my-t",
       "type": "text",
-      "x": 1403,
+      "x": 1401,
       "y": 974,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -13853,7 +13862,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -14391,9 +14401,9 @@
     {
       "id": "tapux-ctrl-print-save_img-t",
       "type": "text",
-      "x": 3432,
+      "x": 3430,
       "y": 496,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -14469,9 +14479,9 @@
     {
       "id": "tapux-ctrl-print-export_pdf-t",
       "type": "text",
-      "x": 3576,
+      "x": 3574,
       "y": 496,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -14625,7 +14635,8 @@
             "disable": [
               "save_img",
               "export_pdf"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -15231,10 +15242,10 @@
     {
       "id": "tapux-ctrl-print:exporting-save_img-t",
       "type": "text",
-      "x": 3432,
+      "x": 3430,
       "y": 1020,
-      "width": 112,
-      "height": 40,
+      "width": 116,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -15255,8 +15266,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "存为长图 (已禁\n用)",
-      "originalText": "存为长图 (已禁\n用)",
+      "text": "存为长图",
+      "originalText": "存为长图",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",
@@ -15309,10 +15320,10 @@
     {
       "id": "tapux-ctrl-print:exporting-export_pdf-t",
       "type": "text",
-      "x": 3576,
+      "x": 3574,
       "y": 1020,
-      "width": 112,
-      "height": 40,
+      "width": 116,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -15333,8 +15344,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "导出 PDF / 打印\n(已禁用)",
-      "originalText": "导出 PDF / 打印\n(已禁用)",
+      "text": "导出 PDF / 打印",
+      "originalText": "导出 PDF / 打印",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",
@@ -15489,7 +15500,8 @@
                 "tone": "success"
               }
             ],
-            "rules": []
+            "rules": [],
+            "isEntry": false
           }
         }
       }
@@ -16173,9 +16185,9 @@
     {
       "id": "tapux-ctrl-print:exported-save_img-t",
       "type": "text",
-      "x": 3432,
+      "x": 3430,
       "y": 1652,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -16251,9 +16263,9 @@
     {
       "id": "tapux-ctrl-print:exported-export_pdf-t",
       "type": "text",
-      "x": 3576,
+      "x": 3574,
       "y": 1652,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -16328,7 +16340,7 @@
       "x": 3400,
       "y": 1840,
       "width": 320,
-      "height": 558,
+      "height": 506,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -16399,7 +16411,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -16410,7 +16423,7 @@
       "x": 3400,
       "y": 1840,
       "width": 320,
-      "height": 558,
+      "height": 506,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -16962,88 +16975,10 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-print:limit_error-save_img",
-      "type": "rectangle",
-      "x": 3420,
-      "y": 2166,
-      "width": 280,
-      "height": 40,
-      "angle": 0,
-      "strokeColor": "#1e293b",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-print:limit_error",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 8
-      },
-      "seed": 1633664674,
-      "version": 1,
-      "versionNonce": 692470677,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "customData": {
-        "tapux": {
-          "version": 1,
-          "role": "control",
-          "screenId": "print:limit_error",
-          "controlId": "save_img",
-          "controlType": "button",
-          "label": "存为长图"
-        }
-      }
-    },
-    {
-      "id": "tapux-ctrl-print:limit_error-save_img-t",
-      "type": "text",
-      "x": 3432,
-      "y": 2176,
-      "width": 256,
-      "height": 20,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-print:limit_error",
-      "index": null,
-      "roundness": null,
-      "seed": 2111087825,
-      "version": 1,
-      "versionNonce": 930122956,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "存为长图",
-      "originalText": "存为长图",
-      "fontSize": 14,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-print:limit_error-text_1",
       "type": "rectangle",
       "x": 3420,
-      "y": 2218,
+      "y": 2166,
       "width": 280,
       "height": 58,
       "angle": 0,
@@ -17084,7 +17019,7 @@
       "id": "tapux-ctrl-print:limit_error-text_1-t",
       "type": "text",
       "x": 3432,
-      "y": 2227,
+      "y": 2175,
       "width": 256,
       "height": 40,
       "angle": 0,
@@ -17118,11 +17053,89 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-print:limit_error-export_pdf",
+      "id": "tapux-ctrl-print:limit_error-save_img",
       "type": "rectangle",
       "x": 3420,
-      "y": 2288,
-      "width": 280,
+      "y": 2236,
+      "width": 136,
+      "height": 40,
+      "angle": 0,
+      "strokeColor": "#1e293b",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-print:limit_error",
+      "index": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 1633664674,
+      "version": 1,
+      "versionNonce": 692470677,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "control",
+          "screenId": "print:limit_error",
+          "controlId": "save_img",
+          "controlType": "button",
+          "label": "存为长图"
+        }
+      }
+    },
+    {
+      "id": "tapux-ctrl-print:limit_error-save_img-t",
+      "type": "text",
+      "x": 3430,
+      "y": 2246,
+      "width": 116,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-print:limit_error",
+      "index": null,
+      "roundness": null,
+      "seed": 2111087825,
+      "version": 1,
+      "versionNonce": 930122956,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "存为长图",
+      "originalText": "存为长图",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "id": "tapux-ctrl-print:limit_error-export_pdf",
+      "type": "rectangle",
+      "x": 3564,
+      "y": 2236,
+      "width": 136,
       "height": 40,
       "angle": 0,
       "strokeColor": "#1e293b",
@@ -17161,9 +17174,9 @@
     {
       "id": "tapux-ctrl-print:limit_error-export_pdf-t",
       "type": "text",
-      "x": 3432,
-      "y": 2298,
-      "width": 256,
+      "x": 3574,
+      "y": 2246,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -17199,7 +17212,7 @@
       "id": "tapux-frame-print:limit_error-footer",
       "type": "text",
       "x": 3416,
-      "y": 2370,
+      "y": 2318,
       "width": 288,
       "height": 18,
       "angle": 0,
@@ -17405,7 +17418,8 @@
                 "sharedId": "wx_tabbar",
                 "beforeControlIndex": 6
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -18660,9 +18674,9 @@
     {
       "id": "tapux-ctrl-my-pay_my-t",
       "type": "text",
-      "x": 1772,
+      "x": 1770,
       "y": 622,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -18738,9 +18752,9 @@
     {
       "id": "tapux-ctrl-my-open_fb-t",
       "type": "text",
-      "x": 1916,
+      "x": 1914,
       "y": 622,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -18816,9 +18830,9 @@
     {
       "id": "tapux-ctrl-my-nav_home-t",
       "type": "text",
-      "x": 1772,
+      "x": 1770,
       "y": 678,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -18894,9 +18908,9 @@
     {
       "id": "tapux-ctrl-my-nav_fav-t",
       "type": "text",
-      "x": 1867,
+      "x": 1865,
       "y": 678,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -18972,9 +18986,9 @@
     {
       "id": "tapux-ctrl-my-nav_my-t",
       "type": "text",
-      "x": 1963,
+      "x": 1961,
       "y": 678,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -19090,7 +19104,8 @@
             ],
             "disable": [
               "pay_my"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -20413,10 +20428,10 @@
     {
       "id": "tapux-ctrl-my:paying-pay_my-t",
       "type": "text",
-      "x": 1772,
+      "x": 1770,
       "y": 1288,
-      "width": 112,
-      "height": 40,
+      "width": 116,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -20437,8 +20452,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "立即解锁 (已禁\n用)",
-      "originalText": "立即解锁 (已禁\n用)",
+      "text": "立即解锁",
+      "originalText": "立即解锁",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",
@@ -20491,9 +20506,9 @@
     {
       "id": "tapux-ctrl-my:paying-open_fb-t",
       "type": "text",
-      "x": 1916,
+      "x": 1914,
       "y": 1288,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -20569,9 +20584,9 @@
     {
       "id": "tapux-ctrl-my:paying-nav_home-t",
       "type": "text",
-      "x": 1772,
+      "x": 1770,
       "y": 1382,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -20647,9 +20662,9 @@
     {
       "id": "tapux-ctrl-my:paying-nav_fav-t",
       "type": "text",
-      "x": 1867,
+      "x": 1865,
       "y": 1382,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -20725,9 +20740,9 @@
     {
       "id": "tapux-ctrl-my:paying-nav_my-t",
       "type": "text",
-      "x": 1963,
+      "x": 1961,
       "y": 1382,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -20920,7 +20935,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -22321,9 +22337,9 @@
     {
       "id": "tapux-ctrl-my:pay_error-pay_my-t",
       "type": "text",
-      "x": 1772,
+      "x": 1770,
       "y": 2076,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -22399,9 +22415,9 @@
     {
       "id": "tapux-ctrl-my:pay_error-open_fb-t",
       "type": "text",
-      "x": 1916,
+      "x": 1914,
       "y": 2076,
-      "width": 112,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -22477,9 +22493,9 @@
     {
       "id": "tapux-ctrl-my:pay_error-nav_home-t",
       "type": "text",
-      "x": 1772,
+      "x": 1770,
       "y": 2132,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -22555,9 +22571,9 @@
     {
       "id": "tapux-ctrl-my:pay_error-nav_fav-t",
       "type": "text",
-      "x": 1867,
+      "x": 1865,
       "y": 2132,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -22633,9 +22649,9 @@
     {
       "id": "tapux-ctrl-my:pay_error-nav_my-t",
       "type": "text",
-      "x": 1963,
+      "x": 1961,
       "y": 2132,
-      "width": 65,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -22673,7 +22689,7 @@
       "x": 1740,
       "y": 2280,
       "width": 320,
-      "height": 724,
+      "height": 648,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -22725,7 +22741,8 @@
                 "tone": "success"
               }
             ],
-            "rules": []
+            "rules": [],
+            "isEntry": false
           }
         }
       }
@@ -22736,7 +22753,7 @@
       "x": 1740,
       "y": 2280,
       "width": 320,
-      "height": 724,
+      "height": 648,
       "angle": 0,
       "strokeColor": "#94a3b8",
       "backgroundColor": "#ffffff",
@@ -22902,125 +22919,10 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-my:unlocked-s_bloom",
-      "type": "rectangle",
-      "x": 1760,
-      "y": 2348,
-      "width": 280,
-      "height": 64,
-      "angle": 0,
-      "strokeColor": "#cbd5e1",
-      "backgroundColor": "#f8fafc",
-      "fillStyle": "solid",
-      "strokeWidth": 1.25,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-my:unlocked",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 8
-      },
-      "seed": 1006432650,
-      "version": 1,
-      "versionNonce": 1708398779,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "customData": {
-        "tapux": {
-          "version": 1,
-          "role": "control",
-          "screenId": "my:unlocked",
-          "controlId": "s_bloom",
-          "controlType": "stat",
-          "label": "累计开花"
-        }
-      }
-    },
-    {
-      "id": "tapux-ctrl-my:unlocked-s_bloom-lbl",
-      "type": "text",
-      "x": 1772,
-      "y": 2358,
-      "width": 256,
-      "height": 15,
-      "angle": 0,
-      "strokeColor": "#64748b",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-my:unlocked",
-      "index": null,
-      "roundness": null,
-      "seed": 1924728225,
-      "version": 1,
-      "versionNonce": 723298492,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "累计开花",
-      "originalText": "累计开花",
-      "fontSize": 11,
-      "fontFamily": 2,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
-      "id": "tapux-ctrl-my:unlocked-s_bloom-val",
-      "type": "text",
-      "x": 1772,
-      "y": 2378,
-      "width": 256,
-      "height": 24,
-      "angle": 0,
-      "strokeColor": "#15803d",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-my:unlocked",
-      "index": null,
-      "roundness": null,
-      "seed": 251810460,
-      "version": 1,
-      "versionNonce": 66434609,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "38 / 2,572",
-      "originalText": "38 / 2,572",
-      "fontSize": 18,
-      "fontFamily": 2,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-my:unlocked-text_1",
       "type": "rectangle",
       "x": 1760,
-      "y": 2424,
+      "y": 2348,
       "width": 280,
       "height": 58,
       "angle": 0,
@@ -23061,7 +22963,7 @@
       "id": "tapux-ctrl-my:unlocked-text_1-t",
       "type": "text",
       "x": 1772,
-      "y": 2433,
+      "y": 2357,
       "width": 256,
       "height": 40,
       "angle": 0,
@@ -23095,11 +22997,126 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-my:unlocked-s_units",
+      "id": "tapux-ctrl-my:unlocked-s_bloom",
       "type": "rectangle",
       "x": 1760,
-      "y": 2494,
-      "width": 280,
+      "y": 2418,
+      "width": 136,
+      "height": 64,
+      "angle": 0,
+      "strokeColor": "#cbd5e1",
+      "backgroundColor": "#f8fafc",
+      "fillStyle": "solid",
+      "strokeWidth": 1.25,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-my:unlocked",
+      "index": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 1006432650,
+      "version": 1,
+      "versionNonce": 1708398779,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "control",
+          "screenId": "my:unlocked",
+          "controlId": "s_bloom",
+          "controlType": "stat",
+          "label": "累计开花"
+        }
+      }
+    },
+    {
+      "id": "tapux-ctrl-my:unlocked-s_bloom-lbl",
+      "type": "text",
+      "x": 1772,
+      "y": 2428,
+      "width": 112,
+      "height": 15,
+      "angle": 0,
+      "strokeColor": "#64748b",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-my:unlocked",
+      "index": null,
+      "roundness": null,
+      "seed": 1924728225,
+      "version": 1,
+      "versionNonce": 723298492,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "累计开花",
+      "originalText": "累计开花",
+      "fontSize": 11,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "id": "tapux-ctrl-my:unlocked-s_bloom-val",
+      "type": "text",
+      "x": 1772,
+      "y": 2448,
+      "width": 112,
+      "height": 24,
+      "angle": 0,
+      "strokeColor": "#15803d",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-my:unlocked",
+      "index": null,
+      "roundness": null,
+      "seed": 251810460,
+      "version": 1,
+      "versionNonce": 66434609,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "38 / 2,572",
+      "originalText": "38 / 2,572",
+      "fontSize": 18,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "id": "tapux-ctrl-my:unlocked-s_units",
+      "type": "rectangle",
+      "x": 1904,
+      "y": 2418,
+      "width": 136,
       "height": 64,
       "angle": 0,
       "strokeColor": "#cbd5e1",
@@ -23138,9 +23155,9 @@
     {
       "id": "tapux-ctrl-my:unlocked-s_units-lbl",
       "type": "text",
-      "x": 1772,
-      "y": 2504,
-      "width": 256,
+      "x": 1916,
+      "y": 2428,
+      "width": 112,
       "height": 15,
       "angle": 0,
       "strokeColor": "#64748b",
@@ -23175,9 +23192,9 @@
     {
       "id": "tapux-ctrl-my:unlocked-s_units-val",
       "type": "text",
-      "x": 1772,
-      "y": 2524,
-      "width": 256,
+      "x": 1916,
+      "y": 2448,
+      "width": 112,
       "height": 24,
       "angle": 0,
       "strokeColor": "#15803d",
@@ -23199,8 +23216,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "64 / 64 全部解锁",
-      "originalText": "64 / 64 全部解锁",
+      "text": "64 / 64 全…",
+      "originalText": "64 / 64 全…",
       "fontSize": 18,
       "fontFamily": 2,
       "textAlign": "left",
@@ -23213,7 +23230,7 @@
       "id": "tapux-ctrl-my:unlocked-plan-lbl",
       "type": "text",
       "x": 1760,
-      "y": 2570,
+      "y": 2494,
       "width": 280,
       "height": 18,
       "angle": 0,
@@ -23250,7 +23267,7 @@
       "id": "tapux-ctrl-my:unlocked-plan",
       "type": "rectangle",
       "x": 1760,
-      "y": 2592,
+      "y": 2516,
       "width": 280,
       "height": 78,
       "angle": 0,
@@ -23291,7 +23308,7 @@
       "id": "tapux-ctrl-my:unlocked-plan-opt-0",
       "type": "rectangle",
       "x": 1766,
-      "y": 2598,
+      "y": 2522,
       "width": 268,
       "height": 28,
       "angle": 0,
@@ -23322,7 +23339,7 @@
       "id": "tapux-ctrl-my:unlocked-plan-opt-0-t",
       "type": "text",
       "x": 1772,
-      "y": 2604,
+      "y": 2528,
       "width": 256,
       "height": 16,
       "angle": 0,
@@ -23359,7 +23376,7 @@
       "id": "tapux-ctrl-my:unlocked-plan-opt-1",
       "type": "rectangle",
       "x": 1766,
-      "y": 2632,
+      "y": 2556,
       "width": 268,
       "height": 28,
       "angle": 0,
@@ -23390,7 +23407,7 @@
       "id": "tapux-ctrl-my:unlocked-plan-opt-1-t",
       "type": "text",
       "x": 1772,
-      "y": 2638,
+      "y": 2562,
       "width": 256,
       "height": 16,
       "angle": 0,
@@ -23427,7 +23444,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-cond",
       "type": "text",
       "x": 1760,
-      "y": 2682,
+      "y": 2606,
       "width": 280,
       "height": 14,
       "angle": 0,
@@ -23464,7 +23481,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-lbl",
       "type": "text",
       "x": 1760,
-      "y": 2698,
+      "y": 2622,
       "width": 280,
       "height": 18,
       "angle": 0,
@@ -23501,7 +23518,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book",
       "type": "rectangle",
       "x": 1760,
-      "y": 2720,
+      "y": 2644,
       "width": 280,
       "height": 146,
       "angle": 0,
@@ -23542,7 +23559,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-0",
       "type": "rectangle",
       "x": 1766,
-      "y": 2726,
+      "y": 2650,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -23573,7 +23590,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-0-t",
       "type": "text",
       "x": 1772,
-      "y": 2732,
+      "y": 2656,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -23610,7 +23627,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-1",
       "type": "rectangle",
       "x": 1903,
-      "y": 2726,
+      "y": 2650,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -23641,7 +23658,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-1-t",
       "type": "text",
       "x": 1909,
-      "y": 2732,
+      "y": 2656,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -23678,7 +23695,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-2",
       "type": "rectangle",
       "x": 1766,
-      "y": 2760,
+      "y": 2684,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -23709,7 +23726,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-2-t",
       "type": "text",
       "x": 1772,
-      "y": 2766,
+      "y": 2690,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -23746,7 +23763,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-3",
       "type": "rectangle",
       "x": 1903,
-      "y": 2760,
+      "y": 2684,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -23777,7 +23794,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-3-t",
       "type": "text",
       "x": 1909,
-      "y": 2766,
+      "y": 2690,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -23814,7 +23831,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-4",
       "type": "rectangle",
       "x": 1766,
-      "y": 2794,
+      "y": 2718,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -23845,7 +23862,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-4-t",
       "type": "text",
       "x": 1772,
-      "y": 2800,
+      "y": 2724,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -23882,7 +23899,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-5",
       "type": "rectangle",
       "x": 1903,
-      "y": 2794,
+      "y": 2718,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -23913,7 +23930,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-5-t",
       "type": "text",
       "x": 1909,
-      "y": 2800,
+      "y": 2724,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -23950,7 +23967,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-6",
       "type": "rectangle",
       "x": 1766,
-      "y": 2828,
+      "y": 2752,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -23981,7 +23998,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-6-t",
       "type": "text",
       "x": 1772,
-      "y": 2834,
+      "y": 2758,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -24018,7 +24035,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-7",
       "type": "rectangle",
       "x": 1903,
-      "y": 2828,
+      "y": 2752,
       "width": 131,
       "height": 28,
       "angle": 0,
@@ -24049,7 +24066,7 @@
       "id": "tapux-ctrl-my:unlocked-unlock_book-opt-7-t",
       "type": "text",
       "x": 1909,
-      "y": 2834,
+      "y": 2758,
       "width": 119,
       "height": 16,
       "angle": 0,
@@ -24086,7 +24103,7 @@
       "id": "tapux-ctrl-my:unlocked-pay_my",
       "type": "rectangle",
       "x": 1760,
-      "y": 2878,
+      "y": 2802,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -24126,9 +24143,9 @@
     {
       "id": "tapux-ctrl-my:unlocked-pay_my-t",
       "type": "text",
-      "x": 1772,
-      "y": 2888,
-      "width": 112,
+      "x": 1770,
+      "y": 2812,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -24164,7 +24181,7 @@
       "id": "tapux-ctrl-my:unlocked-open_fb",
       "type": "rectangle",
       "x": 1904,
-      "y": 2878,
+      "y": 2802,
       "width": 136,
       "height": 40,
       "angle": 0,
@@ -24204,9 +24221,9 @@
     {
       "id": "tapux-ctrl-my:unlocked-open_fb-t",
       "type": "text",
-      "x": 1916,
-      "y": 2888,
-      "width": 112,
+      "x": 1914,
+      "y": 2812,
+      "width": 116,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -24242,7 +24259,7 @@
       "id": "tapux-ctrl-my:unlocked-nav_home",
       "type": "rectangle",
       "x": 1760,
-      "y": 2934,
+      "y": 2858,
       "width": 89,
       "height": 34,
       "angle": 0,
@@ -24282,9 +24299,9 @@
     {
       "id": "tapux-ctrl-my:unlocked-nav_home-t",
       "type": "text",
-      "x": 1772,
-      "y": 2944,
-      "width": 65,
+      "x": 1770,
+      "y": 2868,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -24320,7 +24337,7 @@
       "id": "tapux-ctrl-my:unlocked-nav_fav",
       "type": "rectangle",
       "x": 1855,
-      "y": 2934,
+      "y": 2858,
       "width": 89,
       "height": 34,
       "angle": 0,
@@ -24360,9 +24377,9 @@
     {
       "id": "tapux-ctrl-my:unlocked-nav_fav-t",
       "type": "text",
-      "x": 1867,
-      "y": 2944,
-      "width": 65,
+      "x": 1865,
+      "y": 2868,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -24398,7 +24415,7 @@
       "id": "tapux-ctrl-my:unlocked-nav_my",
       "type": "rectangle",
       "x": 1951,
-      "y": 2934,
+      "y": 2858,
       "width": 89,
       "height": 34,
       "angle": 0,
@@ -24438,9 +24455,9 @@
     {
       "id": "tapux-ctrl-my:unlocked-nav_my-t",
       "type": "text",
-      "x": 1963,
-      "y": 2944,
-      "width": 65,
+      "x": 1961,
+      "y": 2868,
+      "width": 69,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -24599,7 +24616,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -25033,9 +25051,9 @@
     {
       "id": "tapux-ctrl-unlock-cancel_unlock-t",
       "type": "text",
-      "x": 672,
+      "x": 670,
       "y": 348,
-      "width": 102,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -25111,9 +25129,9 @@
     {
       "id": "tapux-ctrl-unlock-pay_sheet-t",
       "type": "text",
-      "x": 806,
+      "x": 804,
       "y": 348,
-      "width": 102,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -25270,7 +25288,8 @@
             "disable": [
               "pay_sheet",
               "cancel_unlock"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -25704,10 +25723,10 @@
     {
       "id": "tapux-ctrl-unlock:paying-cancel_unlock-t",
       "type": "text",
-      "x": 672,
+      "x": 670,
       "y": 776,
-      "width": 102,
-      "height": 40,
+      "width": 106,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -25728,8 +25747,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "暂不解锁 (已禁\n用)",
-      "originalText": "暂不解锁 (已禁\n用)",
+      "text": "暂不解锁",
+      "originalText": "暂不解锁",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",
@@ -25782,10 +25801,10 @@
     {
       "id": "tapux-ctrl-unlock:paying-pay_sheet-t",
       "type": "text",
-      "x": 806,
+      "x": 804,
       "y": 776,
-      "width": 102,
-      "height": 40,
+      "width": 106,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -25806,8 +25825,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "微信虚拟支付 (\n已禁用)",
-      "originalText": "微信虚拟支付 (\n已禁用)",
+      "text": "微信虚拟支付",
+      "originalText": "微信虚拟支付",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",
@@ -25906,7 +25925,7 @@
       "x": 640,
       "y": 1016,
       "width": 300,
-      "height": 390,
+      "height": 340,
       "angle": 0,
       "strokeColor": "#7c3aed",
       "backgroundColor": "transparent",
@@ -25977,7 +25996,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -25988,7 +26008,7 @@
       "x": 640,
       "y": 1016,
       "width": 300,
-      "height": 390,
+      "height": 340,
       "angle": 0,
       "strokeColor": "#8b5cf6",
       "backgroundColor": "#ffffff",
@@ -26368,88 +26388,10 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-unlock:pay_error-cancel_unlock",
-      "type": "rectangle",
-      "x": 660,
-      "y": 1194,
-      "width": 260,
-      "height": 40,
-      "angle": 0,
-      "strokeColor": "#1e293b",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-unlock:pay_error",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 8
-      },
-      "seed": 525076804,
-      "version": 1,
-      "versionNonce": 1567916457,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "customData": {
-        "tapux": {
-          "version": 1,
-          "role": "control",
-          "screenId": "unlock:pay_error",
-          "controlId": "cancel_unlock",
-          "controlType": "button",
-          "label": "暂不解锁"
-        }
-      }
-    },
-    {
-      "id": "tapux-ctrl-unlock:pay_error-cancel_unlock-t",
-      "type": "text",
-      "x": 672,
-      "y": 1204,
-      "width": 236,
-      "height": 20,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-unlock:pay_error",
-      "index": null,
-      "roundness": null,
-      "seed": 1316020365,
-      "version": 1,
-      "versionNonce": 573590314,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "暂不解锁",
-      "originalText": "暂不解锁",
-      "fontSize": 14,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-unlock:pay_error-text_1",
       "type": "rectangle",
       "x": 660,
-      "y": 1246,
+      "y": 1194,
       "width": 260,
       "height": 38,
       "angle": 0,
@@ -26490,7 +26432,7 @@
       "id": "tapux-ctrl-unlock:pay_error-text_1-t",
       "type": "text",
       "x": 672,
-      "y": 1255,
+      "y": 1203,
       "width": 236,
       "height": 20,
       "angle": 0,
@@ -26524,11 +26466,89 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-unlock:pay_error-pay_sheet",
+      "id": "tapux-ctrl-unlock:pay_error-cancel_unlock",
       "type": "rectangle",
       "x": 660,
-      "y": 1296,
-      "width": 260,
+      "y": 1244,
+      "width": 126,
+      "height": 40,
+      "angle": 0,
+      "strokeColor": "#1e293b",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-unlock:pay_error",
+      "index": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 525076804,
+      "version": 1,
+      "versionNonce": 1567916457,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "control",
+          "screenId": "unlock:pay_error",
+          "controlId": "cancel_unlock",
+          "controlType": "button",
+          "label": "暂不解锁"
+        }
+      }
+    },
+    {
+      "id": "tapux-ctrl-unlock:pay_error-cancel_unlock-t",
+      "type": "text",
+      "x": 670,
+      "y": 1254,
+      "width": 106,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-unlock:pay_error",
+      "index": null,
+      "roundness": null,
+      "seed": 1316020365,
+      "version": 1,
+      "versionNonce": 573590314,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "暂不解锁",
+      "originalText": "暂不解锁",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "id": "tapux-ctrl-unlock:pay_error-pay_sheet",
+      "type": "rectangle",
+      "x": 794,
+      "y": 1244,
+      "width": 126,
       "height": 40,
       "angle": 0,
       "strokeColor": "#1e293b",
@@ -26567,9 +26587,9 @@
     {
       "id": "tapux-ctrl-unlock:pay_error-pay_sheet-t",
       "type": "text",
-      "x": 672,
-      "y": 1306,
-      "width": 236,
+      "x": 804,
+      "y": 1254,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -26605,7 +26625,7 @@
       "id": "tapux-frame-unlock:pay_error-footer",
       "type": "text",
       "x": 656,
-      "y": 1378,
+      "y": 1328,
       "width": 268,
       "height": 18,
       "angle": 0,
@@ -26802,7 +26822,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -27137,9 +27158,9 @@
     {
       "id": "tapux-ctrl-feedback-cancel_fb-t",
       "type": "text",
-      "x": 2332,
+      "x": 2330,
       "y": 340,
-      "width": 102,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -27215,9 +27236,9 @@
     {
       "id": "tapux-ctrl-feedback-submit_fb-t",
       "type": "text",
-      "x": 2466,
+      "x": 2464,
       "y": 340,
-      "width": 102,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -27336,7 +27357,8 @@
                 "tone": "error"
               }
             ],
-            "rules": []
+            "rules": [],
+            "isEntry": false
           }
         }
       }
@@ -27749,9 +27771,9 @@
     {
       "id": "tapux-ctrl-feedback:validation_error-cancel_fb-t",
       "type": "text",
-      "x": 2332,
+      "x": 2330,
       "y": 818,
-      "width": 102,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#0f172a",
@@ -27827,9 +27849,9 @@
     {
       "id": "tapux-ctrl-feedback:validation_error-submit_fb-t",
       "type": "text",
-      "x": 2466,
+      "x": 2464,
       "y": 818,
-      "width": 102,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -27986,7 +28008,8 @@
             "disable": [
               "submit_fb",
               "cancel_fb"
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -28321,10 +28344,10 @@
     {
       "id": "tapux-ctrl-feedback:submitting-cancel_fb-t",
       "type": "text",
-      "x": 2332,
-      "y": 1196,
-      "width": 102,
-      "height": 20,
+      "x": 2330,
+      "y": 1197,
+      "width": 106,
+      "height": 18,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -28347,7 +28370,7 @@
       "locked": false,
       "text": "取消 (已禁用)",
       "originalText": "取消 (已禁用)",
-      "fontSize": 14,
+      "fontSize": 13,
       "fontFamily": 2,
       "textAlign": "center",
       "verticalAlign": "top",
@@ -28399,10 +28422,10 @@
     {
       "id": "tapux-ctrl-feedback:submitting-submit_fb-t",
       "type": "text",
-      "x": 2466,
+      "x": 2464,
       "y": 1196,
-      "width": 102,
-      "height": 40,
+      "width": 106,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -28423,8 +28446,8 @@
       "updated": 1700000000000,
       "link": null,
       "locked": false,
-      "text": "提交留言 (已禁\n用)",
-      "originalText": "提交留言 (已禁\n用)",
+      "text": "提交留言",
+      "originalText": "提交留言",
       "fontSize": 14,
       "fontFamily": 2,
       "textAlign": "center",
@@ -28523,7 +28546,7 @@
       "x": 2300,
       "y": 1444,
       "width": 300,
-      "height": 382,
+      "height": 340,
       "angle": 0,
       "strokeColor": "#7c3aed",
       "backgroundColor": "transparent",
@@ -28594,7 +28617,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "isEntry": false
           }
         }
       }
@@ -28605,7 +28629,7 @@
       "x": 2300,
       "y": 1444,
       "width": 300,
-      "height": 382,
+      "height": 340,
       "angle": 0,
       "strokeColor": "#8b5cf6",
       "backgroundColor": "#ffffff",
@@ -28886,88 +28910,10 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-feedback:submit_error-cancel_fb",
-      "type": "rectangle",
-      "x": 2320,
-      "y": 1614,
-      "width": 260,
-      "height": 40,
-      "angle": 0,
-      "strokeColor": "#1e293b",
-      "backgroundColor": "#ffffff",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-feedback:submit_error",
-      "index": null,
-      "roundness": {
-        "type": 3,
-        "value": 8
-      },
-      "seed": 304721427,
-      "version": 1,
-      "versionNonce": 317037410,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "customData": {
-        "tapux": {
-          "version": 1,
-          "role": "control",
-          "screenId": "feedback:submit_error",
-          "controlId": "cancel_fb",
-          "controlType": "button",
-          "label": "取消"
-        }
-      }
-    },
-    {
-      "id": "tapux-ctrl-feedback:submit_error-cancel_fb-t",
-      "type": "text",
-      "x": 2332,
-      "y": 1624,
-      "width": 236,
-      "height": 20,
-      "angle": 0,
-      "strokeColor": "#0f172a",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1.5,
-      "strokeStyle": "solid",
-      "roughness": 0,
-      "opacity": 100,
-      "groupIds": [],
-      "frameId": "tapux-frame-feedback:submit_error",
-      "index": null,
-      "roundness": null,
-      "seed": 849396508,
-      "version": 1,
-      "versionNonce": 1159642155,
-      "isDeleted": false,
-      "boundElements": null,
-      "updated": 1700000000000,
-      "link": null,
-      "locked": false,
-      "text": "取消",
-      "originalText": "取消",
-      "fontSize": 14,
-      "fontFamily": 2,
-      "textAlign": "center",
-      "verticalAlign": "top",
-      "lineHeight": 1.35,
-      "containerId": null,
-      "autoResize": true
-    },
-    {
       "id": "tapux-ctrl-feedback:submit_error-text_1",
       "type": "rectangle",
       "x": 2320,
-      "y": 1666,
+      "y": 1614,
       "width": 260,
       "height": 38,
       "angle": 0,
@@ -29008,7 +28954,7 @@
       "id": "tapux-ctrl-feedback:submit_error-text_1-t",
       "type": "text",
       "x": 2332,
-      "y": 1675,
+      "y": 1623,
       "width": 236,
       "height": 20,
       "angle": 0,
@@ -29042,11 +28988,89 @@
       "autoResize": true
     },
     {
-      "id": "tapux-ctrl-feedback:submit_error-submit_fb",
+      "id": "tapux-ctrl-feedback:submit_error-cancel_fb",
       "type": "rectangle",
       "x": 2320,
-      "y": 1716,
-      "width": 260,
+      "y": 1664,
+      "width": 126,
+      "height": 40,
+      "angle": 0,
+      "strokeColor": "#1e293b",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-feedback:submit_error",
+      "index": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 304721427,
+      "version": 1,
+      "versionNonce": 317037410,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "tapux": {
+          "version": 1,
+          "role": "control",
+          "screenId": "feedback:submit_error",
+          "controlId": "cancel_fb",
+          "controlType": "button",
+          "label": "取消"
+        }
+      }
+    },
+    {
+      "id": "tapux-ctrl-feedback:submit_error-cancel_fb-t",
+      "type": "text",
+      "x": 2330,
+      "y": 1674,
+      "width": 106,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": "tapux-frame-feedback:submit_error",
+      "index": null,
+      "roundness": null,
+      "seed": 849396508,
+      "version": 1,
+      "versionNonce": 1159642155,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1700000000000,
+      "link": null,
+      "locked": false,
+      "text": "取消",
+      "originalText": "取消",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "lineHeight": 1.35,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "id": "tapux-ctrl-feedback:submit_error-submit_fb",
+      "type": "rectangle",
+      "x": 2454,
+      "y": 1664,
+      "width": 126,
       "height": 40,
       "angle": 0,
       "strokeColor": "#1e293b",
@@ -29085,9 +29109,9 @@
     {
       "id": "tapux-ctrl-feedback:submit_error-submit_fb-t",
       "type": "text",
-      "x": 2332,
-      "y": 1726,
-      "width": 236,
+      "x": 2464,
+      "y": 1674,
+      "width": 106,
       "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
@@ -29123,7 +29147,7 @@
       "id": "tapux-frame-feedback:submit_error-footer",
       "type": "text",
       "x": 2316,
-      "y": 1798,
+      "y": 1756,
       "width": 268,
       "height": 18,
       "angle": 0,
@@ -29159,10 +29183,10 @@
     {
       "id": "tapux-edge-edge_home_click:nav_fav_1",
       "type": "arrow",
-      "x": 192,
-      "y": 160,
-      "width": 1196,
-      "height": 88,
+      "x": 400,
+      "y": 713,
+      "width": 780,
+      "height": 641,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -29189,16 +29213,24 @@
           0
         ],
         [
-          0,
-          -88
-        ],
-        [
-          1196,
-          -88
-        ],
-        [
-          1196,
+          40,
           0
+        ],
+        [
+          40,
+          -641
+        ],
+        [
+          740,
+          -641
+        ],
+        [
+          740,
+          -509
+        ],
+        [
+          780,
+          -509
         ]
       ],
       "startBinding": null,
@@ -29225,7 +29257,7 @@
     {
       "id": "tapux-edge-edge_home_click:nav_fav_1-lbl-bg",
       "type": "rectangle",
-      "x": 710,
+      "x": 455,
       "y": 61,
       "width": 161,
       "height": 22,
@@ -29273,7 +29305,7 @@
     {
       "id": "tapux-edge-edge_home_click:nav_fav_1-lbl-t",
       "type": "text",
-      "x": 716,
+      "x": 461,
       "y": 65,
       "width": 149,
       "height": 15,
@@ -29327,10 +29359,10 @@
     {
       "id": "tapux-edge-edge_home_click:nav_my_2",
       "type": "arrow",
-      "x": 216,
-      "y": 160,
-      "width": 1708,
-      "height": 112,
+      "x": 400,
+      "y": 713,
+      "width": 1340,
+      "height": 665,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -29357,16 +29389,24 @@
           0
         ],
         [
-          0,
-          -112
-        ],
-        [
-          1708,
-          -112
-        ],
-        [
-          1708,
+          54,
           0
+        ],
+        [
+          54,
+          -665
+        ],
+        [
+          1286,
+          -665
+        ],
+        [
+          1286,
+          -485
+        ],
+        [
+          1340,
+          -485
         ]
       ],
       "startBinding": null,
@@ -29393,7 +29433,7 @@
     {
       "id": "tapux-edge-edge_home_click:nav_my_2-lbl-bg",
       "type": "rectangle",
-      "x": 1012,
+      "x": 769,
       "y": 37,
       "width": 117,
       "height": 22,
@@ -29441,7 +29481,7 @@
     {
       "id": "tapux-edge-edge_home_click:nav_my_2-lbl-t",
       "type": "text",
-      "x": 1018,
+      "x": 775,
       "y": 41,
       "width": 105,
       "height": 15,
@@ -29495,10 +29535,10 @@
     {
       "id": "tapux-edge-edge_home_click:go_search_3",
       "type": "arrow",
-      "x": 240,
-      "y": 160,
-      "width": 2760,
-      "height": 136,
+      "x": 400,
+      "y": 352,
+      "width": 2440,
+      "height": 328,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -29525,16 +29565,24 @@
           0
         ],
         [
-          0,
-          -136
-        ],
-        [
-          2760,
-          -136
-        ],
-        [
-          2760,
+          68,
           0
+        ],
+        [
+          68,
+          -328
+        ],
+        [
+          2372,
+          -328
+        ],
+        [
+          2372,
+          -100
+        ],
+        [
+          2440,
+          -100
         ]
       ],
       "startBinding": null,
@@ -29561,7 +29609,7 @@
     {
       "id": "tapux-edge-edge_home_click:go_search_3-lbl-bg",
       "type": "rectangle",
-      "x": 1512,
+      "x": 1462,
       "y": 13,
       "width": 216,
       "height": 22,
@@ -29609,7 +29657,7 @@
     {
       "id": "tapux-edge-edge_home_click:go_search_3-lbl-t",
       "type": "text",
-      "x": 1518,
+      "x": 1468,
       "y": 17,
       "width": 204,
       "height": 15,
@@ -29663,10 +29711,10 @@
     {
       "id": "tapux-edge-edge_home_click:unit1_print_4",
       "type": "arrow",
-      "x": 264,
-      "y": 160,
-      "width": 3272,
-      "height": 160,
+      "x": 400,
+      "y": 444,
+      "width": 3000,
+      "height": 444,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -29693,16 +29741,24 @@
           0
         ],
         [
-          0,
-          -160
-        ],
-        [
-          3272,
-          -160
-        ],
-        [
-          3272,
+          40,
           0
+        ],
+        [
+          40,
+          -444
+        ],
+        [
+          2960,
+          -444
+        ],
+        [
+          2960,
+          -168
+        ],
+        [
+          3000,
+          -168
         ]
       ],
       "startBinding": null,
@@ -29729,7 +29785,7 @@
     {
       "id": "tapux-edge-edge_home_click:unit1_print_4-lbl-bg",
       "type": "rectangle",
-      "x": 1815,
+      "x": 1731,
       "y": -11,
       "width": 171,
       "height": 22,
@@ -29777,7 +29833,7 @@
     {
       "id": "tapux-edge-edge_home_click:unit1_print_4-lbl-t",
       "type": "text",
-      "x": 1821,
+      "x": 1737,
       "y": -7,
       "width": 159,
       "height": 15,
@@ -29834,7 +29890,7 @@
       "x": 400,
       "y": 444,
       "width": 3560,
-      "height": 950,
+      "height": 928,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -29861,24 +29917,24 @@
           0
         ],
         [
-          64,
+          54,
           0
         ],
         [
-          64,
+          54,
           -468
         ],
         [
-          3496,
+          3506,
           -468
         ],
         [
-          3496,
-          482
+          3506,
+          460
         ],
         [
           3560,
-          482
+          460
         ]
       ],
       "startBinding": null,
@@ -29905,7 +29961,7 @@
     {
       "id": "tapux-edge-edge_home_click:unit1_play_5-lbl-bg",
       "type": "rectangle",
-      "x": 2314,
+      "x": 2303,
       "y": -35,
       "width": 215,
       "height": 22,
@@ -29953,7 +30009,7 @@
     {
       "id": "tapux-edge-edge_home_click:unit1_play_5-lbl-t",
       "type": "text",
-      "x": 2320,
+      "x": 2309,
       "y": -31,
       "width": 203,
       "height": 15,
@@ -30007,10 +30063,10 @@
     {
       "id": "tapux-edge-edge_home_click:char_xing_6",
       "type": "arrow",
-      "x": 192,
-      "y": 160,
-      "width": 3976,
-      "height": 208,
+      "x": 400,
+      "y": 496,
+      "width": 3560,
+      "height": 544,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -30037,16 +30093,24 @@
           0
         ],
         [
-          0,
-          -208
-        ],
-        [
-          3976,
-          -208
-        ],
-        [
-          3976,
+          68,
           0
+        ],
+        [
+          68,
+          -544
+        ],
+        [
+          3492,
+          -544
+        ],
+        [
+          3492,
+          -268
+        ],
+        [
+          3560,
+          -268
         ]
       ],
       "startBinding": null,
@@ -30076,7 +30140,7 @@
     {
       "id": "tapux-edge-edge_home_click:char_xing_6-lbl-bg",
       "type": "rectangle",
-      "x": 2100,
+      "x": 1966,
       "y": -59,
       "width": 160,
       "height": 22,
@@ -30127,7 +30191,7 @@
     {
       "id": "tapux-edge-edge_home_click:char_xing_6-lbl-t",
       "type": "text",
-      "x": 2106,
+      "x": 1972,
       "y": -55,
       "width": 148,
       "height": 15,
@@ -30512,10 +30576,10 @@
     {
       "id": "tapux-edge-edge_search_click:res_bo1_14",
       "type": "arrow",
-      "x": 2976,
-      "y": 160,
-      "width": 1168,
-      "height": 232,
+      "x": 3160,
+      "y": 354,
+      "width": 800,
+      "height": 296,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -30542,16 +30606,24 @@
           0
         ],
         [
-          0,
-          -232
-        ],
-        [
-          1168,
-          -232
-        ],
-        [
-          1168,
+          40,
           0
+        ],
+        [
+          40,
+          -296
+        ],
+        [
+          760,
+          -296
+        ],
+        [
+          760,
+          -102
+        ],
+        [
+          800,
+          -102
         ]
       ],
       "startBinding": null,
@@ -30581,8 +30653,8 @@
     {
       "id": "tapux-edge-edge_search_click:res_bo1_14-lbl-bg",
       "type": "rectangle",
-      "x": 3480,
-      "y": -83,
+      "x": 3429,
+      "y": 47,
       "width": 160,
       "height": 22,
       "angle": 0,
@@ -30632,8 +30704,8 @@
     {
       "id": "tapux-edge-edge_search_click:res_bo1_14-lbl-t",
       "type": "text",
-      "x": 3486,
-      "y": -79,
+      "x": 3435,
+      "y": 51,
       "width": 148,
       "height": 15,
       "angle": 0,
@@ -30689,10 +30761,10 @@
     {
       "id": "tapux-edge-edge_search_back_18",
       "type": "arrow",
-      "x": 3000,
-      "y": 160,
-      "width": 2760,
-      "height": 102,
+      "x": 2840,
+      "y": 322,
+      "width": 2440,
+      "height": 288,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -30719,16 +30791,24 @@
           0
         ],
         [
-          0,
-          -102
-        ],
-        [
-          -2760,
-          -102
-        ],
-        [
-          -2760,
+          -54,
           0
+        ],
+        [
+          -54,
+          -288
+        ],
+        [
+          -2386,
+          -288
+        ],
+        [
+          -2386,
+          -46
+        ],
+        [
+          -2440,
+          -46
         ]
       ],
       "startBinding": null,
@@ -30751,8 +30831,8 @@
     {
       "id": "tapux-edge-edge_search_back_18-lbl-bg",
       "type": "rectangle",
-      "x": 1573,
-      "y": 47,
+      "x": 1596,
+      "y": 53,
       "width": 95,
       "height": 22,
       "angle": 0,
@@ -30795,8 +30875,8 @@
     {
       "id": "tapux-edge-edge_search_back_18-lbl-t",
       "type": "text",
-      "x": 1579,
-      "y": 51,
+      "x": 1602,
+      "y": 57,
       "width": 83,
       "height": 15,
       "angle": 0,
@@ -31017,9 +31097,9 @@
       "id": "tapux-edge-edge_search:empty_back_24",
       "type": "arrow",
       "x": 2840,
-      "y": 857,
+      "y": 764,
       "width": 2440,
-      "height": 823,
+      "height": 754,
       "angle": 0,
       "strokeColor": "#64748b",
       "backgroundColor": "transparent",
@@ -31046,24 +31126,24 @@
           0
         ],
         [
-          -80,
+          -68,
           0
         ],
         [
-          -80,
-          -823
+          -68,
+          -754
         ],
         [
-          -2360,
-          -823
+          -2372,
+          -754
         ],
         [
-          -2360,
-          -609
+          -2372,
+          -560
         ],
         [
           -2440,
-          -609
+          -560
         ]
       ],
       "startBinding": null,
@@ -31086,8 +31166,8 @@
     {
       "id": "tapux-edge-edge_search:empty_back_24-lbl-bg",
       "type": "rectangle",
-      "x": 1877,
-      "y": 23,
+      "x": 1853,
+      "y": 29,
       "width": 95,
       "height": 22,
       "angle": 0,
@@ -31130,8 +31210,8 @@
     {
       "id": "tapux-edge-edge_search:empty_back_24-lbl-t",
       "type": "text",
-      "x": 1883,
-      "y": 27,
+      "x": 1859,
+      "y": 33,
       "width": 83,
       "height": 15,
       "angle": 0,
@@ -31349,7 +31429,7 @@
       "x": 4280,
       "y": 682,
       "width": 48,
-      "height": 2063,
+      "height": 2115,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -31381,11 +31461,11 @@
         ],
         [
           48,
-          2063.2
+          2115.2
         ],
         [
           0,
-          2063.2
+          2115.2
         ]
       ],
       "startBinding": null,
@@ -31413,7 +31493,7 @@
       "id": "tapux-edge-edge_detail_click:tip_ymsh_28-lbl-bg",
       "type": "rectangle",
       "x": 4221,
-      "y": 1703,
+      "y": 1729,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -31461,7 +31541,7 @@
       "id": "tapux-edge-edge_detail_click:tip_ymsh_28-lbl-t",
       "type": "text",
       "x": 4227,
-      "y": 1707,
+      "y": 1733,
       "width": 202,
       "height": 15,
       "angle": 0,
@@ -31515,7 +31595,7 @@
       "id": "tapux-edge-edge_detail:playing_click:play_char_30",
       "type": "arrow",
       "x": 4120,
-      "y": 1530,
+      "y": 1582,
       "width": 1,
       "height": 88,
       "angle": 0,
@@ -31574,7 +31654,7 @@
       "id": "tapux-edge-edge_detail:playing_click:play_char_30-lbl-bg",
       "type": "rectangle",
       "x": 4033,
-      "y": 1563,
+      "y": 1615,
       "width": 175,
       "height": 22,
       "angle": 0,
@@ -31623,7 +31703,7 @@
       "id": "tapux-edge-edge_detail:playing_click:play_char_30-lbl-t",
       "type": "text",
       "x": 4039,
-      "y": 1567,
+      "y": 1619,
       "width": 163,
       "height": 15,
       "angle": 0,
@@ -31678,7 +31758,7 @@
       "id": "tapux-edge-edge_detail:playing_click:tip_ymsh_32",
       "type": "arrow",
       "x": 4280,
-      "y": 1431,
+      "y": 1483,
       "width": 68,
       "height": 1314,
       "angle": 0,
@@ -31744,7 +31824,7 @@
       "id": "tapux-edge-edge_detail:playing_click:tip_ymsh_32-lbl-bg",
       "type": "rectangle",
       "x": 4241,
-      "y": 2077,
+      "y": 2129,
       "width": 215,
       "height": 22,
       "angle": 0,
@@ -31792,7 +31872,7 @@
       "id": "tapux-edge-edge_detail:playing_click:tip_ymsh_32-lbl-t",
       "type": "text",
       "x": 4247,
-      "y": 2081,
+      "y": 2133,
       "width": 203,
       "height": 15,
       "angle": 0,
@@ -31846,9 +31926,9 @@
       "id": "tapux-edge-edge_detail:playing_result:failure_33",
       "type": "arrow",
       "x": 4280,
-      "y": 1342,
+      "y": 1380,
       "width": 88,
-      "height": 2311,
+      "height": 2325,
       "angle": 0,
       "strokeColor": "#dc2626",
       "backgroundColor": "transparent",
@@ -31880,11 +31960,11 @@
         ],
         [
           88,
-          2310.8399999999997
+          2325.3999999999996
         ],
         [
           0,
-          2310.8399999999997
+          2325.3999999999996
         ]
       ],
       "startBinding": null,
@@ -31908,7 +31988,7 @@
       "id": "tapux-edge-edge_detail:playing_result:failure_33-lbl-bg",
       "type": "rectangle",
       "x": 4293,
-      "y": 2487,
+      "y": 2532,
       "width": 150,
       "height": 22,
       "angle": 0,
@@ -31952,7 +32032,7 @@
       "id": "tapux-edge-edge_detail:playing_result:failure_33-lbl-t",
       "type": "text",
       "x": 4299,
-      "y": 2491,
+      "y": 2536,
       "width": 138,
       "height": 15,
       "angle": 0,
@@ -32002,9 +32082,9 @@
       "id": "tapux-edge-edge_detail:playing_result:success_34",
       "type": "arrow",
       "x": 4280,
-      "y": 1229,
+      "y": 1257,
       "width": 108,
-      "height": 689,
+      "height": 718,
       "angle": 0,
       "strokeColor": "#16a34a",
       "backgroundColor": "transparent",
@@ -32036,11 +32116,11 @@
         ],
         [
           108,
-          -689.06
+          -717.6599999999999
         ],
         [
           0,
-          -689.06
+          -717.6599999999999
         ]
       ],
       "startBinding": null,
@@ -32064,7 +32144,7 @@
       "id": "tapux-edge-edge_detail:playing_result:success_34-lbl-bg",
       "type": "rectangle",
       "x": 4326,
-      "y": 873,
+      "y": 887,
       "width": 125,
       "height": 22,
       "angle": 0,
@@ -32108,7 +32188,7 @@
       "id": "tapux-edge-edge_detail:playing_result:success_34-lbl-t",
       "type": "text",
       "x": 4332,
-      "y": 877,
+      "y": 891,
       "width": 113,
       "height": 15,
       "angle": 0,
@@ -32158,9 +32238,9 @@
       "id": "tapux-edge-edge_detail:paused_click:play_lesson_35",
       "type": "arrow",
       "x": 4280,
-      "y": 2131,
+      "y": 2183,
       "width": 128,
-      "height": 856,
+      "height": 875,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -32192,11 +32272,11 @@
         ],
         [
           128,
-          -855.5999999999999
+          -875.3600000000001
         ],
         [
           0,
-          -855.5999999999999
+          -875.3600000000001
         ]
       ],
       "startBinding": null,
@@ -32227,7 +32307,7 @@
       "id": "tapux-edge-edge_detail:paused_click:play_lesson_35-lbl-bg",
       "type": "rectangle",
       "x": 4327,
-      "y": 1662,
+      "y": 1764,
       "width": 163,
       "height": 22,
       "angle": 0,
@@ -32278,7 +32358,7 @@
       "id": "tapux-edge-edge_detail:paused_click:play_lesson_35-lbl-t",
       "type": "text",
       "x": 4333,
-      "y": 1666,
+      "y": 1768,
       "width": 151,
       "height": 15,
       "angle": 0,
@@ -32335,7 +32415,7 @@
       "id": "tapux-edge-edge_detail:paused_click:tip_ymsh_36",
       "type": "arrow",
       "x": 4120,
-      "y": 2374,
+      "y": 2426,
       "width": 1,
       "height": 88,
       "angle": 0,
@@ -32393,7 +32473,7 @@
       "id": "tapux-edge-edge_detail:paused_click:tip_ymsh_36-lbl-bg",
       "type": "rectangle",
       "x": 4013,
-      "y": 2407,
+      "y": 2459,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -32441,7 +32521,7 @@
       "id": "tapux-edge-edge_detail:paused_click:tip_ymsh_36-lbl-t",
       "type": "text",
       "x": 4019,
-      "y": 2411,
+      "y": 2463,
       "width": 202,
       "height": 15,
       "angle": 0,
@@ -32495,9 +32575,9 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:play_lesson_40",
       "type": "arrow",
       "x": 4280,
-      "y": 2975,
+      "y": 3027,
       "width": 48,
-      "height": 1700,
+      "height": 1719,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -32529,11 +32609,11 @@
         ],
         [
           48,
-          -1699.6
+          -1719.3600000000001
         ],
         [
           0,
-          -1699.6
+          -1719.3600000000001
         ]
       ],
       "startBinding": null,
@@ -32564,7 +32644,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:play_lesson_40-lbl-bg",
       "type": "rectangle",
       "x": 4247,
-      "y": 2114,
+      "y": 2186,
       "width": 163,
       "height": 22,
       "angle": 0,
@@ -32615,7 +32695,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:play_lesson_40-lbl-t",
       "type": "text",
       "x": 4253,
-      "y": 2118,
+      "y": 2190,
       "width": 151,
       "height": 15,
       "angle": 0,
@@ -32672,7 +32752,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:close_tip_45",
       "type": "arrow",
       "x": 4280,
-      "y": 3257,
+      "y": 3309,
       "width": 68,
       "height": 1170,
       "angle": 0,
@@ -32738,7 +32818,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:close_tip_45-lbl-bg",
       "type": "rectangle",
       "x": 4255,
-      "y": 2661,
+      "y": 2713,
       "width": 187,
       "height": 22,
       "angle": 0,
@@ -32786,7 +32866,7 @@
       "id": "tapux-edge-edge_detail:paused_tip_click:close_tip_45-lbl-t",
       "type": "text",
       "x": 4261,
-      "y": 2665,
+      "y": 2717,
       "width": 175,
       "height": 15,
       "angle": 0,
@@ -32840,9 +32920,9 @@
       "id": "tapux-edge-edge_detail:audio_error_click:play_lesson_46",
       "type": "arrow",
       "x": 4280,
-      "y": 3874,
+      "y": 3926,
       "width": 88,
-      "height": 2599,
+      "height": 2618,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -32874,11 +32954,11 @@
         ],
         [
           88,
-          -2598.6
+          -2618.36
         ],
         [
           0,
-          -2598.6
+          -2618.36
         ]
       ],
       "startBinding": null,
@@ -32908,7 +32988,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:play_lesson_46-lbl-bg",
       "type": "rectangle",
       "x": 4287,
-      "y": 2564,
+      "y": 2606,
       "width": 163,
       "height": 22,
       "angle": 0,
@@ -32958,7 +33038,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:play_lesson_46-lbl-t",
       "type": "text",
       "x": 4293,
-      "y": 2568,
+      "y": 2610,
       "width": 151,
       "height": 15,
       "angle": 0,
@@ -33014,7 +33094,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:tip_ymsh_48",
       "type": "arrow",
       "x": 4280,
-      "y": 4027,
+      "y": 4079,
       "width": 108,
       "height": 1016,
       "angle": 0,
@@ -33080,7 +33160,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:tip_ymsh_48-lbl-bg",
       "type": "rectangle",
       "x": 4281,
-      "y": 3508,
+      "y": 3560,
       "width": 214,
       "height": 22,
       "angle": 0,
@@ -33128,7 +33208,7 @@
       "id": "tapux-edge-edge_detail:audio_error_click:tip_ymsh_48-lbl-t",
       "type": "text",
       "x": 4287,
-      "y": 3512,
+      "y": 3564,
       "width": 202,
       "height": 15,
       "angle": 0,
@@ -33181,10 +33261,10 @@
     {
       "id": "tapux-edge-edge_favorites_click:nav_home_50",
       "type": "arrow",
-      "x": 1388,
-      "y": 160,
-      "width": 1196,
-      "height": 150,
+      "x": 1180,
+      "y": 425,
+      "width": 780,
+      "height": 439,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -33211,16 +33291,24 @@
           0
         ],
         [
-          0,
-          -150
-        ],
-        [
-          -1196,
-          -150
-        ],
-        [
-          -1196,
+          -40,
           0
+        ],
+        [
+          -40,
+          -439
+        ],
+        [
+          -740,
+          -439
+        ],
+        [
+          -740,
+          -197
+        ],
+        [
+          -780,
+          -197
         ]
       ],
       "startBinding": null,
@@ -33247,8 +33335,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:nav_home_50-lbl-bg",
       "type": "rectangle",
-      "x": 725,
-      "y": -1,
+      "x": 824,
+      "y": -25,
       "width": 130,
       "height": 22,
       "angle": 0,
@@ -33295,8 +33383,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:nav_home_50-lbl-t",
       "type": "text",
-      "x": 731,
-      "y": 3,
+      "x": 830,
+      "y": -21,
       "width": 118,
       "height": 15,
       "angle": 0,
@@ -33520,7 +33608,7 @@
       "x": 1500,
       "y": 320,
       "width": 2460,
-      "height": 940,
+      "height": 990,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -33547,24 +33635,24 @@
           0
         ],
         [
-          64,
+          54,
           0
         ],
         [
-          64,
-          -334
+          54,
+          -358
         ],
         [
-          2396,
-          -334
+          2406,
+          -358
         ],
         [
-          2396,
-          606
+          2406,
+          632
         ],
         [
           2460,
-          606
+          632
         ]
       ],
       "startBinding": null,
@@ -33591,8 +33679,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_play_52-lbl-bg",
       "type": "rectangle",
-      "x": 2926,
-      "y": -25,
+      "x": 2939,
+      "y": -49,
       "width": 215,
       "height": 22,
       "angle": 0,
@@ -33639,8 +33727,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_play_52-lbl-t",
       "type": "text",
-      "x": 2932,
-      "y": -21,
+      "x": 2945,
+      "y": -45,
       "width": 203,
       "height": 15,
       "angle": 0,
@@ -33693,10 +33781,10 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_print_53",
       "type": "arrow",
-      "x": 1316,
-      "y": 160,
-      "width": 2268,
-      "height": 198,
+      "x": 1500,
+      "y": 320,
+      "width": 1900,
+      "height": 382,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -33723,16 +33811,24 @@
           0
         ],
         [
-          0,
-          -198
-        ],
-        [
-          2268,
-          -198
-        ],
-        [
-          2268,
+          68,
           0
+        ],
+        [
+          68,
+          -382
+        ],
+        [
+          1832,
+          -382
+        ],
+        [
+          1832,
+          -44
+        ],
+        [
+          1900,
+          -44
         ]
       ],
       "startBinding": null,
@@ -33759,8 +33855,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_print_53-lbl-bg",
       "type": "rectangle",
-      "x": 2350,
-      "y": -79,
+      "x": 2328,
+      "y": -73,
       "width": 201,
       "height": 22,
       "angle": 0,
@@ -33807,8 +33903,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_print_53-lbl-t",
       "type": "text",
-      "x": 2356,
-      "y": -75,
+      "x": 2334,
+      "y": -69,
       "width": 189,
       "height": 15,
       "angle": 0,
@@ -33861,10 +33957,10 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_xing_54",
       "type": "arrow",
-      "x": 1340,
-      "y": 160,
-      "width": 2780,
-      "height": 222,
+      "x": 1500,
+      "y": 372,
+      "width": 2460,
+      "height": 328,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -33891,16 +33987,24 @@
           0
         ],
         [
-          0,
-          -222
-        ],
-        [
-          2780,
-          -222
-        ],
-        [
-          2780,
+          40,
           0
+        ],
+        [
+          40,
+          -328
+        ],
+        [
+          2420,
+          -328
+        ],
+        [
+          2420,
+          -168
+        ],
+        [
+          2460,
+          -168
         ]
       ],
       "startBinding": null,
@@ -33928,8 +34032,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_xing_54-lbl-bg",
       "type": "rectangle",
-      "x": 2635,
-      "y": -73,
+      "x": 2551,
+      "y": 33,
       "width": 191,
       "height": 22,
       "angle": 0,
@@ -33977,8 +34081,8 @@
     {
       "id": "tapux-edge-edge_favorites_click:fav_xing_54-lbl-t",
       "type": "text",
-      "x": 2641,
-      "y": -69,
+      "x": 2557,
+      "y": 37,
       "width": 179,
       "height": 15,
       "angle": 0,
@@ -34358,7 +34462,7 @@
       "x": 3720,
       "y": 1025,
       "width": 48,
-      "height": 993,
+      "height": 977,
       "angle": 0,
       "strokeColor": "#dc2626",
       "backgroundColor": "transparent",
@@ -34390,11 +34494,11 @@
         ],
         [
           48,
-          993.28
+          976.6400000000001
         ],
         [
           0,
-          993.28
+          976.6400000000001
         ]
       ],
       "startBinding": null,
@@ -34418,7 +34522,7 @@
       "id": "tapux-edge-edge_print:exporting_result:failure_63-lbl-bg",
       "type": "rectangle",
       "x": 3660,
-      "y": 1511,
+      "y": 1503,
       "width": 217,
       "height": 22,
       "angle": 0,
@@ -34462,7 +34566,7 @@
       "id": "tapux-edge-edge_print:exporting_result:failure_63-lbl-t",
       "type": "text",
       "x": 3666,
-      "y": 1515,
+      "y": 1507,
       "width": 205,
       "height": 15,
       "angle": 0,
@@ -34831,9 +34935,9 @@
       "id": "tapux-edge-edge_print:limit_error_click:save_img_67",
       "type": "arrow",
       "x": 3720,
-      "y": 2186,
+      "y": 2256,
       "width": 88,
-      "height": 1208,
+      "height": 1278,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -34865,11 +34969,11 @@
         ],
         [
           88,
-          -1208.12
+          -1278.12
         ],
         [
           0,
-          -1208.12
+          -1278.12
         ]
       ],
       "startBinding": null,
@@ -34898,7 +35002,7 @@
       "id": "tapux-edge-edge_print:limit_error_click:save_img_67-lbl-bg",
       "type": "rectangle",
       "x": 3711,
-      "y": 1571,
+      "y": 1606,
       "width": 194,
       "height": 22,
       "angle": 0,
@@ -34947,7 +35051,7 @@
       "id": "tapux-edge-edge_print:limit_error_click:save_img_67-lbl-t",
       "type": "text",
       "x": 3717,
-      "y": 1575,
+      "y": 1610,
       "width": 182,
       "height": 15,
       "angle": 0,
@@ -35001,10 +35105,10 @@
     {
       "id": "tapux-edge-edge_my_click:nav_home_69",
       "type": "arrow",
-      "x": 1924,
-      "y": 160,
-      "width": 1708,
-      "height": 246,
+      "x": 1740,
+      "y": 685,
+      "width": 1340,
+      "height": 665,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -35031,16 +35135,24 @@
           0
         ],
         [
-          0,
-          -246
-        ],
-        [
-          -1708,
-          -246
-        ],
-        [
-          -1708,
+          -54,
           0
+        ],
+        [
+          -54,
+          -665
+        ],
+        [
+          -1286,
+          -665
+        ],
+        [
+          -1286,
+          -457
+        ],
+        [
+          -1340,
+          -457
         ]
       ],
       "startBinding": null,
@@ -35067,8 +35179,8 @@
     {
       "id": "tapux-edge-edge_my_click:nav_home_69-lbl-bg",
       "type": "rectangle",
-      "x": 1005,
-      "y": -97,
+      "x": 1234,
+      "y": 9,
       "width": 130,
       "height": 22,
       "angle": 0,
@@ -35115,8 +35227,8 @@
     {
       "id": "tapux-edge-edge_my_click:nav_home_69-lbl-t",
       "type": "text",
-      "x": 1011,
-      "y": -93,
+      "x": 1240,
+      "y": 13,
       "width": 118,
       "height": 15,
       "angle": 0,
@@ -35816,7 +35928,7 @@
       "x": 2060,
       "y": 1294,
       "width": 48,
-      "height": 1218,
+      "height": 1193,
       "angle": 0,
       "strokeColor": "#16a34a",
       "backgroundColor": "transparent",
@@ -35848,11 +35960,11 @@
         ],
         [
           48,
-          1217.6799999999998
+          1193.3600000000001
         ],
         [
           0,
-          1217.6799999999998
+          1193.3600000000001
         ]
       ],
       "startBinding": null,
@@ -35876,7 +35988,7 @@
       "id": "tapux-edge-edge_my:paying_result:success_77-lbl-bg",
       "type": "rectangle",
       "x": 2004,
-      "y": 1892,
+      "y": 1880,
       "width": 209,
       "height": 22,
       "angle": 0,
@@ -35920,7 +36032,7 @@
       "id": "tapux-edge-edge_my:paying_result:success_77-lbl-t",
       "type": "text",
       "x": 2010,
-      "y": 1896,
+      "y": 1884,
       "width": 197,
       "height": 15,
       "angle": 0,
@@ -36138,9 +36250,9 @@
       "id": "tapux-edge-edge_my:unlocked_click:pay_my_84",
       "type": "arrow",
       "x": 2060,
-      "y": 2898,
+      "y": 2822,
       "width": 88,
-      "height": 1669,
+      "height": 1593,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -36172,11 +36284,11 @@
         ],
         [
           88,
-          -1669
+          -1593
         ],
         [
           0,
-          -1669
+          -1593
         ]
       ],
       "startBinding": null,
@@ -36204,7 +36316,7 @@
       "id": "tapux-edge-edge_my:unlocked_click:pay_my_84-lbl-bg",
       "type": "rectangle",
       "x": 2060,
-      "y": 2053,
+      "y": 2015,
       "width": 177,
       "height": 22,
       "angle": 0,
@@ -36252,7 +36364,7 @@
       "id": "tapux-edge-edge_my:unlocked_click:pay_my_84-lbl-t",
       "type": "text",
       "x": 2066,
-      "y": 2057,
+      "y": 2019,
       "width": 165,
       "height": 15,
       "angle": 0,
@@ -36770,9 +36882,9 @@
       "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_89",
       "type": "arrow",
       "x": 940,
-      "y": 1316,
+      "y": 1264,
       "width": 48,
-      "height": 517,
+      "height": 465,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -36804,11 +36916,11 @@
         ],
         [
           48,
-          -517.2
+          -465.20000000000005
         ],
         [
           0,
-          -517.2
+          -465.20000000000005
         ]
       ],
       "startBinding": null,
@@ -36836,7 +36948,7 @@
       "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_89-lbl-bg",
       "type": "rectangle",
       "x": 900,
-      "y": 1046,
+      "y": 1020,
       "width": 177,
       "height": 22,
       "angle": 0,
@@ -36884,7 +36996,7 @@
       "id": "tapux-edge-edge_unlock:pay_error_click:pay_sheet_89-lbl-t",
       "type": "text",
       "x": 906,
-      "y": 1050,
+      "y": 1024,
       "width": 165,
       "height": 15,
       "angle": 0,
@@ -37730,9 +37842,9 @@
       "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_96",
       "type": "arrow",
       "x": 2600,
-      "y": 1736,
+      "y": 1684,
       "width": 68,
-      "height": 509,
+      "height": 457,
       "angle": 0,
       "strokeColor": "#2563eb",
       "backgroundColor": "transparent",
@@ -37764,11 +37876,11 @@
         ],
         [
           68,
-          -509.20000000000005
+          -457.20000000000005
         ],
         [
           0,
-          -509.20000000000005
+          -457.20000000000005
         ]
       ],
       "startBinding": null,
@@ -37796,7 +37908,7 @@
       "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_96-lbl-bg",
       "type": "rectangle",
       "x": 2568,
-      "y": 1470,
+      "y": 1444,
       "width": 201,
       "height": 22,
       "angle": 0,
@@ -37844,7 +37956,7 @@
       "id": "tapux-edge-edge_feedback:submit_error_click:submit_fb_96-lbl-t",
       "type": "text",
       "x": 2574,
-      "y": 1474,
+      "y": 1448,
       "width": 189,
       "height": 15,
       "angle": 0,

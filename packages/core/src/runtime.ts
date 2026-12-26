@@ -444,7 +444,7 @@ export function triggerControl(
   });
 
   let nextState = state;
-  if (entersWaiting || chosenRule.trigger === "submit") {
+  if (entersWaiting || (chosenRule.trigger === "submit" && ctrl.type !== "searchbar")) {
     nextState = {
       ...state,
       submitCount: state.submitCount + 1,

@@ -152,25 +152,30 @@ export const TopBar: React.FC<TopBarProps> = ({
                 </>
               )}
 
-              {recentFiles.length > 0 && (
-                <>
-                  <div className="menu-divider" />
-                  <div className="menu-section-label">最近打开</div>
-                  {recentFiles.slice(0, 5).map((f) => (
-                    <button
-                      key={f.path}
-                      type="button"
-                      className={`menu-item ${f.path === filePath ? "active" : ""}`}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onSelectFile(f.path);
-                      }}
-                    >
-                      <span className="file-trigger-name">{f.name}</span>
-                    </button>
-                  ))}
-                </>
-              )}
+              {(() => {
+                const wsPaths = new Set(workspaceFiles.map((w) => w.path));
+                const externalRecents = recentFiles.filter((r) => !wsPaths.has(r.path)).slice(0, 5);
+                if (externalRecents.length === 0) return null;
+                return (
+                  <>
+                    <div className="menu-divider" />
+                    <div className="menu-section-label">最近打开</div>
+                    {externalRecents.map((f) => (
+                      <button
+                        key={f.path}
+                        type="button"
+                        className={`menu-item ${f.path === filePath ? "active" : ""}`}
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onSelectFile(f.path);
+                        }}
+                      >
+                        <span className="file-trigger-name">{f.name}</span>
+                      </button>
+                    ))}
+                  </>
+                );
+              })()}
 
               <div className="menu-divider" />
               <div className="menu-section-label">内置示例流程</div>

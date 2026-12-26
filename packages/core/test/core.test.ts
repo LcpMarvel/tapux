@@ -329,12 +329,29 @@ use bottom_tabs
     expect(kpiMrrBox.y).toBe(kpiActiveBox.y);
     expect(kpiActiveBox.x).toBeGreaterThan(kpiMrrBox.x + kpiMrrBox.width);
 
-    // Verify visibleWhen + toast in Play runtime
+    // Verify visibleWhen + toast + non-submitting searchbar + intact row in error variant
+    const errDrawer = graph.screens.get("order_drawer:error")!;
+    const errCancelIdx = errDrawer.controls.findIndex((c) => c.id === "cancel");
+    const errSubmitIdx = errDrawer.controls.findIndex((c) => c.id === "submit");
+    const errTextIdx = errDrawer.controls.findIndex((c) => c.tone === "error");
+    expect(errTextIdx).toBeLessThan(errCancelIdx);
+    expect(errSubmitIdx).toBe(errCancelIdx + 1);
+
     let st = createPlayState(graph);
+    // Searchbar filter should NOT increment submitCount!
+    st = triggerControl(graph, st, "q", "无匹配");
+    expect(st.pageStack[0].activeScreenId).toBe("dashboard:empty");
+    expect(st.submitCount).toBe(0);
+    st = triggerControl(graph, st, "clear_q");
+    expect(st.pageStack[0].activeScreenId).toBe("dashboard");
+    expect(st.submitCount).toBe(0);
+
     st = triggerControl(graph, st, "orders");
     expect(st.overlays[0].activeScreenId).toBe("order_drawer");
 
     const drawerScreen = graph.screens.get("order_drawer")!;
+    const { formatRuleReadable } = require("../src/resolver.ts");
+    expect(formatRuleReadable(drawerScreen.backRule!, drawerScreen)).toBe("返回 → 关闭抽屉");
     const reasonCtrl = drawerScreen.controls.find((c) => c.id === "refund_reason")!;
     expect(reasonCtrl.visibleWhen).toEqual({ field: "action_type", op: "=", value: "发起退款" });
 

@@ -102,6 +102,7 @@ export function exportStandaloneHtmlPrototype(
   .wf-card{padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--subtle)}
   .wf-item{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;text-align:left;font-size:13px}
   .wf-item:hover{background:var(--subtle)}
+  .wf-item.nav-active{background:var(--accent-s);border-color:var(--accent-b);color:var(--accent);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
   .wf-stat{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--subtle)}
   .wf-stat-v{font-size:18px;font-weight:700;margin-top:3px}.wf-stat-v.success{color:var(--ok)}.wf-stat-v.warning{color:var(--warn)}.wf-stat-v.error{color:var(--err)}
   .wf-tbl{width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid var(--border-s);border-radius:8px;overflow:hidden}
@@ -145,18 +146,21 @@ export function exportStandaloneHtmlPrototype(
 </div>
 <script>
 const DATA = ${safeJson};
-const state = { pageStack: [], overlays: [], values: {}, submitCount: 0, lastIgnored: false, branchByCtrl: {}, toast: null, hotspot: false, clOpen: false, checked: {} };
+const state = { pageStack: [], overlays: [], values: {}, defaults: {}, submitCount: 0, lastIgnored: false, branchByCtrl: {}, toast: null, hotspot: false, clOpen: false, checked: {} };
 
 function initDefaults() {
   state.values = {};
+  state.defaults = {};
   for (const s of Object.values(DATA.screens)) {
     if (s.variantOf) continue;
     for (const c of s.controls) {
       const k = s.baseScreenId + "." + c.id;
-      if (c.defaultValue !== undefined) state.values[k] = c.defaultValue;
-      else if (c.options && c.options.length) state.values[k] = c.options[0];
-      else if (c.type === "switch" || c.type === "checkbox") state.values[k] = false;
-      else if (c.type === "input" || c.type === "textarea" || c.type === "searchbar") state.values[k] = "";
+      let defVal;
+      if (c.defaultValue !== undefined) defVal = c.defaultValue;
+      else if (c.options && c.options.length) defVal = c.options[0];
+      else if (c.type === "switch" || c.type === "checkbox") defVal = false;
+      else if (c.type === "input" || c.type === "textarea" || c.type === "searchbar") defVal = "";
+      if (defVal !== undefined) { state.values[k] = defVal; state.defaults[k] = defVal; }
     }
   }
 }
@@ -202,7 +206,7 @@ function execSteps(steps, resetFields) {
     const cur = activeSurface().surface;
     for (const r of resetFields) {
       const k = r.includes(".") ? r : (cur ? cur.baseScreenId + "." + r : r);
-      state.values[k] = "";
+      state.values[k] = Object.prototype.hasOwnProperty.call(state.defaults, k) ? state.defaults[k] : "";
     }
   }
   for (const st of steps) {
@@ -251,7 +255,7 @@ function triggerCtrl(ctrlId) {
     if (matched) { steps = matched.steps; reset = matched.reset; }
   }
   const entersWait = steps.some((s) => s.type === "state" && DATA.screens[resolveStateId(surface, s.state)]?.isWaitingState);
-  if (entersWait || rules[0].trigger === "submit") state.submitCount++;
+  if (entersWait || (rules[0].trigger === "submit" && c.type !== "searchbar")) state.submitCount++;
   execSteps(steps, reset);
   render();
 }
@@ -330,17 +334,38 @@ function renderCtrl(screen, c, isTop) {
   }
   if (c.type === "input" || c.type === "textarea") {
     const inp = el(c.type === "textarea" ? "textarea" : "input", {
-      class: "wf-in" + pulse, "data-i": "1", placeholder: c.placeholder || ("输入" + c.label + "..."),
-      onInput: (e) => { state.values[key] = e.target.value; }
+      class: "wf-in" + pulse, "data-i": "1", "data-field-key": key, placeholder: c.placeholder || ("输入" + c.label + "..."),
+      onInput: (e) => {
+        state.values[key] = e.target.value;
+        const hasDep = screen.controls.some((x) => x.visibleWhen && (x.visibleWhen.field === c.id || x.visibleWhen.field === key));
+        if (hasDep) {
+          const pos = e.target.selectionStart;
+          render();
+          const ref = document.querySelector('[data-field-key="' + key + '"]');
+          if (ref) { ref.focus(); try { ref.setSelectionRange(pos, pos); } catch {} }
+        }
+      }
     });
     inp.value = String(val ?? ""); if (dis) inp.disabled = true;
     return el("div", { class: "wf-field" }, [el("span", { class: "wf-lbl" }, c.label), inp]);
   }
   if (c.type === "searchbar") {
-    const inp = el("input", { placeholder: c.placeholder || c.label || "搜索...", onInput: (e) => { state.values[key] = e.target.value; } });
+    const inp = el("input", {
+      "data-field-key": key,
+      placeholder: c.placeholder || c.label || "搜索...",
+      onInput: (e) => {
+        state.values[key] = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const ref = document.querySelector('[data-field-key="' + key + '"]');
+        if (ref) { ref.focus(); try { ref.setSelectionRange(pos, pos); } catch {} }
+      },
+      onKeydown: (e) => { if (e.key === "Enter" && c.action) { e.preventDefault(); triggerCtrl(c.id); } }
+    });
     inp.value = String(val ?? "");
+    const clr = inp.value ? el("button", { style: "background:transparent;color:var(--muted);padding:4px 6px", onClick: () => { state.values[key] = ""; render(); } }, "×") : null;
     return el("div", { class: "wf-sb" + pulse, "data-i": "1", onClick: (e) => e.stopPropagation() }, [
-      inp, el("button", { onClick: () => triggerCtrl(c.id) }, "搜索")
+      inp, clr, el("button", { onClick: () => triggerCtrl(c.id) }, "搜索")
     ]);
   }
   if (c.type === "switch" || c.type === "checkbox") {
@@ -366,7 +391,11 @@ function renderCtrl(screen, c, isTop) {
     ]);
   }
   if (c.type === "list") return el("div", { class: "wf-field" }, [el("span", { class: "wf-lbl" }, c.label), el("div", { class: "wf-card", style: "padding:0" }, (c.options || []).map((x, i) => el("div", { style: "padding:9px 11px;" + (i ? "border-top:1px solid var(--border)" : "") }, x)))]);
-  if (c.type === "item") return el("button", { class: "wf-item" + pulse, "data-i": "1", onClick: (e) => { e.stopPropagation(); triggerCtrl(c.id); } }, [el("span", null, c.label), el("span", { style: "color:#94a3b8" }, "›")]);
+  if (c.type === "item") {
+    const navStep = c.action?.steps?.find((s) => s.type === "navigate");
+    const isLeftNavActive = c.group?.slot === "left" && navStep && navStep.target === screen.baseScreenId;
+    return el("button", { class: "wf-item" + (isLeftNavActive ? " nav-active" : "") + pulse, "data-i": "1", onClick: (e) => { e.stopPropagation(); if (!isLeftNavActive) triggerCtrl(c.id); } }, [el("span", null, c.label), el("span", { style: isLeftNavActive ? "color:var(--accent)" : "color:#94a3b8" }, "›")]);
+  }
   if (c.type === "image") return el("div", { class: "wf-img", style: "height:" + (c.height || 108) + "px" }, "[占位图] " + c.label);
   return el("div", { class: "wf-card", style: "background:#fefce8;border-style:dashed;color:#854d0e;font-size:12px" }, "备注：" + c.label);
 }
@@ -513,7 +542,8 @@ function render() {
       DATA.checklist.items.map((it) => {
         const done = Boolean(state.checked[it.id]);
         const box = el("input", { type: "checkbox" }); box.checked = done;
-        return el("div", { class: "cl-row" + (done ? " done" : ""), onClick: () => { state.checked[it.id] = !state.checked[it.id]; render(); } }, [box, el("span", null, it.text)]);
+        const jumpBtn = it.screens?.[0] ? el("button", { style: "border:none;background:transparent;color:var(--accent);font-family:ui-monospace,Menlo,monospace;font-size:11px;cursor:pointer;padding:0;margin-right:6px", onClick: (e) => { e.stopPropagation(); jumpTo(it.screens[0]); } }, "#" + it.screens[0]) : null;
+        return el("div", { class: "cl-row" + (done ? " done" : ""), onClick: () => { state.checked[it.id] = !state.checked[it.id]; render(); } }, [box, el("div", null, [jumpBtn, el("span", null, it.text)])]);
       })
     ));
   }
