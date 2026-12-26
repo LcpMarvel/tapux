@@ -28,7 +28,7 @@ import {
 
 export const TAPUX_GUIDE_TEXT = `# TapUX DSL & MCP Guide
 
-File format: \`design/<name>.tapux.excalidraw\` (standard Excalidraw with \`customData.tapux\`).
+File format: \`design/<name>.tapux\` (single-file Excalidraw-compatible JSON with \`customData.tapux\`).
 
 ## 1. DSL Syntax (compact, declarative)
 \`\`\`text
@@ -98,10 +98,10 @@ function resolveFilePath(
   if (contextFile && existsSync(contextFile)) {
     return contextFile;
   }
-  // Auto-discover single .tapux.excalidraw in ./design
+  // Auto-discover single .tapux in ./design
   const designDir = resolve(cwd, "design");
   if (existsSync(designDir)) {
-    const candidates = readdirSync(designDir).filter((f) => f.endsWith(".tapux.excalidraw"));
+    const candidates = readdirSync(designDir).filter((f) => f.endsWith(".tapux"));
     if (candidates.length === 1) {
       return join(designDir, candidates[0]);
     }
@@ -249,7 +249,7 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
       if (!filePath || !existsSync(filePath)) {
         const msg = filePath
           ? `未找到文件：${filePath}`
-          : `未指定文件且当前 design/ 目录下无法唯一确定 .tapux.excalidraw 文件，请传入 file 参数。`;
+          : `未指定文件且当前 design/ 目录下无法唯一确定 .tapux 文件，请传入 file 参数。`;
         return { text: JSON.stringify({ ok: false, error: msg }) };
       }
 
@@ -343,7 +343,7 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
       const ctx = args.file ? null : await queryLiveContext();
       const targetPath =
         resolveFilePath(args.file, cwd, ctx?.file) ??
-        resolve(cwd, "design/flow.tapux.excalidraw");
+        resolve(cwd, "design/flow.tapux");
 
       const fileExists = existsSync(targetPath);
       const effectiveMode: "dsl" | "patch" =
@@ -548,7 +548,7 @@ export function createTapuxMcpServer(options: TapuxMcpOptions = {}): McpServer {
         "Read TapUX flow semantics without raw Excalidraw geometry. Modes: 'overview' (full flow summary), 'screens' (selected screens DSL), 'context' (user's live screen/overlay/state/selected control for '这里', location-only without user inputs), 'checks' (auto-generated Acceptance Checklist Markdown & warnings).",
       inputSchema: {
         mode: z.enum(["overview", "screens", "context", "checks"]),
-        file: z.string().optional().describe("Path to .tapux.excalidraw file (optional if app is open or single file exists in design/)"),
+        file: z.string().optional().describe("Path to .tapux file (optional if app is open or single file exists in design/)"),
         screens: z.array(z.string()).optional().describe("Screen/variant IDs to inspect when mode='screens'"),
       },
     },
@@ -562,9 +562,9 @@ export function createTapuxMcpServer(options: TapuxMcpOptions = {}): McpServer {
     "tapux_write",
     {
       description:
-        "Create (mode='dsl') or locally patch (mode='patch') a .tapux.excalidraw file. Preserves untouched screens, updates acceptance checklist automatically, notifies the live TapUX desktop app, and returns changed/impacted scope plus static check diagnostics.",
+        "Create (mode='dsl') or locally patch (mode='patch') a .tapux file. Preserves untouched screens, updates acceptance checklist automatically, notifies the live TapUX desktop app, and returns changed/impacted scope plus static check diagnostics.",
       inputSchema: {
-        file: z.string().optional().describe("Target .tapux.excalidraw path (defaults to active file or design/flow.tapux.excalidraw)"),
+        file: z.string().optional().describe("Target .tapux path (defaults to active file or design/flow.tapux)"),
         mode: z.enum(["dsl", "patch"]).optional().describe("'dsl' for full flow creation/replacement; 'patch' for local edits preserving untouched screens"),
         dsl: z.string().optional().describe("Full TapUX DSL (mode='dsl') or mini-DSL snippet of screens/shared blocks to add/update (mode='patch')"),
         patch: z
@@ -593,7 +593,7 @@ export function createTapuxMcpServer(options: TapuxMcpOptions = {}): McpServer {
       description:
         "Capture a visual screenshot of a specific screen/state (or full overview if screen omitted) on demand to check layout and text legibility.",
       inputSchema: {
-        file: z.string().optional().describe("Target .tapux.excalidraw file"),
+        file: z.string().optional().describe("Target .tapux file"),
         screen: z.string().optional().describe("Screen or variant ID, e.g. 'confirm' or 'confirm:error'"),
         state: z.string().optional().describe("Optional state name when screen is base ID, e.g. 'error'"),
         view: z.enum(["play", "flow"]).optional().describe("Preferred view style ('play' or 'flow')"),

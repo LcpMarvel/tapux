@@ -337,14 +337,14 @@ export default function App() {
   const handleExportHtml = () => {
     if (!graph) return;
     const html = exportStandaloneHtmlPrototype(graph, checklist);
-    const slug = (activeFlow?.fileName || "tapux-flow").replace(/\.tapux\.excalidraw$|\.excalidraw$/i, "");
+    const slug = (activeFlow?.fileName || "tapux-flow").replace(/\.tapux$/i, "");
     triggerBrowserDownload(`${slug}.prototype.html`, html, "text/html;charset=utf-8");
   };
 
   const handleExportSvg = () => {
     if (!graph) return;
     const { svg } = renderScreenToSvg(graph);
-    const slug = (activeFlow?.fileName || "tapux-flow").replace(/\.tapux\.excalidraw$|\.excalidraw$/i, "");
+    const slug = (activeFlow?.fileName || "tapux-flow").replace(/\.tapux$/i, "");
     triggerBrowserDownload(`${slug}.flow.svg`, svg, "image/svg+xml;charset=utf-8");
   };
 
@@ -471,7 +471,7 @@ export default function App() {
                 TapUX · 低保真交互原型工作台
               </div>
               <div style={{ fontSize: 13, color: "var(--ink-muted)" }}>
-                让 Coding Agent 通过 MCP 写入 <span className="mono">design/*.tapux.excalidraw</span>，或打开内置示例开始演练。
+                让 Coding Agent 通过 MCP 写入 <span className="mono">design/*.tapux</span>，或打开内置示例开始演练。
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
                 <button

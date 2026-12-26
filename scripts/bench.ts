@@ -51,7 +51,7 @@ try {
   let allPassed = true;
 
   for (const sample of M2_BENCHMARK_FLOWS) {
-    const file = `design/${sample.id}.tapux.excalidraw`;
+    const file = `design/${sample.id}.tapux`;
     const parsed = parseTapuxDsl(sample.dsl);
     const graph = resolveTapuxGraph(parsed.document);
 

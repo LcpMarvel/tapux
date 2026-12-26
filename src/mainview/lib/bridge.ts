@@ -58,8 +58,8 @@ function buildLocalFallbackSample(sampleId?: string): LoadedFlowPayload {
   const { file } = serializeToExcalidraw(graph);
   const name =
     !sample || sample.id === "01-subscription-upgrade"
-      ? "subscription-upgrade.tapux.excalidraw"
-      : `${sample.id}.tapux.excalidraw`;
+      ? "subscription-upgrade.tapux"
+      : `${sample.id}.tapux`;
   return {
     filePath: `design/${name}`,
     fileName: name,

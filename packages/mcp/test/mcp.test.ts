@@ -42,7 +42,7 @@ describe("TapUX MCP Server & Tools", () => {
     expect(guide.text).toContain("result failure");
 
     // 2. Write initial modal version from scratch
-    const fileRel = "design/sub.tapux.excalidraw";
+    const fileRel = "design/sub.tapux";
     const modalDsl = SUBSCRIPTION_UPGRADE_DSL
       .replace("drawer right confirm", "modal confirm")
       .replace("(drawer right)", "(modal)")
@@ -146,7 +146,7 @@ result success -> close + navigate success`,
 
       const checksCall = await client.callTool({
         name: "tapux_read",
-        arguments: { mode: "checks", file: "design/sub.tapux.excalidraw" },
+        arguments: { mode: "checks", file: "design/sub.tapux" },
       });
       const checkText = (checksCall.content as any[])[0].text;
       expect(checkText).toContain("验收清单");

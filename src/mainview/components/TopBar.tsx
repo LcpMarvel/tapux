@@ -128,7 +128,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 }}
               >
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-                  <FolderOpen size={14} /> 打开本地 .tapux.excalidraw…
+                  <FolderOpen size={14} /> 打开本地 .tapux…
                 </span>
               </button>
 

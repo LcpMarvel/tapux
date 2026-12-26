@@ -14,7 +14,7 @@ Agent 画流程，人看全貌（Flow）、点原型（Play）、在原来的对
 - **对话里说「这里」**：桌面端与 `tapux-mcp` 通过本机桥接实时同步定位上下文（例如 `upgrade → confirm → error`），仅返回位置信息，不返回用户输入值、不自动上传截图。
 - **规则驱动自动验收清单**：每次写入自动执行静态检查（缺入口、断链、等待态缺失失败出口告警「未声明失败处理」等）并生成 Markdown 验收清单，可在 Play 侧栏查看/复制，也可由 Agent 通过 `tapux_read(mode="checks")` 直接读取。
 - **独立二进制与一键配置 MCP**：`bun run build:mcp` 编译零依赖原生 `tapux-mcp` 二进制（不依赖用户机器装 Bun）；内置一键写入 Claude Code / Codex CLI / Cursor / Antigravity 本机配置（自动保留现有配置并生成 `.tapux.bak` 备份）。
-- **单文件标准 Excalidraw**：沿用 `design/*.tapux.excalidraw`，语义存于元素 `customData.tapux`（入口标记跟随对应 Frame），标准 Excalidraw 可直接查看。
+- **单文件 `.tapux`**：统一使用 `design/*.tapux` 单文件保存，内部采用标准 Excalidraw JSON 结构（语义存于元素 `customData.tapux`，入口标记跟随对应 Frame）。
 
 ---
 
@@ -54,7 +54,7 @@ dist/bin/tapux-mcp setup
 dist/bin/tapux-mcp install cursor   # 支持 claude | codex | cursor | antigravity | all
 
 # 命令行导出离线可点 HTML 原型
-dist/bin/tapux-mcp export design/zizi-bloom.tapux.excalidraw
+dist/bin/tapux-mcp export design/zizi-bloom.tapux
 ```
 
 `tapux-mcp` 提供四个轻量工具：
@@ -105,6 +105,6 @@ src/
   shared/      # Electrobun Bun <-> WebView 强类型 RPC 协议
   bun/         # Electrobun 主进程：窗口、文件监听、macOS 文件关联 open-url、本机 HTTP/SSE 桥接
   mainview/    # React + Excalidraw 桌面工作台（TopBar / Sidebar / FlowView / PlayView / ChecklistDrawer / McpSetupModal）
-design/        # 示例 .tapux.excalidraw 流程文件
+design/        # 示例 .tapux 流程文件
 scripts/       # eval-e2e.ts、bench.ts、serve-web.ts、release-macos.ts
 ```

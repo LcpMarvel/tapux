@@ -1214,7 +1214,7 @@ function buildEdgeElements(
 }
 
 export interface SerializeExcalidrawOptions extends LayoutOptions {
-  /** Preserve non-TapUX user-drawn elements from an externally edited .excalidraw file */
+  /** Preserve non-TapUX user-drawn elements from an externally edited .tapux file */
   preservedExtraElements?: Record<string, any>[];
 }
 
@@ -1281,7 +1281,7 @@ export interface ReadExcalidrawResult {
 }
 
 /**
- * Reads a `.tapux.excalidraw` (or plain `.excalidraw`) file back into a TapuxDocument.
+ * Reads a `.tapux` file back into a TapuxDocument.
  * Strictly reads `element.customData.tapux` — never depends solely on custom appState fields,
  * and never invents requirements from arbitrary freehand strokes.
  */

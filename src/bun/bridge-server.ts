@@ -88,7 +88,7 @@ export class TapuxDesktopHost {
     const designDir = join(this.repoRoot, "design");
     if (existsSync(designDir)) {
       for (const name of readdirSync(designDir)) {
-        if (name.endsWith(".tapux.excalidraw") || name.endsWith(".excalidraw")) {
+        if (name.endsWith(".tapux")) {
           const full = join(designDir, name);
           try {
             const st = statSync(full);
@@ -176,8 +176,8 @@ export class TapuxDesktopHost {
     const filePath = join(
       designDir,
       slug === "01-subscription-upgrade"
-        ? "subscription-upgrade.tapux.excalidraw"
-        : `${slug}.tapux.excalidraw`,
+        ? "subscription-upgrade.tapux"
+        : `${slug}.tapux`,
     );
 
     if (!existsSync(filePath)) {

@@ -28,7 +28,7 @@ if (!sub || sub === "stdio" || sub === "serve") {
     console.log(`\n=== ${s.label} (${s.configPath}) ===\n${s.snippet}`);
   }
 } else if (sub === "init") {
-  const target = resolve(process.cwd(), args[1] || "design/subscription-upgrade.tapux.excalidraw");
+  const target = resolve(process.cwd(), args[1] || "design/subscription-upgrade.tapux");
   const dir = dirname(target);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   const graph = resolveTapuxGraph(parseTapuxDsl(SUBSCRIPTION_UPGRADE_DSL).document);
@@ -38,7 +38,7 @@ if (!sub || sub === "stdio" || sub === "serve") {
 } else if (sub === "check") {
   const target = args[1];
   if (!target || !existsSync(target)) {
-    console.error("Usage: bun run packages/mcp/src/cli.ts check <file.tapux.excalidraw>");
+    console.error("Usage: tapux-mcp check <file.tapux>");
     process.exit(1);
   }
   const loaded = readTapuxFromExcalidraw(readFileSync(target, "utf8"));
@@ -68,10 +68,10 @@ if (!sub || sub === "stdio" || sub === "serve") {
 } else if (sub === "export") {
   const src = args[1];
   if (!src || !existsSync(src)) {
-    console.error("Usage: tapux-mcp export <file.tapux.excalidraw> [out.html]");
+    console.error("Usage: tapux-mcp export <file.tapux> [out.html]");
     process.exit(1);
   }
-  const outPath = resolve(process.cwd(), args[2] || src.replace(/\.tapux\.excalidraw$|\.excalidraw$/i, "") + ".prototype.html");
+  const outPath = resolve(process.cwd(), args[2] || src.replace(/\.tapux$/i, "") + ".prototype.html");
   const loaded = readTapuxFromExcalidraw(readFileSync(src, "utf8"));
   const graph = resolveTapuxGraph(loaded.document);
   const html = exportStandaloneHtmlPrototype(graph);
@@ -83,7 +83,8 @@ if (!sub || sub === "stdio" || sub === "serve") {
 Usage:
   tapux-mcp                       Start MCP stdio server (for Codex / Claude Code / Cursor / Antigravity)
   tapux-mcp setup [client]        Print MCP config for claude | codex | cursor | antigravity
-  tapux-mcp init [path]           Create starter subscription-upgrade .tapux.excalidraw file
+  tapux-mcp install <client|all>  Safely write tapux MCP config (with .tapux.bak backup)
+  tapux-mcp init [path]           Create starter subscription-upgrade .tapux file
   tapux-mcp check <file>          Print auto-generated acceptance checklist and diagnostics
   tapux-mcp export <file> [out]   Export standalone offline clickable HTML prototype
 `);

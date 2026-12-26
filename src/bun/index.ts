@@ -66,7 +66,7 @@ const rpc = BrowserView.defineRPC<TapuxRPCSchema>({
         try {
           const paths = await Utils.openFileDialog({
             startingFolder: resolve(repoRoot, "design"),
-            allowedFileTypes: "excalidraw,tapux",
+            allowedFileTypes: "tapux",
             canChooseFiles: true,
             canChooseDirectory: false,
             allowsMultipleSelection: false,

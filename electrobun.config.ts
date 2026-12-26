@@ -9,7 +9,7 @@ const config: ElectrobunConfig = {
     urlSchemes: ["tapux"],
     fileAssociations: [
       {
-        ext: ["excalidraw", "tapux"],
+        ext: ["tapux"],
         name: "TapUX Flow Document",
         role: "Viewer",
       },

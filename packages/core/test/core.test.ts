@@ -106,7 +106,7 @@ describe("TapUX Core Engine", () => {
     expect(state.values["upgrade.plan"]).toBe("年付");
 
     // Verify UserContext is strictly location-only (NO form values!)
-    const ctx = buildPlayUserContext(modalGraph, state, "design/sub.tapux.excalidraw");
+    const ctx = buildPlayUserContext(modalGraph, state, "design/sub.tapux");
     expect(ctx.path).toBe("upgrade → confirm → error");
     expect(ctx.activeOverlay).toBe("confirm");
     expect(ctx.activeState).toBe("error");

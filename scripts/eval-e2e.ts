@@ -113,7 +113,7 @@ text "您的专业版订阅已生效" tone:success
 back -> upgrade
 `;
 
-  const w1Args = { file: "design/subscription-upgrade.tapux.excalidraw", mode: "dsl" as const, dsl: initialModalDsl };
+  const w1Args = { file: "design/subscription-upgrade.tapux", mode: "dsl" as const, dsl: initialModalDsl };
   const tCreateStart = performance.now();
   const w1 = await handlers.write(w1Args);
   const createMs = performance.now() - tCreateStart;
