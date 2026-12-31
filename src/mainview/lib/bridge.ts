@@ -1,6 +1,7 @@
 import { Electroview } from "electrobun/view";
 import type { UserContext } from "../../../packages/core/src/types.ts";
 import {
+  getCompanionDesignHtmlPath,
   M2_BENCHMARK_FLOWS,
   parseTapuxDsl,
   resolveTapuxGraph,
@@ -45,7 +46,7 @@ export interface DesktopBridgeClient {
   onFlowUpdated: (cb: (payload: LoadedFlowPayload) => void) => () => void;
   onMcpActivity: (cb: (evt: McpActivityEvent) => void) => () => void;
   onCaptureScreenshot: (
-    cb: (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" }) => void,
+    cb: (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" | "look" }) => void,
   ) => () => void;
 }
 
@@ -60,13 +61,17 @@ function buildLocalFallbackSample(sampleId?: string): LoadedFlowPayload {
     !sample || sample.id === "01-subscription-upgrade"
       ? "subscription-upgrade.tapux"
       : `${sample.id}.tapux`;
+  const filePath = `design/${name}`;
+  const now = Date.now();
   return {
-    filePath: `design/${name}`,
+    filePath,
     fileName: name,
+    designHtmlPath: getCompanionDesignHtmlPath(filePath),
+    ...(sample?.designHtml ? { designHtml: sample.designHtml, designUpdatedAt: now } : {}),
     isTapuxFile: true,
     document: parsed.document,
     excalidraw: file,
-    updatedAt: Date.now(),
+    updatedAt: now,
     source: "sample",
   };
 }
@@ -75,7 +80,7 @@ export function createDesktopBridge(): DesktopBridgeClient {
   const flowListeners = new Set<(payload: LoadedFlowPayload) => void>();
   const mcpListeners = new Set<(evt: McpActivityEvent) => void>();
   const shotListeners = new Set<
-    (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" }) => void
+    (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" | "look" }) => void
   >();
 
   const hasElectrobun =

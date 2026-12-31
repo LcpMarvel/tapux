@@ -5,6 +5,7 @@ import {
   exportStandaloneHtmlPrototype,
   generateAcceptanceChecklist,
   getActiveSurface,
+  getCompanionDesignHtmlPath,
   jumpToScreenOrState,
   reconcilePlayState,
   renderScreenToSvg,
@@ -15,9 +16,11 @@ import {
   triggerBack,
   triggerClose,
   triggerControl,
+  type LookViewport,
   type PatchImpact,
   type PlayState,
   type UserContext,
+  type WorkspaceMode,
 } from "../../packages/core/src/index.ts";
 import type { LoadedFlowPayload, RecentFileItem } from "../shared/rpc.ts";
 import type { AgentClient, ClientSetupSnippet } from "../../packages/mcp/src/setup.ts";
@@ -26,6 +29,7 @@ import { TopBar } from "./components/TopBar.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { FlowView, type FlowSelection } from "./components/FlowView.tsx";
 import { PlayView } from "./components/PlayView.tsx";
+import { LookView } from "./components/LookView.tsx";
 import { ChecklistDrawer } from "./components/ChecklistDrawer.tsx";
 import { McpSetupModal } from "./components/McpSetupModal.tsx";
 import { QuickJumpModal, type QuickJumpTarget } from "./components/QuickJumpModal.tsx";
@@ -76,6 +80,62 @@ async function svgToPngBase64InBrowser(
   }
 }
 
+async function htmlToPngBase64InBrowser(
+  rawHtml: string,
+  width = 1120,
+  height = 1080,
+): Promise<{ pngBase64: string; width: number; height: number } | null> {
+  try {
+    const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+    doc.querySelectorAll("script, iframe, object, embed, link[rel='stylesheet']").forEach((n) => n.remove());
+    doc.querySelectorAll("[src], [href]").forEach((el) => {
+      const src = el.getAttribute("src");
+      if (src && /^https?:/i.test(src)) el.removeAttribute("src");
+      const href = el.getAttribute("href");
+      if (href && /^https?:/i.test(href)) el.removeAttribute("href");
+    });
+    const styles = Array.from(doc.querySelectorAll("style"))
+      .map((s) => s.textContent ?? "")
+      .join("\n");
+    const wrapper = document.createElement("div");
+    wrapper.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+    wrapper.style.width = `${width}px`;
+    wrapper.style.minHeight = `${height}px`;
+    const styleEl = document.createElement("style");
+    styleEl.textContent = styles;
+    const bodyDiv = document.createElement("div");
+    bodyDiv.innerHTML = doc.body?.innerHTML ?? "";
+    wrapper.appendChild(styleEl);
+    wrapper.appendChild(bodyDiv);
+
+    const xhtml = new XMLSerializer().serializeToString(wrapper);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
+    const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    const img = new Image();
+    await new Promise<void>((res, rej) => {
+      img.onload = () => res();
+      img.onerror = (e) => rej(e);
+      img.src = dataUri;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0);
+    const dataUrl = canvas.toDataURL("image/png");
+    return {
+      pngBase64: dataUrl.replace(/^data:image\/png;base64,/, ""),
+      width,
+      height,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const bridge = useMemo(() => createDesktopBridge(), []);
 
@@ -86,7 +146,9 @@ export default function App() {
   const [mcpSnippets, setMcpSnippets] = useState<ClientSetupSnippet[]>([]);
   const [mcpActivity, setMcpActivity] = useState<McpActivityEvent | null>(null);
 
-  const [mode, setMode] = useState<"flow" | "play">("flow");
+  const [mode, setMode] = useState<WorkspaceMode>("flow");
+  const [lookViewport, setLookViewport] = useState<LookViewport>("responsive");
+  const [lookScrollRequest, setLookScrollRequest] = useState<{ screenId: string; seq: number } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
@@ -193,6 +255,24 @@ export default function App() {
         bridge.sendScreenshotResult({ requestId: req.requestId, error: "file mismatch" });
         return;
       }
+      if (req.view === "look") {
+        if (!activeFlow.designHtml) {
+          bridge.sendScreenshotResult({ requestId: req.requestId, error: "no design html" });
+          return;
+        }
+        const lookPng = await htmlToPngBase64InBrowser(activeFlow.designHtml);
+        if (lookPng) {
+          bridge.sendScreenshotResult({
+            requestId: req.requestId,
+            pngBase64: lookPng.pngBase64,
+            width: lookPng.width,
+            height: lookPng.height,
+          });
+        } else {
+          bridge.sendScreenshotResult({ requestId: req.requestId, error: "look rasterize fallback" });
+        }
+        return;
+      }
       const rendered = renderScreenToSvg(graph, req.screenId);
       const png = await svgToPngBase64InBrowser(rendered.svg, rendered.width, rendered.height);
       if (png) {
@@ -208,7 +288,7 @@ export default function App() {
     });
   }, [bridge, graph, activeFlow]);
 
-  // Keyboard shortcuts: Cmd+1 -> Flow, Cmd+2 -> Play, Cmd+K -> Quick Jump
+  // Keyboard shortcuts: Cmd+1 -> Flow, Cmd+2 -> Play, Cmd+3 -> Look, Cmd+K -> Quick Jump
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey) {
@@ -218,6 +298,9 @@ export default function App() {
         } else if (e.key === "2") {
           e.preventDefault();
           setMode("play");
+        } else if (e.key === "3") {
+          e.preventDefault();
+          setMode("look");
         } else if (e.key.toLowerCase() === "k") {
           e.preventDefault();
           setQuickJumpOpen((v) => !v);
@@ -230,18 +313,44 @@ export default function App() {
 
   // Compute strict location-only UserContext for MCP "这里"
   const userContext = useMemo<UserContext>(() => {
+    const designFile =
+      activeFlow?.designHtmlPath ??
+      (activeFlow?.filePath ? getCompanionDesignHtmlPath(activeFlow.filePath) : undefined);
+    const hasDesignHtml = Boolean(activeFlow?.designHtml);
+
     if (!graph) {
       return {
         connected: true,
         file: activeFlow?.filePath,
+        ...(designFile ? { designFile, hasDesignHtml } : {}),
         mode,
+        ...(mode === "look" ? { lookViewport } : {}),
         path: "",
         updatedAt: Date.now(),
       };
     }
 
+    if (mode === "look") {
+      const designName =
+        activeFlow?.fileName.replace(/\.tapux$/i, ".design.html") ?? "flow.design.html";
+      return {
+        connected: true,
+        ...(activeFlow?.filePath ? { file: activeFlow.filePath } : {}),
+        ...(designFile ? { designFile } : {}),
+        hasDesignHtml,
+        mode: "look",
+        lookViewport,
+        path: hasDesignHtml ? `look (${designName})` : "look (empty)",
+        ...(flowSelection?.screenId ? { selectedScreen: flowSelection.screenId } : {}),
+        updatedAt: Date.now(),
+      };
+    }
+
     if (mode === "play" && playState) {
-      return buildPlayUserContext(graph, playState, activeFlow?.filePath);
+      return {
+        ...buildPlayUserContext(graph, playState, activeFlow?.filePath),
+        ...(designFile ? { designFile, hasDesignHtml } : {}),
+      };
     }
 
     // Flow mode context
@@ -256,6 +365,7 @@ export default function App() {
     return {
       connected: true,
       ...(activeFlow?.filePath ? { file: activeFlow.filePath } : {}),
+      ...(designFile ? { designFile, hasDesignHtml } : {}),
       mode: "flow",
       path: pathParts.join(" → "),
       ...(selScreen && selScreen.kind === "page" ? { currentScreen: selScreen.baseScreenId } : {}),
@@ -267,7 +377,7 @@ export default function App() {
       ...(flowSelection?.control ? { selectedControl: flowSelection.control } : {}),
       updatedAt: Date.now(),
     };
-  }, [graph, activeFlow, mode, playState, flowSelection]);
+  }, [graph, activeFlow, mode, lookViewport, playState, flowSelection]);
 
   // Push location-only context to desktop host whenever it changes
   useEffect(() => {
@@ -275,7 +385,7 @@ export default function App() {
   }, [bridge, userContext]);
 
   const activeSidebarScreenId = useMemo(() => {
-    if (mode === "flow") return flowSelection?.screenId;
+    if (mode === "flow" || mode === "look") return flowSelection?.screenId;
     if (graph && playState) {
       return getActiveSurface(graph, playState).surface?.id;
     }
@@ -295,6 +405,9 @@ export default function App() {
     if (mode === "flow") {
       setFlowSelection({ screenId });
       setFocusRequest((prev) => ({ screenId, seq: (prev?.seq ?? 0) + 1 }));
+    } else if (mode === "look") {
+      setFlowSelection({ screenId });
+      setLookScrollRequest((prev) => ({ screenId, seq: (prev?.seq ?? 0) + 1 }));
     } else if (graph && playState) {
       setPlayState(jumpToScreenOrState(graph, playState, screenId));
     }
@@ -335,9 +448,18 @@ export default function App() {
           : { screenId: target.screenId },
       );
       setFocusRequest((prev) => ({ screenId: target.screenId, seq: (prev?.seq ?? 0) + 1 }));
+    } else if (mode === "look") {
+      setFlowSelection({ screenId: target.screenId });
+      setLookScrollRequest((prev) => ({ screenId: target.screenId, seq: (prev?.seq ?? 0) + 1 }));
     } else if (graph && playState) {
       setPlayState(jumpToScreenOrState(graph, playState, target.screenId));
     }
+  };
+
+  const handleExportDesignHtml = () => {
+    if (!activeFlow?.designHtml) return;
+    const slug = (activeFlow.fileName || "tapux-flow").replace(/\.tapux$/i, "");
+    triggerBrowserDownload(`${slug}.design.html`, activeFlow.designHtml, "text/html;charset=utf-8");
   };
 
   const handleExportHtml = () => {
@@ -364,6 +486,13 @@ export default function App() {
     setPlayState(createPlayState(graph, screenId));
     setMode("play");
   };
+
+  const handleLookShortcut = useCallback((k: "1" | "2" | "3" | "k") => {
+    if (k === "1") setMode("flow");
+    else if (k === "2") setMode("play");
+    else if (k === "3") setMode("look");
+    else if (k === "k") setQuickJumpOpen((v) => !v);
+  }, []);
 
   const handlePickFile = async () => {
     const res = await bridge.pickFileDialog();
@@ -401,6 +530,7 @@ export default function App() {
         filePath={activeFlow?.filePath ?? ""}
         mode={mode}
         onModeChange={setMode}
+        hasDesignHtml={Boolean(activeFlow?.designHtml)}
         sidebarOpen={sidebarOpen}
         onToggleSidebar={() => setSidebarOpen((v) => !v)}
         checklistOpen={checklistOpen}
@@ -418,6 +548,7 @@ export default function App() {
         onOpenQuickJump={() => setQuickJumpOpen(true)}
         onExportHtml={handleExportHtml}
         onExportSvg={handleExportSvg}
+        onExportDesignHtml={handleExportDesignHtml}
       />
 
       <div className="workspace-body">
@@ -443,20 +574,36 @@ export default function App() {
               }}
             >
               <span>
-                Agent 已更新：{recentDiff.impact.changed.join(", ")}
+                Agent 已更新：
+                {recentDiff.impact.changed.length === 1 && recentDiff.impact.changed[0] === "look"
+                  ? "Look 高保真视觉定调单页"
+                  : recentDiff.impact.changed.join(", ")}
                 {recentDiff.impact.impacted.length > 0
                   ? `（联动影响 ${recentDiff.impact.impacted.length} 处）`
                   : ""}
               </span>
-              {recentDiff.impact.changed[0] && (
-                <button
-                  type="button"
-                  className="icon-btn bordered"
-                  style={{ height: 22, padding: "0 8px", fontSize: 11.5 }}
-                  onClick={() => handleSidebarSelect(recentDiff.impact.changed[0])}
-                >
-                  定位改动
-                </button>
+              {recentDiff.impact.changed[0] === "look" ? (
+                mode !== "look" && (
+                  <button
+                    type="button"
+                    className="icon-btn bordered"
+                    style={{ height: 22, padding: "0 8px", fontSize: 11.5 }}
+                    onClick={() => setMode("look")}
+                  >
+                    查看 Look
+                  </button>
+                )
+              ) : (
+                recentDiff.impact.changed[0] && (
+                  <button
+                    type="button"
+                    className="icon-btn bordered"
+                    style={{ height: 22, padding: "0 8px", fontSize: 11.5 }}
+                    onClick={() => handleSidebarSelect(recentDiff.impact.changed[0])}
+                  >
+                    定位改动
+                  </button>
+                )
               )}
             </div>
           )}
@@ -510,6 +657,23 @@ export default function App() {
               onToggleCollapseAll={handleToggleCollapseAll}
               recentChangedIds={recentChangedIds}
               onJumpToPlay={handleJumpToPlay}
+            />
+          ) : mode === "look" ? (
+            <LookView
+              filePath={activeFlow.filePath}
+              designHtmlPath={
+                activeFlow.designHtmlPath || getCompanionDesignHtmlPath(activeFlow.filePath)
+              }
+              designHtml={activeFlow.designHtml}
+              flowUpdatedAt={activeFlow.updatedAt}
+              designUpdatedAt={activeFlow.designUpdatedAt}
+              graph={graph}
+              viewport={lookViewport}
+              onViewportChange={setLookViewport}
+              scrollToScreenRequest={lookScrollRequest}
+              onShortcut={handleLookShortcut}
+              onCopyText={bridge.copyText}
+              onDownloadDesignHtml={handleExportDesignHtml}
             />
           ) : (
             playState && (

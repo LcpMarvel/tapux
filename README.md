@@ -11,14 +11,16 @@
 
 ---
 
-TapUX closes the specification loop between Coding Agents and humans before production code is written. An agent generates a single-file `.tapux` flow using a compact declarative DSL; you inspect the entire journey in **Flow**, click through states and edge cases in **Play**, and ask the agent in your existing conversation to *"change this error message and keep my entered inputs"*. TapUX hot-reloads in place—preserving your active drawer and form inputs—while keeping **Play**, a **zero-dependency offline HTML prototype**, and an **auto-generated Markdown acceptance checklist** permanently in sync.
+TapUX closes the specification loop between Coding Agents and humans before production code is written. An agent generates a single-file `.tapux` flow using a compact declarative DSL; you inspect the entire journey in **Flow**, click through states and edge cases in **Play**, preview a single-page high-fidelity visual sheet (`*.design.html`) in **Look**, and ask the agent in your existing conversation to refine logic or styling. TapUX hot-reloads in place while keeping **Play**, **Look**, a **zero-dependency offline HTML prototype**, and an **auto-generated Markdown acceptance checklist** permanently in sync.
 
 ```mermaid
 flowchart LR
-  A["Coding Agent<br/>tapux_write (DSL / Patch)"] --> B["Single .tapux File<br/>Excalidraw + Rules"]
+  A["Coding Agent<br/>tapux_write (DSL / Patch / Look)"] --> B[".tapux Flow + .design.html"]
   B --> C["Flow Canvas<br/>Full Map & Diff Rings"]
   B --> D["Play Runtime<br/>Click, Validate & Simulate"]
+  B --> G["Look Visual Sheet<br/>1:1 Hero Screens + CSS Tokens"]
   D -->|"“Change this error copy”<br/>tapux_read(context)"| A
+  G -->|"Refine look & feel"| A
   B --> E["Offline HTML Prototype<br/>Desktop & 390px Mobile"]
   B --> F["Acceptance Checklist<br/>tapux_read(checks)"]
 ```
@@ -37,6 +39,7 @@ Most prototype tools force a choice between static diagrams that go stale and he
 | --- | --- |
 | **Flow · Full-Map Canvas** | Excalidraw-native frames for pages, modals, drawers, and overlays. Primary flows run horizontally; per-screen states (`variantOf`) stack vertically. Includes per-column collapse, `⌘K` quick jump, click-to-highlight rules/edges, green Agent diff rings, and viewport/selection preservation on hot reload. |
 | **Play · Interactive Runtime** | 30 high-frequency wireframe controls and structured layouts (`section`, `bar`, `row`, `grid`, `split`, `footer`), live `enabledWhen` & `required` validation, selected-item `with` params & automatic table-row binding (`{{var \| fallback}}`), record-scoped form isolation across records, and multi-branch `on ... when` & async `result` simulation. |
+| **Look · Single-Page Visual Direction** | Bridges low-fi UX and production code via a companion `<name>.design.html` single-page sheet: 1:1 high-fidelity Hero Screens on top plus `:root` CSS design tokens and component states (`pending` / `error`) below, rendered inside an isolated iframe (`sandbox="allow-scripts"` without `allow-same-origin`) with scroll-preserving hot reload. |
 | **Rule-Driven Acceptance Checklist** | Every write runs deterministic static checks (missing entry, broken targets, waiting states without failure exits or un-disabled submit controls, mixed `&&`/`\|\|` expressions) and derives semantic-ID checklists covering both rejection and happy paths—ready for agent handoff via `tapux_read(mode="checks")`. |
 | **Zero-Dependency Offline HTML** | One-click single-file HTML export with no CDN and no server required. Responsive across desktop and 390px mobile screens, complete with interactive state simulation and a checkable acceptance drawer. |
 | **Fail-Closed Local MCP & Bridge** | Disconnected caches never overwrite files across projects; broken DSL or non-TapUX files abort before writing and preserve original bytes; CLI `init` refuses to clobber existing files; desktop mode disables `/ui/*` HTTP routes and web preview enforces same-origin + session token auth. |
@@ -114,10 +117,10 @@ xattr -cr /Applications/TapUX.app
 
 | Tool | Purpose |
 | --- | --- |
-| `tapux_guide` | Returns the concise DSL specification, control catalog, `enabledWhen` / `required` rules, and parameter-passing examples ready to execute verbatim with zero diagnostics. |
-| `tapux_read` | Reads `overview` (graph summary), `screens` (targeted screen DSL), `context` (the user's current screen/overlay/state for *"change this"* prompts), or `checks` (Markdown acceptance checklist). |
-| `tapux_write` | Creates a full flow (`mode="dsl"`) or applies incremental edits (`mode="patch"`). Runs fail-closed validation, reports `changed` / `impacted` / `untouched` screens plus static diagnostics, and notifies the open workbench for live reload. |
-| `tapux_shot` | Renders a specific screen/state or full-flow overview as PNG (with clean SVG fallback when no local rasterizer is installed) for visual layout inspection. |
+| `tapux_guide` | Returns the concise DSL specification, control catalog, `enabledWhen` / `required` rules, parameter-passing examples, and `Look` visual sheet guidelines. |
+| `tapux_read` | Reads `overview` (graph summary + Look status), `screens` (targeted screen DSL), `context` (the user's active Flow/Play/Look position for *"change this"* prompts), `checks` (Markdown acceptance checklist), or `look` (companion `<name>.design.html`). |
+| `tapux_write` | Creates a full flow (`mode="dsl"`), applies incremental edits (`mode="patch"`), or writes the companion single-page visual design sheet (`mode="look"`). Runs fail-closed validation and notifies the open workbench for live reload. |
+| `tapux_shot` | Renders a specific screen/state, full-flow overview, or `view="look"` visual sheet as PNG (with clean SVG fallback when no local rasterizer is installed). |
 
 ---
 

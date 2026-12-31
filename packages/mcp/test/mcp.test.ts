@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -570,6 +570,139 @@ result success -> close + navigate success`,
       rmSync(initDir, { recursive: true, force: true });
       rmSync(fakeHome, { recursive: true, force: true });
       rmSync(fakeReleaseDir, { recursive: true, force: true });
+    }
+  });
+
+  test("Look single-page visual design sheet: read/write/context/shot/live-watch & fail-closed guards", async () => {
+    const lookDir = mkdtempSync(join(tmpdir(), "tapux-look-e2e-"));
+    let latestFlow: any = null;
+    const host = new TapuxDesktopHost(lookDir, {
+      onFlowUpdated: (payload) => {
+        latestFlow = payload;
+      },
+      onMcpActivity: () => {},
+    });
+    host.start(0);
+
+    try {
+      const handlers = createTapuxHandlers({ cwd: lookDir });
+
+      // 1. Reject orphaned Look write before .tapux exists
+      const orphanRes = await handlers.write({
+        file: "design/app.tapux",
+        mode: "look",
+        html: "<!doctype html><html><body><h1>Orphan</h1></body></html>",
+        openInApp: false,
+      });
+      expect((orphanRes.data as any).ok).toBe(false);
+      expect(existsSync(join(lookDir, "design/app.design.html"))).toBe(false);
+
+      // 2. Create base .tapux flow and load it into TapuxDesktopHost
+      const wFlow = await handlers.write({
+        file: "design/app.tapux",
+        mode: "dsl",
+        dsl: SUBSCRIPTION_UPGRADE_DSL,
+      });
+      expect((wFlow.data as any).ok).toBe(true);
+      const tapuxAbs = (wFlow.data as any).file;
+      host.loadFile(tapuxAbs, "open");
+      expect(latestFlow?.designHtml).toBeUndefined();
+
+      // 3. Before Look HTML exists, read(mode="look") returns recommended Hero Screens & promptHint
+      const lookBefore = await handlers.read({ mode: "look", file: "design/app.tapux" });
+      const lookBeforeData = lookBefore.data as any;
+      expect(lookBeforeData.exists).toBe(false);
+      expect(lookBeforeData.recommendedScreens).toEqual(["upgrade", "confirm"]);
+      expect(lookBeforeData.promptHint).toContain("app.design.html");
+
+      // 4. Write high-fi Look visual sheet via tapux_write(mode="look") -> notifies live desktop host!
+      const sampleHtml = `<!doctype html><html><head><title>App Visual Sheet</title><style>:root{--bg-page:#f5f3ee;--brand:#1b4332;}</style></head><body><section data-tapux-screen="upgrade">Upgrade Hero</section><section data-tapux-screen="confirm">Confirm Drawer</section><section data-tapux-screen="ghost_screen">Unknown</section></body></html>`;
+      const wLook = await handlers.write({
+        file: "design/app.tapux",
+        mode: "look",
+        html: sampleHtml,
+      });
+      const wLookData = wLook.data as any;
+      expect(wLookData.ok).toBe(true);
+      expect(wLookData.appNotified).toBe(true);
+      expect(wLookData.referencedScreens).toEqual(["upgrade", "confirm", "ghost_screen"]);
+      expect(wLookData.unknownScreenRefs).toEqual(["ghost_screen"]);
+      expect(latestFlow?.designHtml).toContain("Upgrade Hero");
+
+      // 5. Fail-closed guard: empty or non-HTML write aborts and preserves existing .design.html
+      const badLook = await handlers.write({
+        file: "design/app.tapux",
+        mode: "look",
+        html: "   ",
+        openInApp: false,
+      });
+      expect((badLook.data as any).ok).toBe(false);
+      expect((badLook.data as any).preservedOriginal).toBe(true);
+      expect(readFileSync(join(lookDir, "design/app.design.html"), "utf8")).toBe(sampleHtml);
+
+      // 6. User switches to Look tab (mode="look", viewport="mobile") -> context reports location-only Look metadata
+      host.updateContext({
+        connected: true,
+        file: tapuxAbs,
+        mode: "look",
+        lookViewport: "mobile",
+        path: "look (app.design.html)",
+        updatedAt: Date.now(),
+      });
+      const ctxLook = await handlers.read({ mode: "context" });
+      const ctxLookData = ctxLook.data as any;
+      expect(ctxLookData.mode).toBe("look");
+      expect(ctxLookData.hasDesignHtml).toBe(true);
+      expect(ctxLookData.lookViewport).toBe("mobile");
+      expect(ctxLookData.designFile).toEndWith("app.design.html");
+
+      // 7. Overview & read(mode="look") reflect ready state, and shot(view="look") returns visual preview
+      const ov = await handlers.read({ mode: "overview", file: "design/app.tapux" });
+      expect(ov.text).toContain("app.design.html (ready)");
+
+      const readLook = await handlers.read({ mode: "look", file: "design/app.tapux" });
+      expect(readLook.text).toContain("Upgrade Hero");
+
+      const shotLook = await handlers.shot({ file: "design/app.tapux", view: "look", format: "svg" });
+      expect(shotLook.mimeType).toBe("image/svg+xml");
+      expect(shotLook.imageBase64 && shotLook.imageBase64.length > 200).toBe(true);
+
+      // 8. Built-in sample materializes companion subscription-upgrade.design.html automatically
+      const samplePayload = host.loadSample("01-subscription-upgrade");
+      expect(samplePayload.designHtml).toContain("订阅升级流程");
+      expect(existsSync(samplePayload.designHtmlPath)).toBe(true);
+
+      // 9. Reject non-.tapux extension target and symlink .design.html overwrite
+      const badExt = await handlers.write({
+        file: "design/not-a-tapux.json",
+        mode: "look",
+        html: "<!doctype html><html><body>Hi</body></html>",
+        openInApp: false,
+      });
+      expect((badExt.data as any).ok).toBe(false);
+
+      const secretTarget = join(lookDir, "secret.txt");
+      writeFileSync(secretTarget, "DO_NOT_OVERWRITE", "utf8");
+      const symFlow = await handlers.write({
+        file: "design/sym.tapux",
+        mode: "dsl",
+        dsl: SUBSCRIPTION_UPGRADE_DSL,
+        openInApp: false,
+      });
+      expect((symFlow.data as any).ok).toBe(true);
+      symlinkSync(secretTarget, join(lookDir, "design/sym.design.html"));
+
+      const symLook = await handlers.write({
+        file: "design/sym.tapux",
+        mode: "look",
+        html: "<!doctype html><html><body>Overwrite attempt</body></html>",
+        openInApp: false,
+      });
+      expect((symLook.data as any).ok).toBe(false);
+      expect(readFileSync(secretTarget, "utf8")).toBe("DO_NOT_OVERWRITE");
+    } finally {
+      host.stop();
+      rmSync(lookDir, { recursive: true, force: true });
     }
   });
 });

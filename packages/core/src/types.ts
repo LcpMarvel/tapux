@@ -1,5 +1,9 @@
 export type Preset = "mobile" | "desktop";
 
+export type WorkspaceMode = "flow" | "play" | "look";
+
+export type LookViewport = "responsive" | "desktop" | "mobile";
+
 export type SurfaceKind = "page" | "modal" | "drawer" | "overlay";
 
 export type DrawerPlacement = "right" | "left" | "bottom";
@@ -292,7 +296,10 @@ export interface AcceptanceChecklist {
 export interface UserContext {
   connected: boolean;
   file?: string;
-  mode: "flow" | "play";
+  designFile?: string;
+  hasDesignHtml?: boolean;
+  mode: WorkspaceMode;
+  lookViewport?: LookViewport;
   path: string;
   currentScreen?: string;
   activeOverlay?: string;

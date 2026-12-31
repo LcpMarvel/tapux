@@ -3,7 +3,630 @@ export interface SampleFlow {
   name: string;
   description: string;
   dsl: string;
+  designHtml?: string;
 }
+
+/**
+ * Canonical companion single-page visual design sheet (`subscription-upgrade.design.html`)
+ * Layout: Upper 1:1 Hero Screens (#upgrade + #confirm/#confirm:error) + Lower :root CSS Tokens & Component States Strip.
+ */
+export const SUBSCRIPTION_UPGRADE_DESIGN_HTML = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>订阅升级 · 视觉定调单页 (Look)</title>
+<style>
+  :root {
+    --bg-page: #f5f3ee;
+    --bg-surface: #ffffff;
+    --bg-subtle: #faf9f6;
+    --ink-primary: #171715;
+    --ink-secondary: #57534e;
+    --ink-muted: #8a857d;
+    --border-hairline: #e6e2d8;
+    --border-strong: #cfc9bc;
+    --brand-primary: #1b4332;
+    --brand-primary-hover: #143326;
+    --brand-tint: #edf6f1;
+    --brand-border: #84b59f;
+    --accent-badge-bg: #fef3c7;
+    --accent-badge-ink: #92400e;
+    --state-error: #b91c1c;
+    --state-error-bg: #fef2f2;
+    --state-error-border: #fecaca;
+    --state-success: #166534;
+    --state-success-bg: #f0fdf4;
+    --radius-card: 16px;
+    --radius-ctrl: 11px;
+    --radius-pill: 999px;
+    --shadow-phone: 0 22px 48px -14px rgba(23, 23, 21, 0.14), 0 2px 6px rgba(23, 23, 21, 0.05);
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 56px;
+    background: var(--bg-page);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  .sheet {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .sheet-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-primary);
+  }
+  .sheet-title {
+    margin: 4px 0 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .sheet-meta {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  /* Upper Stage: 1:1 Hero Screens */
+  .hero-stage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 28px;
+    align-items: start;
+    justify-items: center;
+  }
+
+  .screen-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 390px;
+  }
+  .screen-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .screen-id {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-primary);
+  }
+
+  .phone-frame {
+    position: relative;
+    width: 100%;
+    min-height: 620px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 30px;
+    box-shadow: var(--shadow-phone);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .statusbar {
+    height: 36px;
+    padding: 0 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .phone-body {
+    flex: 1;
+    padding: 16px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-tint);
+    color: var(--brand-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .page-h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .page-sub {
+    margin: -8px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+  }
+
+  .plan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 4px;
+  }
+  .plan-card {
+    padding: 15px 16px;
+    border-radius: var(--radius-card);
+    border: 1.5px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .plan-card.selected {
+    border-color: var(--brand-primary);
+    background: var(--brand-tint);
+  }
+  .plan-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .plan-name {
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .save-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-badge-bg);
+    color: var(--accent-badge-ink);
+  }
+  .plan-price {
+    font-size: 18px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  .plan-price small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+  .plan-desc {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  .perks {
+    margin: 2px 0 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  .phone-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .muted-tip {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .btn {
+    width: 100%;
+    height: 46px;
+    border-radius: var(--radius-ctrl);
+    border: 1px solid transparent;
+    font-size: 14.5px;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--brand-primary);
+    color: #ffffff;
+  }
+  .btn-secondary {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+  .btn-disabled {
+    background: #d6d3cb;
+    color: #78746c;
+    cursor: not-allowed;
+  }
+
+  /* Drawer Overlay Presentation */
+  .dim-underlay {
+    position: absolute;
+    inset: 0;
+    padding: 36px 20px;
+    background: var(--bg-surface);
+    filter: saturate(0.85);
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(23, 23, 21, 0.32);
+  }
+  .right-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 84%;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-hairline);
+    box-shadow: -16px 0 36px rgba(23, 23, 21, 0.16);
+    padding: 40px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .drawer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .drawer-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .close-pill {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+  }
+  .summary-box {
+    padding: 14px;
+    border-radius: 13px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .summary-total {
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-weight: 700;
+  }
+  .alert-error {
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: var(--state-error-bg);
+    border: 1px solid var(--state-error-border);
+    color: var(--state-error);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .alert-error strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  /* Lower Strip: Design Tokens & Component States */
+  .spec-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 20px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .spec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .spec-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 760px) {
+    .spec-grid { grid-template-columns: 1fr; }
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+    gap: 10px;
+  }
+  .swatch {
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .swatch-chip {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid rgba(23, 23, 21, 0.12);
+    flex-shrink: 0;
+  }
+  .swatch-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .swatch-hex {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+  .states-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .state-row {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .spinner-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid #9c978e;
+    border-top-color: transparent;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <header class="sheet-head">
+      <div>
+        <div class="eyebrow">TapUX Look · Visual Direction Sheet</div>
+        <h1 class="sheet-title">订阅升级流程 · 暖纸墨绿高信任感调性</h1>
+      </div>
+      <div class="sheet-meta">关联流程：<code>subscription-upgrade.tapux</code> · 移动端 390px</div>
+    </header>
+
+    <section class="hero-stage" aria-label="关键屏 1:1 实景">
+      <!-- Hero Screen 1: #upgrade -->
+      <div class="screen-col" data-tapux-screen="upgrade">
+        <div class="screen-caption">
+          <span>入口主屏 · 选择订阅方案</span>
+          <span class="screen-id">#upgrade</span>
+        </div>
+        <div class="phone-frame">
+          <div class="statusbar"><span>9:41</span><span>5G · 100%</span></div>
+          <div class="phone-body">
+            <span class="hero-kicker">PRO WORKSPACE</span>
+            <h2 class="page-h1">选择订阅方案</h2>
+            <p class="page-sub">解锁无限本地原型、团队验收清单导出与优先更新。</p>
+
+            <div class="plan-list">
+              <div class="plan-card selected">
+                <div class="plan-row">
+                  <span class="plan-name">年付 <span class="save-pill">立省 20%</span></span>
+                  <span class="plan-price">¥198 <small>/ 年</small></span>
+                </div>
+                <div class="plan-desc">折合 ¥16.5 / 月 · 含全年大版本升级</div>
+              </div>
+
+              <div class="plan-card">
+                <div class="plan-row">
+                  <span class="plan-name">月付</span>
+                  <span class="plan-price">¥22 <small>/ 月</small></span>
+                </div>
+                <div class="plan-desc">按月灵活续订，随时可取消</div>
+              </div>
+            </div>
+
+            <div class="perks">
+              <div>✓ 无限 .tapux 交互流程与离线 HTML 导出</div>
+              <div>✓ 自动派生双向验收清单与静态防漏检查</div>
+            </div>
+
+            <div class="phone-footer">
+              <div class="muted-tip">年付立省 20%，随时可取消</div>
+              <button type="button" class="btn btn-primary">升级</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Screen 2: #confirm / #confirm:error right drawer -->
+      <div class="screen-col" data-tapux-screen="confirm">
+        <div class="screen-caption">
+          <span>右侧确认抽屉 · 失败保留已选年付并重试</span>
+          <span class="screen-id">#confirm:error</span>
+        </div>
+        <div class="phone-frame">
+          <div class="dim-underlay">
+            <div style="font-weight:700;font-size:20px;margin-bottom:14px;">选择订阅方案</div>
+            <div class="plan-card selected">
+              <div class="plan-row">
+                <span class="plan-name">年付</span>
+                <span class="plan-price">¥198 / 年</span>
+              </div>
+            </div>
+          </div>
+          <div class="scrim"></div>
+
+          <aside class="right-drawer">
+            <div class="drawer-top">
+              <h3 class="drawer-title">确认订阅</h3>
+              <span class="close-pill">返回</span>
+            </div>
+
+            <div style="font-size:13px;color:var(--ink-secondary);">
+              请确认升级到当前所选套餐并完成支付
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-line">
+                <span style="color:var(--ink-secondary)">当前保留方案</span>
+                <strong>Pro 年付（立省 20%）</strong>
+              </div>
+              <div class="summary-line">
+                <span style="color:var(--ink-secondary)">计费周期</span>
+                <span>按年自动续费 · 随时取消</span>
+              </div>
+              <div class="summary-total">
+                <span>应付合计</span>
+                <span style="font-size:19px;">¥198.00</span>
+              </div>
+            </div>
+
+            <div class="alert-error">
+              <strong>支付失败</strong>
+              发卡行网关响应超时，未产生扣款。已为您保留「年付」选择，可直接重试。
+            </div>
+
+            <div class="phone-footer">
+              <button type="button" class="btn btn-primary">重试</button>
+              <button type="button" class="btn btn-secondary">返回修改套餐</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower Strip: :root CSS Tokens & Component States -->
+    <section class="spec-strip" aria-label="设计变量与组件状态条">
+      <div class="spec-header">
+        <h2 class="spec-title">:root 视觉变量与核心交互状态切片</h2>
+        <span class="sheet-meta">写业务代码时直接复用本页 CSS 变量与状态样式</span>
+      </div>
+
+      <div class="spec-grid">
+        <div class="swatches">
+          <div class="swatch">
+            <span class="swatch-chip" style="background:#f5f3ee"></span>
+            <div><div class="swatch-name">--bg-page</div><div class="swatch-hex">#F5F3EE 暖纸底</div></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-chip" style="background:#ffffff"></span>
+            <div><div class="swatch-name">--bg-surface</div><div class="swatch-hex">#FFFFFF 卡片白</div></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-chip" style="background:#171715"></span>
+            <div><div class="swatch-name">--ink-primary</div><div class="swatch-hex">#171715 炭黑墨</div></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-chip" style="background:#1b4332"></span>
+            <div><div class="swatch-name">--brand-primary</div><div class="swatch-hex">#1B4332 松墨绿</div></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-chip" style="background:#fef3c7"></span>
+            <div><div class="swatch-name">--accent-badge</div><div class="swatch-hex">#FEF3C7 琥珀签</div></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-chip" style="background:#b91c1c"></span>
+            <div><div class="swatch-name">--state-error</div><div class="swatch-hex">#B91C1C 朱砂红</div></div>
+          </div>
+        </div>
+
+        <div class="states-col">
+          <div class="state-row">
+            <span>默认主操作</span>
+            <button type="button" class="btn btn-primary" style="height:38px;font-size:13.5px;">确认支付</button>
+          </div>
+          <div class="state-row">
+            <span>confirm:pending</span>
+            <button type="button" class="btn btn-disabled" disabled style="height:38px;font-size:13px;">
+              <span class="spinner-dot"></span> 正在处理支付，请勿重复点击…
+            </button>
+          </div>
+          <div class="state-row">
+            <span>升级成功反馈</span>
+            <div style="padding:8px 12px;border-radius:10px;background:var(--state-success-bg);color:var(--state-success);font-size:12.5px;font-weight:600;">
+              ✓ 您的专业版订阅已生效
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
+`;
 
 /**
  * Canonical PRD V1 flow: Subscription Upgrade (订阅升级流程)
@@ -47,6 +670,7 @@ export const M2_BENCHMARK_FLOWS: SampleFlow[] = [
     name: "订阅升级（PRD 基准任务）",
     description: "选择套餐、右侧抽屉确认、防重复提交等待态、失败保留套餐重试与成功返回",
     dsl: SUBSCRIPTION_UPGRADE_DSL,
+    designHtml: SUBSCRIPTION_UPGRADE_DESIGN_HTML,
   },
   {
     id: "02-api-key-create",

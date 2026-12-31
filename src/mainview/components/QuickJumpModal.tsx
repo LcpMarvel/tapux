@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CornerDownLeft, Layers, Search, SlidersHorizontal, X } from "lucide-react";
-import { interpolateTemplate, type ControlType, type ResolvedGraph } from "../../../packages/core/src/index.ts";
+import {
+  interpolateTemplate,
+  type ControlType,
+  type ResolvedGraph,
+  type WorkspaceMode,
+} from "../../../packages/core/src/index.ts";
 
 export interface QuickJumpTarget {
   kind: "screen" | "control";
@@ -17,7 +22,7 @@ export interface QuickJumpTarget {
 
 interface QuickJumpModalProps {
   graph: ResolvedGraph;
-  mode: "flow" | "play";
+  mode: WorkspaceMode;
   onJump: (target: QuickJumpTarget) => void;
   onClose: () => void;
 }
@@ -139,7 +144,9 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
             placeholder={
               mode === "flow"
                 ? "搜索页面、状态或控件名称 / #id（回车直接定位并选中）"
-                : "搜索页面或状态（回车直接跳转演练）"
+                : mode === "look"
+                  ? "搜索页面（回车在 Look 视觉稿中滚动定位）"
+                  : "搜索页面或状态（回车直接跳转演练）"
             }
             style={{
               flex: 1,
@@ -204,7 +211,12 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
         >
           <span>↑↓ 选择 · Enter 跳转 · Esc 关闭</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-            <CornerDownLeft size={12} /> {mode === "flow" ? "定位并高亮规则" : "直接跳转该屏"}
+            <CornerDownLeft size={12} />{" "}
+            {mode === "flow"
+              ? "定位并高亮规则"
+              : mode === "look"
+                ? "在视觉稿中滚动定位"
+                : "直接跳转该屏"}
           </span>
         </div>
       </div>

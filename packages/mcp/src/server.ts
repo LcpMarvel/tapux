@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
@@ -8,9 +8,14 @@ import { z } from "zod";
 import {
   applyTapuxPatch,
   auditLayout,
+  buildLookPromptTemplate,
+  extractDesignScreenRefs,
   generateAcceptanceChecklist,
+  getCompanionDesignHtmlPath,
+  getTapuxPathFromDesignHtml,
   parseTapuxDsl,
   readTapuxFromExcalidraw,
+  recommendHeroScreens,
   renderScreenToSvg,
   resolveTapuxGraph,
   serializeScreenDsl,
@@ -90,10 +95,15 @@ Notes:
 - Inheritance directives inside \`variantOf\`: \`disable id1, id2\`, \`enable id\`, \`hide id\`; add \`playback\` modifier on header for non-submitting media playback states.
 
 ## 4. Workflow Tips
-- Call \`tapux_read(mode="context")\` when user says "这里" to locate active screen/overlay/state/control.
+- Call \`tapux_read(mode="context")\` when user says "这里" to locate active screen/overlay/state/control (or \`mode="look"\` when viewing visual sheet).
 - Use \`tapux_write(mode="patch", patch={ updateScreens:[...] | dsl:"..." })\` for local edits — untouched screens stay intact.
 - Always pass explicit \`file\` when creating or replacing a whole flow with \`mode="dsl"\`.
 - Call \`tapux_read(mode="checks")\` before coding to get the auto-generated Acceptance Checklist.
+
+## 5. Look · Single-Page Visual Design Sheet (\`design/<name>.design.html\`)
+- After UX flow works, lock high-fi visual direction before coding via \`tapux_write(mode="look", html="...")\` (or direct file edit on \`<name>.design.html\`; TapUX \`Look\` tab hot-reloads in place).
+- 1-Page Structure: (1) Upper stage: 1:1 high-fidelity Hero Screens for 1–2 core screens (add \`data-tapux-screen="<screenId>"\`; do NOT duplicate all flow branches); (2) Lower strip: \`:root\` CSS variables (palette, typography, radius) + key component states (\`pending\` disabled & \`error\` retry).
+- Coding handoff: combine \`tapux_read(mode="checks")\` (every interaction rule) + \`<name>.design.html\` (confirmed \`:root\` tokens & DOM styles).
 `;
 
 export interface TapuxMcpOptions {
@@ -146,7 +156,8 @@ function resolveReadFilePath(
   ctx?: UserContext | null,
 ): string | null {
   if (fileArg && fileArg.trim()) {
-    return isAbsolute(fileArg) ? resolve(fileArg) : resolve(cwd, fileArg);
+    const normalized = getTapuxPathFromDesignHtml(fileArg.trim());
+    return isAbsolute(normalized) ? resolve(normalized) : resolve(cwd, normalized);
   }
   const workspaceFiles = listWorkspaceDesignFiles(cwd);
   // Prefer live connected app file when it belongs to current workspace
@@ -175,7 +186,8 @@ function resolveWriteTarget(
   ctx: UserContext | null,
 ): { ok: true; targetPath: string } | { ok: false; error: string } {
   if (fileArg && fileArg.trim()) {
-    const abs = isAbsolute(fileArg) ? resolve(fileArg) : resolve(cwd, fileArg);
+    const normalized = getTapuxPathFromDesignHtml(fileArg.trim());
+    const abs = isAbsolute(normalized) ? resolve(normalized) : resolve(cwd, normalized);
     return { ok: true, targetPath: abs };
   }
 
@@ -304,28 +316,115 @@ function rasterizeSvgToPng(svg: string, maxDim = 2200): Buffer | null {
     try {
       unlinkSync(tmpSvg);
     } catch {}
+    try {
+      rmSync(tmpOutDir, { recursive: true, force: true });
+    } catch {}
+  }
+}
+
+function escapeXmlText(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderLookSummarySvg(flowTitle: string, designPath: string, html: string): {
+  svg: string;
+  width: number;
+  height: number;
+} {
+  const width = 960;
+  const height = 520;
+  const refs = extractDesignScreenRefs(html);
+  const tokenMatches = Array.from(
+    html.matchAll(/(--[a-zA-Z0-9_-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\b/g),
+  ).slice(0, 6);
+  const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+  const sheetTitle = (titleMatch?.[1] ?? `${flowTitle} · Look Visual Sheet`).trim();
+
+  const swatchesSvg = tokenMatches
+    .map((m, idx) => {
+      const x = 40 + idx * 146;
+      const name = escapeXmlText(m[1]);
+      const hex = escapeXmlText(m[2]);
+      return `<g transform="translate(${x}, 368)">
+        <rect width="134" height="84" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+        <rect x="12" y="12" width="32" height="32" rx="7" fill="${hex}" stroke="#cbd5e1" />
+        <text x="12" y="60" font-family="ui-monospace, monospace" font-size="11" fill="#0f172a">${name}</text>
+        <text x="12" y="75" font-family="ui-monospace, monospace" font-size="10.5" fill="#64748b">${hex}</text>
+      </g>`;
+    })
+    .join("\n");
+
+  const screensSvg = (refs.length > 0 ? refs : ["entry"]).slice(0, 3).map((sid, idx) => {
+    const x = 40 + idx * 296;
+    return `<g transform="translate(${x}, 126)">
+      <rect width="276" height="196" rx="14" fill="#ffffff" stroke="#cbd5e1" />
+      <rect x="16" y="16" width="88" height="22" rx="11" fill="#eff6ff" />
+      <text x="26" y="31" font-family="ui-monospace, monospace" font-size="11" fill="#2563eb">#${escapeXmlText(sid)}</text>
+      <rect x="16" y="52" width="180" height="16" rx="4" fill="#0f172a" opacity="0.85" />
+      <rect x="16" y="78" width="244" height="54" rx="8" fill="#f1f5f9" />
+      <rect x="16" y="146" width="244" height="34" rx="8" fill="#1b4332" />
+    </g>`;
+  }).join("\n");
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <rect width="${width}" height="${height}" fill="#f5f3ee" />
+    <text x="40" y="52" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#1b4332">TAPUX LOOK · HIGH-FI VISUAL SHEET</text>
+    <text x="40" y="82" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#0f172a">${escapeXmlText(sheetTitle)}</text>
+    <text x="40" y="104" font-family="ui-monospace, monospace" font-size="12" fill="#64748b">${escapeXmlText(basename(designPath))} · hero screens: ${escapeXmlText(refs.join(", ") || "custom")}</text>
+    ${screensSvg}
+    <text x="40" y="352" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0f172a">:root Design Tokens (${tokenMatches.length} colors detected)</text>
+    ${swatchesSvg}
+  </svg>`;
+  return { svg, width, height };
+}
+
+function rasterizeHtmlToPng(htmlPath: string): Buffer | null {
+  const stamp = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const tmpOutDir = join(tmpdir(), `tapux-look-out-${stamp}`);
+  try {
+    mkdirSync(tmpOutDir, { recursive: true });
+    execFileSync("qlmanage", ["-t", "-s", "1280", "-o", tmpOutDir, htmlPath], {
+      stdio: "ignore",
+      timeout: 5000,
+    });
+    const pngPath = join(tmpOutDir, `${basename(htmlPath)}.png`);
+    if (existsSync(pngPath)) {
+      return readFileSync(pngPath);
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    try {
+      rmSync(tmpOutDir, { recursive: true, force: true });
+    } catch {}
   }
 }
 
 export interface TapuxToolHandlers {
   guide: () => Promise<{ text: string }>;
   read: (args: {
-    mode: "overview" | "screens" | "context" | "checks";
+    mode: "overview" | "screens" | "context" | "checks" | "look";
     file?: string;
     screens?: string[];
   }) => Promise<{ text: string; data?: unknown }>;
   write: (args: {
     file?: string;
-    mode?: "dsl" | "patch";
+    mode?: "dsl" | "patch" | "look";
     dsl?: string;
     patch?: TapuxPatch;
+    html?: string;
     openInApp?: boolean;
   }) => Promise<{ text: string; data?: unknown }>;
   shot: (args: {
     file?: string;
     screen?: string;
     state?: string;
-    view?: "play" | "flow";
+    view?: "play" | "flow" | "look";
     format?: "png" | "svg";
   }) => Promise<{
     text: string;
@@ -361,15 +460,25 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
             availableScreens = loaded.document.screens.map((s) => s.id);
           } catch {}
         }
+        const effectiveDesignFile = effectiveFile
+          ? getCompanionDesignHtmlPath(effectiveFile)
+          : null;
+        const hasDesignHtml = effectiveDesignFile ? existsSync(effectiveDesignFile) : false;
+        const effectiveMode = isStaleForeign ? "flow" : ctx.mode;
         const payload = {
           connected: ctx.connected,
           file: effectiveFile,
+          designFile: effectiveDesignFile,
+          hasDesignHtml,
           fileInWorkspace: effectiveFile ? isPathWithinDir(effectiveFile, cwd) : null,
           ...(isStaleForeign && ctx.file
             ? { staleForeignContext: { file: ctx.file, path: ctx.path } }
             : {}),
           workspaceFiles: listWorkspaceDesignFiles(cwd),
-          mode: isStaleForeign ? "flow" : ctx.mode,
+          mode: effectiveMode,
+          ...(effectiveMode === "look"
+            ? { lookViewport: ctx.lookViewport ?? "responsive" }
+            : {}),
           path: isStaleForeign ? "" : ctx.path,
           currentScreen: isStaleForeign ? null : (ctx.currentScreen ?? null),
           activeOverlay: isStaleForeign ? null : (ctx.activeOverlay ?? null),
@@ -417,11 +526,46 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
         };
       }
       const graph = resolveTapuxGraph(loaded.document);
+      const companionDesignPath = getCompanionDesignHtmlPath(filePath);
+      const hasCompanionDesign = existsSync(companionDesignPath);
+
+      if (args.mode === "look") {
+        if (!hasCompanionDesign) {
+          const recommendedScreens = recommendHeroScreens(graph).map((s) => s.id);
+          const missingPayload = {
+            ok: true,
+            exists: false,
+            file: filePath,
+            designFile: companionDesignPath,
+            recommendedScreens,
+            promptHint: buildLookPromptTemplate(filePath, graph),
+          };
+          return {
+            text: JSON.stringify(missingPayload, null, 2),
+            data: missingPayload,
+          };
+        }
+        const html = readFileSync(companionDesignPath, "utf8");
+        const referencedScreens = extractDesignScreenRefs(html);
+        const lookData = {
+          ok: true,
+          exists: true,
+          file: filePath,
+          designFile: companionDesignPath,
+          referencedScreens,
+          bytes: Buffer.byteLength(html, "utf8"),
+        };
+        return {
+          text: html,
+          data: lookData,
+        };
+      }
 
       if (args.mode === "overview") {
         const lines: string[] = [
           `# Flow: ${loaded.document.title} (${loaded.document.preset})`,
           `file: ${filePath}`,
+          `look: ${companionDesignPath} (${hasCompanionDesign ? "ready" : "not created"})`,
           `entry: ${graph.entryScreenId ?? "(missing)"}`,
           `screens: ${graph.screenOrder.length} (${graph.baseScreens.length} base, ${graph.screenOrder.length - graph.baseScreens.length} variants)`,
         ];
@@ -502,9 +646,133 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
     },
 
     async write(args) {
-      const effectiveMode: "dsl" | "patch" =
-        args.mode ?? (args.patch ? "patch" : "dsl");
+      const effectiveMode: "dsl" | "patch" | "look" =
+        args.mode ?? (args.html ? "look" : args.patch ? "patch" : "dsl");
       const ctx = args.file ? null : await queryLiveContext();
+
+      if (effectiveMode === "look") {
+        const resolvedLookTarget = resolveWriteTarget(args.file, "patch", cwd, ctx);
+        if (!resolvedLookTarget.ok) {
+          const errPayload = { ok: false, error: resolvedLookTarget.error, mode: "look" as const };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+        const tapuxPath = resolvedLookTarget.targetPath;
+        if (!/\.tapux$/i.test(tapuxPath)) {
+          const errPayload = {
+            ok: false,
+            file: tapuxPath,
+            mode: "look" as const,
+            error: `关联流程文件必须为 .tapux 文件：${tapuxPath}`,
+          };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+        const designPath = getCompanionDesignHtmlPath(tapuxPath);
+        const existingDesign = existsSync(designPath);
+        try {
+          if (lstatSync(designPath).isSymbolicLink()) {
+            const errPayload = {
+              ok: false,
+              file: tapuxPath,
+              designFile: designPath,
+              mode: "look" as const,
+              preservedOriginal: true,
+              error: `拒绝写入符号链接目标：${designPath}`,
+            };
+            return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+          }
+        } catch {}
+
+        if (!existsSync(tapuxPath)) {
+          const errPayload = {
+            ok: false,
+            file: tapuxPath,
+            designFile: designPath,
+            mode: "look" as const,
+            preservedOriginal: existingDesign,
+            error: `未找到关联的交互流程文件 ${tapuxPath}。请先通过 mode="dsl" 创建 .tapux 流程，再生成伴生 Look 视觉定调单页。`,
+          };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+
+        const rawHtml = args.html ?? "";
+        if (!rawHtml.trim() || !/<[a-zA-Z!]/.test(rawHtml)) {
+          const errPayload = {
+            ok: false,
+            file: tapuxPath,
+            designFile: designPath,
+            mode: "look" as const,
+            preservedOriginal: existingDesign,
+            error: `mode="look" 需要提供非空的单页 HTML 内容（html 参数）。已中止写入并保留原文件。`,
+          };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+
+        let loadedFlow: ReturnType<typeof loadDocumentFromFile>;
+        try {
+          loadedFlow = loadDocumentFromFile(tapuxPath);
+        } catch (err: any) {
+          const errPayload = {
+            ok: false,
+            file: tapuxPath,
+            designFile: designPath,
+            mode: "look" as const,
+            preservedOriginal: existingDesign,
+            error: `关联的 .tapux 文件不是有效格式：${String(err?.message ?? err)}`,
+          };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+        if (!loadedFlow.isTapuxFile) {
+          const errPayload = {
+            ok: false,
+            file: tapuxPath,
+            designFile: designPath,
+            mode: "look" as const,
+            preservedOriginal: existingDesign,
+            error: `关联文件不是有效的 TapUX 文档：${tapuxPath}`,
+          };
+          return { text: JSON.stringify(errPayload, null, 2), data: errPayload };
+        }
+
+        const flowGraph = resolveTapuxGraph(loadedFlow.document);
+        const referencedScreens = extractDesignScreenRefs(rawHtml);
+        const unknownScreenRefs = referencedScreens.filter(
+          (sid) => !flowGraph.screens.has(sid) && !flowGraph.baseScreens.includes(sid),
+        );
+
+        writeFileAtomic(designPath, rawHtml);
+
+        const lookImpact: PatchImpact = {
+          changed: ["look"],
+          impacted: referencedScreens.filter((sid) => !unknownScreenRefs.includes(sid)),
+          removed: [],
+          untouched: flowGraph.screenOrder,
+        };
+
+        let appNotified = false;
+        if (args.openInApp !== false) {
+          appNotified = await notifyAppFileUpdated({
+            file: tapuxPath,
+            impact: lookImpact,
+            openInApp: true,
+          });
+        }
+
+        const lookReceipt = {
+          ok: true,
+          file: tapuxPath,
+          designFile: designPath,
+          mode: "look" as const,
+          appNotified,
+          referencedScreens,
+          ...(unknownScreenRefs.length > 0 ? { unknownScreenRefs } : {}),
+          bytes: Buffer.byteLength(rawHtml, "utf8"),
+        };
+        return {
+          text: JSON.stringify(lookReceipt, null, 2),
+          data: lookReceipt,
+        };
+      }
+
       const resolvedTarget = resolveWriteTarget(args.file, effectiveMode, cwd, ctx);
       if (!resolvedTarget.ok) {
         const errPayload = { ok: false, error: resolvedTarget.error, mode: effectiveMode };
@@ -695,6 +963,78 @@ export function createTapuxHandlers(options: TapuxMcpOptions = {}): TapuxToolHan
       }
       const graph = resolveTapuxGraph(loaded.document);
 
+      if (args.view === "look") {
+        const designPath = getCompanionDesignHtmlPath(filePath);
+        if (!existsSync(designPath)) {
+          return {
+            text: JSON.stringify({
+              ok: false,
+              error: `尚未生成高保真视觉定调单页：${designPath}`,
+              file: filePath,
+              designFile: designPath,
+            }),
+          };
+        }
+        const designHtml = readFileSync(designPath, "utf8");
+
+        if ((args.format ?? "png") === "png") {
+          const liveLook = await requestLiveScreenshot({
+            file: filePath,
+            view: "look",
+          });
+          if (liveLook && liveLook.pngBase64) {
+            return {
+              text: `Rendered Look visual sheet PNG (${basename(designPath)}, ${liveLook.width}x${liveLook.height})`,
+              imageBase64: liveLook.pngBase64,
+              mimeType: "image/png",
+              width: liveLook.width,
+              height: liveLook.height,
+            };
+          }
+
+          const nativeHtmlPng = rasterizeHtmlToPng(designPath);
+          if (nativeHtmlPng) {
+            return {
+              text: `Rendered Look visual sheet PNG (${basename(designPath)})`,
+              imageBase64: nativeHtmlPng.toString("base64"),
+              mimeType: "image/png",
+              width: 1280,
+              height: 960,
+            };
+          }
+        }
+
+        const summarySvg = renderLookSummarySvg(loaded.document.title, designPath, designHtml);
+        if (args.format === "svg") {
+          return {
+            text: `Rendered Look visual sheet summary SVG (${basename(designPath)}, ${summarySvg.width}x${summarySvg.height})`,
+            imageBase64: Buffer.from(summarySvg.svg, "utf8").toString("base64"),
+            mimeType: "image/svg+xml",
+            width: summarySvg.width,
+            height: summarySvg.height,
+          };
+        }
+
+        const summaryPng = rasterizeSvgToPng(summarySvg.svg);
+        if (summaryPng) {
+          return {
+            text: `Rendered Look visual sheet summary PNG (${basename(designPath)}, ${summarySvg.width}x${summarySvg.height})`,
+            imageBase64: summaryPng.toString("base64"),
+            mimeType: "image/png",
+            width: summarySvg.width,
+            height: summarySvg.height,
+          };
+        }
+
+        return {
+          text: `Rendered Look visual sheet summary SVG fallback (${basename(designPath)}, ${summarySvg.width}x${summarySvg.height})`,
+          imageBase64: Buffer.from(summarySvg.svg, "utf8").toString("base64"),
+          mimeType: "image/svg+xml",
+          width: summarySvg.width,
+          height: summarySvg.height,
+        };
+      }
+
       const sameLiveFile = Boolean(
         ctx?.connected && ctx.file && safeRealpath(ctx.file) === safeRealpath(filePath),
       );
@@ -785,9 +1125,9 @@ export function createTapuxMcpServer(options: TapuxMcpOptions = {}): McpServer {
     "tapux_read",
     {
       description:
-        "Read TapUX flow semantics without raw Excalidraw geometry. Modes: 'overview' (full flow summary), 'screens' (selected screens DSL), 'context' (user's live screen/overlay/state/selected control for '这里', location-only without user inputs), 'checks' (auto-generated Acceptance Checklist Markdown & warnings).",
+        "Read TapUX flow semantics without raw Excalidraw geometry. Modes: 'overview' (full flow summary + Look status), 'screens' (selected screens DSL), 'context' (user's live Flow/Play/Look position for '这里', location-only without user inputs), 'checks' (auto-generated Acceptance Checklist Markdown & warnings), 'look' (companion <name>.design.html visual design sheet).",
       inputSchema: {
-        mode: z.enum(["overview", "screens", "context", "checks"]),
+        mode: z.enum(["overview", "screens", "context", "checks", "look"]),
         file: z.string().optional().describe("Path to .tapux file (optional if app is open or single file exists in design/)"),
         screens: z.array(z.string()).optional().describe("Screen/variant IDs to inspect when mode='screens'"),
       },
@@ -802,10 +1142,10 @@ export function createTapuxMcpServer(options: TapuxMcpOptions = {}): McpServer {
     "tapux_write",
     {
       description:
-        "Create (mode='dsl') or locally patch (mode='patch') a .tapux file. Preserves untouched screens, updates acceptance checklist automatically, notifies the live TapUX desktop app, and returns changed/impacted scope plus static check diagnostics.",
+        "Create (mode='dsl'), locally patch (mode='patch') a .tapux file, or write the companion single-page high-fi visual design sheet <name>.design.html (mode='look'). Notifies the live TapUX app to hot-reload in place.",
       inputSchema: {
         file: z.string().optional().describe("Target .tapux path (defaults to active file or design/flow.tapux)"),
-        mode: z.enum(["dsl", "patch"]).optional().describe("'dsl' for full flow creation/replacement; 'patch' for local edits preserving untouched screens"),
+        mode: z.enum(["dsl", "patch", "look"]).optional().describe("'dsl' for full flow; 'patch' for local flow edits; 'look' for companion <name>.design.html visual sheet"),
         dsl: z.string().optional().describe("Full TapUX DSL (mode='dsl') or mini-DSL snippet of screens/shared blocks to add/update (mode='patch')"),
         patch: z
           .object({
@@ -818,6 +1158,7 @@ export function createTapuxMcpServer(options: TapuxMcpOptions = {}): McpServer {
           })
           .optional()
           .describe("Structured partial patch for mode='patch' (supports updateScreens, dsl snippet, removeScreens, removeShared)"),
+        html: z.string().optional().describe("Self-contained single-page HTML+CSS visual design sheet when mode='look'"),
         openInApp: z.boolean().optional().describe("Notify running TapUX app to reload/focus (default true)"),
       },
     },
@@ -831,12 +1172,12 @@ export function createTapuxMcpServer(options: TapuxMcpOptions = {}): McpServer {
     "tapux_shot",
     {
       description:
-        "Capture a visual screenshot of a specific screen/state (or full overview if screen omitted) on demand to check layout and text legibility.",
+        "Capture a visual screenshot of a specific screen/state, full overview, or companion Look visual sheet (view='look') on demand to check layout and legibility.",
       inputSchema: {
         file: z.string().optional().describe("Target .tapux file"),
         screen: z.string().optional().describe("Screen or variant ID, e.g. 'confirm' or 'confirm:error'"),
         state: z.string().optional().describe("Optional state name when screen is base ID, e.g. 'error'"),
-        view: z.enum(["play", "flow"]).optional().describe("Preferred view style ('play' or 'flow')"),
+        view: z.enum(["play", "flow", "look"]).optional().describe("Preferred view style ('play', 'flow', or 'look')"),
         format: z.enum(["png", "svg"]).optional().describe("Image format (default 'png')"),
       },
     },

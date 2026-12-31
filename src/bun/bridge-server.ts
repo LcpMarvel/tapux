@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, watch, writeFileSync, type FSWatcher } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import {
+  getCompanionDesignHtmlPath,
   M2_BENCHMARK_FLOWS,
   parseTapuxDsl,
   readTapuxFromExcalidraw,
@@ -28,7 +29,7 @@ import type { AppBootstrapState, LoadedFlowPayload, RecentFileItem } from "../sh
 export interface BridgeCallbacks {
   onFlowUpdated: (payload: LoadedFlowPayload) => void;
   onMcpActivity: (evt: { kind: "read" | "write" | "shot" | "connected"; timestamp: number; detail?: string }) => void;
-  onCaptureScreenshot?: (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" }) => void;
+  onCaptureScreenshot?: (req: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" | "look" }) => void;
 }
 
 export interface TapuxHostOptions {
@@ -172,10 +173,22 @@ export class TapuxDesktopHost {
 
   updateContext(ctx: UserContext): void {
     // Strictly preserve location-only fields
+    const activeFilePath = ctx.file || this.activeFile || undefined;
+    const designFilePath = activeFilePath
+      ? getCompanionDesignHtmlPath(activeFilePath)
+      : ctx.designFile;
+    const validViewport =
+      ctx.lookViewport === "responsive" || ctx.lookViewport === "desktop" || ctx.lookViewport === "mobile"
+        ? ctx.lookViewport
+        : undefined;
+    const safeMode = ctx.mode === "play" || ctx.mode === "look" ? ctx.mode : "flow";
     this.context = {
       connected: true,
-      ...(ctx.file || this.activeFile ? { file: ctx.file || this.activeFile || undefined } : {}),
-      mode: ctx.mode,
+      ...(activeFilePath ? { file: activeFilePath } : {}),
+      ...(designFilePath ? { designFile: designFilePath } : {}),
+      ...(designFilePath ? { hasDesignHtml: existsSync(designFilePath) } : {}),
+      mode: safeMode,
+      ...(validViewport ? { lookViewport: validViewport } : {}),
       path: ctx.path,
       ...(ctx.currentScreen ? { currentScreen: ctx.currentScreen } : {}),
       ...(ctx.activeOverlay ? { activeOverlay: ctx.activeOverlay } : {}),
@@ -197,6 +210,31 @@ export class TapuxDesktopHost {
     }
   }
 
+  private readCompanionDesign(tapuxAbsPath: string): {
+    designHtmlPath: string;
+    designHtml?: string;
+    designUpdatedAt?: number;
+  } {
+    const designHtmlPath = getCompanionDesignHtmlPath(tapuxAbsPath);
+    if (!existsSync(designHtmlPath)) {
+      return { designHtmlPath };
+    }
+    try {
+      const st = statSync(designHtmlPath);
+      if (!st.isFile() || st.size > 5 * 1024 * 1024) {
+        return { designHtmlPath };
+      }
+      const designHtml = readFileSync(designHtmlPath, "utf8");
+      return {
+        designHtmlPath,
+        designHtml,
+        designUpdatedAt: st.mtimeMs,
+      };
+    } catch {
+      return { designHtmlPath };
+    }
+  }
+
   loadFile(
     filePath: string,
     source: LoadedFlowPayload["source"] = "open",
@@ -205,14 +243,22 @@ export class TapuxDesktopHost {
     const absPath = resolve(filePath);
     const rawText = readFileSync(absPath, "utf8");
     const loaded = readTapuxFromExcalidraw(rawText);
+    let fileMtime = Date.now();
+    try {
+      fileMtime = statSync(absPath).mtimeMs;
+    } catch {}
+    const companion = this.readCompanionDesign(absPath);
 
     const payload: LoadedFlowPayload = {
       filePath: absPath,
       fileName: basename(absPath),
+      designHtmlPath: companion.designHtmlPath,
+      ...(companion.designHtml !== undefined ? { designHtml: companion.designHtml } : {}),
+      ...(companion.designUpdatedAt !== undefined ? { designUpdatedAt: companion.designUpdatedAt } : {}),
       isTapuxFile: loaded.isTapuxFile,
       document: loaded.document,
       excalidraw: loaded.rawFile,
-      updatedAt: Date.now(),
+      updatedAt: fileMtime,
       ...(lastImpact ? { lastImpact } : {}),
       source,
     };
@@ -220,7 +266,13 @@ export class TapuxDesktopHost {
     const switchedFile = this.activeFile !== absPath;
     this.activeFile = absPath;
     this.activeFlow = payload;
-    this.context = { ...this.context, file: absPath, updatedAt: Date.now() };
+    this.context = {
+      ...this.context,
+      file: absPath,
+      designFile: companion.designHtmlPath,
+      hasDesignHtml: companion.designHtml !== undefined,
+      updatedAt: Date.now(),
+    };
     saveFallbackContext(this.context);
     this.writeSessionFile();
 
@@ -257,6 +309,11 @@ export class TapuxDesktopHost {
       writeFileSync(filePath, JSON.stringify(file, null, 2), "utf8");
     }
 
+    const companionPath = getCompanionDesignHtmlPath(filePath);
+    if (sample?.designHtml && !existsSync(companionPath)) {
+      writeFileSync(companionPath, sample.designHtml, "utf8");
+    }
+
     return this.loadFile(filePath, "sample");
   }
 
@@ -279,11 +336,21 @@ export class TapuxDesktopHost {
 
     const dir = dirname(absPath);
     const targetName = basename(absPath);
+    const designTargetName = basename(getCompanionDesignHtmlPath(absPath));
     if (!existsSync(dir)) return;
 
     try {
       this.watcher = watch(dir, (_eventType, filename) => {
-        if (filename && filename.toString() !== targetName) return;
+        const changedName = filename ? filename.toString() : "";
+        if (
+          changedName &&
+          changedName !== targetName &&
+          changedName !== designTargetName &&
+          !changedName.startsWith(`${targetName}.`) &&
+          !changedName.startsWith(`${designTargetName}.`)
+        ) {
+          return;
+        }
         if (this.watchDebounce) clearTimeout(this.watchDebounce);
         this.watchDebounce = setTimeout(() => {
           if (this.activeFile === absPath && existsSync(absPath)) {
@@ -491,14 +558,15 @@ export class TapuxDesktopHost {
           }
 
           if (url.pathname === "/api/screenshot" && req.method === "POST") {
-            let body: { file?: string; screenId?: string; view?: "play" | "flow" };
+            let body: { file?: string; screenId?: string; view?: "play" | "flow" | "look" };
             try {
-              body = (await req.json()) as { file?: string; screenId?: string; view?: "play" | "flow" };
+              body = (await req.json()) as { file?: string; screenId?: string; view?: "play" | "flow" | "look" };
             } catch {
               return Response.json({ ok: false, error: "invalid json" }, { status: 400 });
             }
             host.mcpLastEventAt = Date.now();
-            const evt = { kind: "shot" as const, timestamp: host.mcpLastEventAt, detail: `截取 ${body.screenId ?? "overview"}` };
+            const shotLabel = body.view === "look" ? "Look 视觉定调页" : (body.screenId ?? "overview");
+            const evt = { kind: "shot" as const, timestamp: host.mcpLastEventAt, detail: `截取 ${shotLabel}` };
             host.callbacks.onMcpActivity(evt);
             host.broadcastSse("mcpActivity", evt);
 

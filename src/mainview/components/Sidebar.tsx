@@ -10,12 +10,17 @@ import {
   PanelRight,
   Square,
 } from "lucide-react";
-import { interpolateTemplate, type ResolvedGraph, type ResolvedScreen } from "../../../packages/core/src/index.ts";
+import {
+  interpolateTemplate,
+  type ResolvedGraph,
+  type ResolvedScreen,
+  type WorkspaceMode,
+} from "../../../packages/core/src/index.ts";
 
 interface SidebarProps {
   graph: ResolvedGraph | null;
   activeScreenId?: string;
-  mode: "flow" | "play";
+  mode: WorkspaceMode;
   collapsedBases: Set<string>;
   onToggleCollapseBase: (baseId: string) => void;
   onSelectScreen: (screenId: string) => void;
@@ -102,7 +107,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`tree-row ${isBaseActive ? "active" : ""}`}
                   style={{ flex: 1, minWidth: 0 }}
                   onClick={() => onSelectScreen(base.id)}
-                  title={mode === "flow" ? `定位并选中 #${base.id}` : `在 Play 中试玩 #${base.id}`}
+                  title={
+                    mode === "flow"
+                      ? `定位并选中 #${base.id}`
+                      : mode === "look"
+                        ? `在 Look 视觉稿中定位 #${base.id}`
+                        : `在 Play 中试玩 #${base.id}`
+                  }
                 >
                   <ScreenIcon screen={base} />
                   <span className="tree-label">{displayTitle}</span>
@@ -134,7 +145,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     title={
                       mode === "flow"
                         ? `定位状态 #${variant.id}`
-                        : `直接切换至状态 #${variant.id}`
+                        : mode === "look"
+                          ? `在 Look 视觉稿中定位 #${variant.baseScreenId}`
+                          : `直接切换至状态 #${variant.id}`
                     }
                   >
                     <CornerDownRight size={12} color="#94a3b8" />

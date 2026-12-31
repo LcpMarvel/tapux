@@ -28,6 +28,16 @@ const host = new TapuxDesktopHost(
 );
 
 const actualPort = host.start(port);
-host.loadSample("01-subscription-upgrade");
+const cliFile = process.argv.slice(2).find((a) => !a.startsWith("-") && existsSync(resolve(a)));
+if (cliFile) {
+  host.loadFile(resolve(cliFile), "open");
+} else {
+  const existing = host.scanWorkspaceFiles();
+  if (existing.length > 0) {
+    host.loadFile(existing[0].path, "open");
+  } else {
+    host.loadSample("01-subscription-upgrade");
+  }
+}
 
 console.log(`TapUX Preview + Live MCP Bridge running at http://127.0.0.1:${actualPort}`);

@@ -9,4 +9,5 @@ export * from "./excalidraw.ts";
 export * from "./runtime.ts";
 export * from "./renderer.ts";
 export * from "./export-html.ts";
+export * from "./look.ts";
 export * from "./samples.ts";

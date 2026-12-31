@@ -47,10 +47,17 @@ export function readBridgeSession(): BridgeSessionInfo | null {
 
 export function saveFallbackContext(ctx: UserContext): void {
   // Strictly strip anything other than location fields
+  const validViewport =
+    ctx.lookViewport === "responsive" || ctx.lookViewport === "desktop" || ctx.lookViewport === "mobile"
+      ? ctx.lookViewport
+      : undefined;
   const safe: UserContext = {
     connected: ctx.connected,
     ...(ctx.file ? { file: ctx.file } : {}),
+    ...(ctx.designFile ? { designFile: ctx.designFile } : {}),
+    ...(typeof ctx.hasDesignHtml === "boolean" ? { hasDesignHtml: ctx.hasDesignHtml } : {}),
     mode: ctx.mode,
+    ...(validViewport ? { lookViewport: validViewport } : {}),
     path: ctx.path,
     ...(ctx.currentScreen ? { currentScreen: ctx.currentScreen } : {}),
     ...(ctx.activeOverlay ? { activeOverlay: ctx.activeOverlay } : {}),
@@ -135,7 +142,7 @@ export async function notifyAppFileUpdated(payload: {
 export async function requestLiveScreenshot(payload: {
   file: string;
   screenId?: string;
-  view?: "play" | "flow";
+  view?: "play" | "flow" | "look";
 }): Promise<{ pngBase64: string; width: number; height: number } | null> {
   return fetchBridge<{ pngBase64: string; width: number; height: number }>("/api/screenshot", {
     method: "POST",

@@ -11,14 +11,16 @@
 
 ---
 
-TapUX 把「写代码前的交互对齐」变成 Coding Agent 与人之间可点击、可演练、可验收的闭环。Agent 用紧凑的声明式 DSL 生成单文件 `.tapux` 流程；你在 **Flow** 看全貌、在 **Play** 点原型，直接在原有对话里说「**这里**把失败提示改成网络超时，并保留我刚填的内容」。TapUX 原地热更新，留在当前抽屉并保留已填表单，同时自动同步 **Play 演练**、**零依赖离线 HTML 原型（桌面 & 390px 手机自适应）**与 **Markdown 自动验收清单**。
+TapUX 把「写代码前的交互与视觉对齐」变成 Coding Agent 与人之间可点击、可演练、可定调、可验收的闭环。Agent 用紧凑的声明式 DSL 生成单文件 `.tapux` 流程；你在 **Flow** 看全貌、在 **Play** 点原型、在 **Look** 看单页高保真视觉定调网页（`*.design.html`），直接在原有对话里说「**这里**把失败提示改成网络超时，并保留我刚填的内容」。TapUX 原地热更新，同时自动同步 **Play 演练**、**Look 视觉定调**、**零依赖离线 HTML 原型（桌面 & 390px 手机自适应）**与 **Markdown 自动验收清单**。
 
 ```mermaid
 flowchart LR
-  A["Coding Agent<br/>tapux_write (DSL / Patch)"] --> B["单文件 .tapux<br/>Excalidraw + 交互规则"]
+  A["Coding Agent<br/>tapux_write (DSL / Patch / Look)"] --> B["单文件 .tapux + 伴生 .design.html"]
   B --> C["Flow 画布<br/>全貌与改动高亮"]
   B --> D["Play 演练<br/>点击、校验与模拟"]
+  B --> G["Look 视觉定调<br/>核心屏 1:1 + CSS 变量"]
   D -->|"“把这里失败提示改一下”<br/>tapux_read(context)"| A
+  G -->|"自然语言微调视觉"| A
   B --> E["离线 HTML 原型<br/>桌面 & 390px 手机"]
   B --> F["自动验收清单<br/>tapux_read(checks)"]
 ```
@@ -35,6 +37,7 @@ flowchart LR
 | --- | --- |
 | **Flow · 全貌画布** | 基于 Excalidraw Frame 呈现页面、弹窗（Modal）、抽屉（Drawer）与浮层（Overlay）。横向主流程、纵向同屏多状态（`variantOf`）；支持按列折叠、`⌘K` 快速跳转、单击控件高亮关联连线与规则、Agent 局部改动绿色 Diff 高亮环，热更新后保持视口与选中对象。 |
 | **Play · 真交互演练** | 内置 30 种高频低保真控件与多列布局（`section` / `bar` / `row` / `grid` / `split` / `footer`），支持 `enabledWhen` 条件启用与 `required` 提交校验、选中项 `with` 传参与表格行自动按列名绑定（`{{var \| fallback}}`）、跨记录表单隔离（切单不串值），以及多分支 `on ... when` 与异步 `result` 结果模拟。 |
+| **Look · 单页高保真视觉定调** | 在写业务代码前，通过同名伴生 `*.design.html` 单页呈现「上半部 1～2 个核心屏 1:1 实景 + 下半部 `:root` CSS 变量色板与控件状态切片」。严格沙盒隔离，支持全宽 / 1280 / 390 视口切换与原地保留滚动位置热更新，彻底消除从灰白线框到真实代码的视觉盲盒。 |
 | **规则驱动自动验收清单** | 每次写入自动执行确定性静态检查（缺入口、断链、等待态缺失失败出口或未禁用提交控件、混用 `&&`/`\|\|` 条件报错等），派生带语义哈希 ID 的拒绝/放行双向验收清单；开发前 Agent 可通过 `tapux_read(mode="checks")` 直接读取交接。 |
 | **零依赖离线 HTML 原型** | 一键导出单文件离线 HTML，无需服务器、无外链 CDN，桌面与 390px 手机视口自适应；发给同事或在微信/飞书双击打开即可点演练、切状态并勾选验收项。 |
 | **无损本地 MCP 与桥接隔离** | 断线缓存绝不跨项目覆盖文件；非法 DSL 或非 TapUX 文件中止写入并逐字节保留原稿；CLI `init` 拒绝覆盖既有文件；桌面端彻底禁用 `/ui/*` HTTP 路由，浏览器预览模式强制同源校验与会话令牌鉴权。 |
@@ -112,10 +115,10 @@ xattr -cr /Applications/TapUX.app
 
 | 工具 | 职责 |
 | --- | --- |
-| `tapux_guide` | 返回紧凑 DSL 语法、控件清单、条件启用/必填校验与传参示例（原样写入零诊断告警）。 |
-| `tapux_read` | 按需读取 `overview`（全貌摘要）、`screens`（指定屏 DSL）、`context`（用户当前所在屏/浮层/状态，用于定位「这里」）或 `checks`（Markdown 验收清单）。 |
-| `tapux_write` | 全量创建（`mode="dsl"`）或增量修改（`mode="patch"`），内置无损校验门禁，返回 `changed` / `impacted` / `untouched` 影响范围与静态诊断，并触发桌面端/浏览器端原地热重载。 |
-| `tapux_shot` | 按需渲染指定屏幕或全貌设计图（PNG，无本地光栅器时干净回退 SVG）用于核对排版。 |
+| `tapux_guide` | 返回紧凑 DSL 语法、控件清单、条件启用/必填校验、传参示例与 Look 视觉定调单页规范。 |
+| `tapux_read` | 按需读取 `overview`（全貌摘要与 Look 状态）、`screens`（指定屏 DSL）、`context`（当前位于 Flow / Play / Look 的位置上下文）、`checks`（Markdown 验收清单）或 `look`（伴生 `*.design.html` 视觉单页）。 |
+| `tapux_write` | 全量创建（`mode="dsl"`）、增量修改（`mode="patch"`）或写入伴生高保真视觉定调单页（`mode="look"`），内置无损校验门禁并触发桌面端/浏览器端原地热重载。 |
+| `tapux_shot` | 按需渲染指定屏幕、全貌设计图或 `view="look"` 视觉定调页（PNG，无本地光栅器时干净回退 SVG）用于核对排版。 |
 
 ---
 

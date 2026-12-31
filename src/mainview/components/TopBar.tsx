@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Globe,
   Image,
+  Palette,
   PanelLeft,
   Play,
   Plug,
@@ -15,14 +16,16 @@ import {
   Workflow,
 } from "lucide-react";
 import { M2_BENCHMARK_FLOWS } from "../../../packages/core/src/samples.ts";
+import type { WorkspaceMode } from "../../../packages/core/src/types.ts";
 import type { RecentFileItem } from "../../shared/rpc.ts";
 import type { McpActivityEvent } from "../lib/bridge.ts";
 
 interface TopBarProps {
   fileName: string;
   filePath: string;
-  mode: "flow" | "play";
-  onModeChange: (mode: "flow" | "play") => void;
+  mode: WorkspaceMode;
+  onModeChange: (mode: WorkspaceMode) => void;
+  hasDesignHtml: boolean;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
   checklistOpen: boolean;
@@ -40,6 +43,7 @@ interface TopBarProps {
   onOpenQuickJump: () => void;
   onExportHtml: () => void;
   onExportSvg: () => void;
+  onExportDesignHtml: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -47,6 +51,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   filePath,
   mode,
   onModeChange,
+  hasDesignHtml,
   sidebarOpen,
   onToggleSidebar,
   checklistOpen,
@@ -64,6 +69,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenQuickJump,
   onExportHtml,
   onExportSvg,
+  onExportDesignHtml,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -230,6 +236,23 @@ export const TopBar: React.FC<TopBarProps> = ({
             <Play size={14} />
             <span>Play</span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "look"}
+            className={`segmented-btn ${mode === "look" ? "active" : ""}`}
+            onClick={() => onModeChange("look")}
+            title="Look 高保真视觉定调 (⌘3)"
+          >
+            <Palette size={14} />
+            <span>Look</span>
+            {hasDesignHtml && (
+              <span
+                className="look-ready-dot"
+                title="已生成伴生高保真视觉定调单页"
+              />
+            )}
+          </button>
         </div>
       </div>
 
@@ -287,6 +310,21 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <span>Flow 全貌矢量 SVG</span>
                 </span>
               </button>
+              {hasDesignHtml && (
+                <button
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    setExportOpen(false);
+                    onExportDesignHtml();
+                  }}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <Palette size={14} color="#15803d" />
+                    <span>Look 单页视觉定调 HTML</span>
+                  </span>
+                </button>
+              )}
             </div>
           )}
         </div>

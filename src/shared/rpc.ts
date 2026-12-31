@@ -14,6 +14,9 @@ import type {
 export interface LoadedFlowPayload {
   filePath: string;
   fileName: string;
+  designHtmlPath: string;
+  designHtml?: string;
+  designUpdatedAt?: number;
   isTapuxFile: boolean;
   document: TapuxDocument;
   excalidraw: TapuxExcalidrawFile;
@@ -75,7 +78,7 @@ export type TapuxRPCSchema = {
     messages: {
       flowUpdated: LoadedFlowPayload;
       mcpActivity: { kind: "read" | "write" | "shot" | "connected"; timestamp: number; detail?: string };
-      captureScreenshot: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" };
+      captureScreenshot: { requestId: string; file?: string; screenId?: string; view?: "play" | "flow" | "look" };
     };
   }>;
 };
